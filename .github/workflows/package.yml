@@ -97,6 +97,11 @@ jobs:
           test -f "$app/Contents/Resources/7zip-mac/License.txt"
           test -x "$app/Contents/Resources/7zip-mac/7zz"
           lipo -archs "$app/Contents/Resources/7zip-mac/7zz" | grep -Fx '${{ matrix.expected_arch }}'
+          # Start a copy so the mounted DMG can be detached without the live app holding it open.
+          cp -R "$app" "$RUNNER_TEMP/VR4ALL.app"
+          hdiutil detach "$mount"
+          trap - EXIT
+          app="$RUNNER_TEMP/VR4ALL.app"
           trace="$RUNNER_TEMP/vr4all-startup.log"
           VR4ALL_STARTUP_TRACE="$trace" "$app/Contents/MacOS/VR4ALL" >"$RUNNER_TEMP/vr4all-startup-output.log" 2>&1 &
           app_pid=$!

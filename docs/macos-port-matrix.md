@@ -2,7 +2,7 @@
 
 Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
 
-The Mac gate initially blocked 25 cards. Mario 64 MR now uses its creator-supported Mac Python builder, and Animal Crossing uses the verified Node transfer route, leaving 23 gated cards. Fourteen have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing and Descent 1 & 2 use Node transfer routes. That leaves 22 gated cards. Thirteen have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
 
 | Catalog ID | Game | Current route | Linux path | Mac today | Next check |
 | --- | --- | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ The Mac gate initially blocked 25 cards. Mario 64 MR now uses its creator-suppor
 | `razexr` | RazeXR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `hexen2-vr` | Hexen II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `questsam` | QuestSam | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
-| `descent12-vr` | Descent 1 & 2 VR | official-zip | Yes | Blocked | Adapt Linux data extraction and transfer path to Mac tools. |
+| `descent12-vr` | Descent 1 & 2 VR | official-zip | Yes | Experimental; mocked Mac transfer passes | Test a full install on a physical Mac and Quest. |
 | `wolfsharp` | WolfSharp | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `sclerosis-vr` | Sclerosis | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `wing-commander-1-vr` | Wing Commander VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |

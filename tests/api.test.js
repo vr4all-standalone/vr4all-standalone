@@ -446,7 +446,7 @@ test('JKXR one-click setup installs both official APKs with owned Jedi data', as
     assert.equal(calls[0].gamePath, path.join(root, 'Jedi Outcast'));
     assert.equal(await fs.readFile(calls[0].engineApkPath, 'utf8'), 'engine');
     assert.equal(await fs.readFile(calls[0].companionApkPath, 'utf8'), 'companion');
-  } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true }); }
+  } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('failed install activity remains available after the desktop app restarts', async () => {

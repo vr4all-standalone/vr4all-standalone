@@ -128,7 +128,7 @@ test('Descent on Linux names the expected files when neither game is in the fold
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
-test('the official player installer hands Descent to its Linux installer on Linux and never looks for the PowerShell script', async () => {
+for (const platform of ['linux', 'darwin']) test(`the official player installer hands Descent to its Node installer on ${platform} without PowerShell`, async () => {
   await fixture(async ({ root, games }) => {
     const release = path.join(root, 'release');
     await put(path.join(release, 'files', 'DescentVR.apk'), 3);
@@ -138,7 +138,7 @@ test('the official player installer hands Descent to its Linux installer on Linu
     await fs.writeFile(adbPath, '');
     const seen = [];
     const result = await installOfficialPlayer({
-      gameId: 'descent12-vr', gamePath: games, serial: 'Q3', adbPath, zipPath: archive, workRoot: root, platform: 'linux',
+      gameId: 'descent12-vr', gamePath: games, serial: 'Q3', adbPath, zipPath: archive, workRoot: root, platform,
       adb: { run: async () => '' },
       linuxInstallers: { 'descent12-vr': async (args) => { seen.push(args); return {}; } },
     });

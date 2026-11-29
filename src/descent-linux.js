@@ -110,7 +110,7 @@ async function installDescentLinux({ apk, gamePath, serial, adb, onLog = () => {
     const broken = game.files.filter((file) => after.get(file.name) !== file.bytes).map((file) => file.name);
     if (broken.length) throw new Error(`${game.name}: ${broken.length} files did not arrive whole (${broken.join(', ')}). Run the install again.`);
   }
-  onLog('The Game Tome (the illustrated manual) is not created on Linux; the games play without it.');
+  onLog('The Game Tome (the illustrated manual) is not created by this installer; the games play without it.');
   return {};
 }
 
