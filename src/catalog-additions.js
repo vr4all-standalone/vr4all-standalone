@@ -437,6 +437,19 @@ const additions = [
     guidance: 'VR4ALL installs the creator’s Quest APK and copies your ISO to Download. The author verified Quest 3; Quest 2, 3S and Pro remain untested. This port reads the disc directly and requires selecting it once inside the headset.',
     afterInstall: 'Open GT3 Revisited under Unknown Sources, choose Open disc image, and select VR4ALL-gt3-revisited-disc.iso from Download. The app remembers that choice.',
   },
+  {
+    id: 'gt4-revisited', title: 'GT4 Revisited', gameName: 'Gran Turismo 4', series: 'matt-pulsipher', category: 'PlayStation 2', color: '#53a6d5',
+    description: 'Gran Turismo 4 on standalone Quest, with virtual screen menus and stereoscopic cockpit racing.',
+    projectUrl: 'https://github.com/matt-pulsipher/GT4-revisited',
+    source: { repo: 'matt-pulsipher/GT4-revisited', assetPattern: '^gt4r-quest\\.apk$' },
+    verifyApkHash: true,
+    data: [{
+      id: 'disc', label: 'Owned Gran Turismo 4 disc image', kind: 'file', extensions: ['.iso', '.chd'], destination: download, renameOnHeadset: true,
+      note: 'Use your own ISO or CHD from a supported PS2 disc: SCUS-97328 v1.01 (USA), SCES-51719 v1.00 (PAL), SCPS-17001 v1.05 (Japan), or GT4 Prologue SCPS-15055 v1.01 (Japan).',
+    }],
+    guidance: 'VR4ALL installs the creator’s Quest APK and copies your disc image to Download. The creator’s v0.1.0 Quest build still needs headset testing. The phone and Quest APKs use the same app identity.',
+    afterInstall: 'Open GT4 Revisited under Unknown Sources, choose a disc image, and select VR4ALL-gt4-revisited-disc.iso or .chd from Download. The app remembers it.',
+  },
 ];
 
 const additionFacets = {
@@ -446,6 +459,7 @@ const additionFacets = {
   'project06-vr': ['PC', 'Platformer'],
   qualyx: ['PC', 'Shooter'],
   'gt3-revisited': ['PlayStation 2', 'Racing'],
+  'gt4-revisited': ['PlayStation 2', 'Racing'],
   'vcop2-vr': ['Arcade', 'Rail shooter'],
   'vcop-vr': ['Arcade', 'Rail shooter'],
   'teraburst-vr': ['Arcade', 'Rail shooter'],
