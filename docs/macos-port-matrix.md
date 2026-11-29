@@ -1,0 +1,197 @@
+# macOS port matrix
+
+Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
+
+The current Mac gate blocks 25 cards. Sixteen have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+
+| Catalog ID | Game | Current route | Linux path | Mac today | Next check |
+| --- | --- | --- | --- | --- | --- |
+| `cop-vr` | Cop VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `time-crisis-vr` | Time Crisis VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `time-crisis-2-vr` | Time Crisis II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd-vr` | House of the Dead VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `rally-vr` | Rally VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `dirt-dash-vr` | Dirt Dash VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `dr89-time-crisis` | Time Crisis VR (Experimental) | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `dr89-time-crisis-2` | Time Crisis II VR (Test) | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `sm64-vr` | SM64 Co-Op DX VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `oot-vr` | Ocarina of Time VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mm-vr` | Majora’s Mask VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `xelee` | Xelee | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `twilight-vr` | Twilight Princess VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `quest-strikers` | QuestStrikers | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wii-compiled` | WiiCompiled VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd2-vr` | House of the Dead 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd2-dreamcast-vr` | House of the Dead 2 VR (Dreamcast) | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `crisis-zone-vr` | Crisis Zone VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `halo-ce` | Halo CE Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `nfsu-vr` | NFS Underground VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `nfsu2-vr` | NFS Underground 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `revolt-vr` | Re-Volt VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mgs-vr` | Metal Gear Solid VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wipeout-vr` | Wipeout Rewrite | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `road-rash-vr` | Road Rash Jailbreak VR | road-rash | Yes | Blocked | Adapt creator player kit and disc extraction; inspect PowerShell and Linux Python path. |
+| `lambda1vr` | Half-Life VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `quakequest` | Quake VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `quake2quest` | Quake II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `rtcwquest` | Return to Castle Wolfenstein VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `goldeneye-vr` | GoldenEye VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `avp-vr` | Aliens Versus Predator VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `sourcevr` | SourceVR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `xrkart-64` | XrKart 64 | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `unreal-gold-vr` | Unreal Gold VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ut99-quest` | UT99 Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `primedgun-2` | PrimedGun 2.0 | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `perfect-dark-vr` | Perfect Dark VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `simpsons-hit-run-vr` | The Simpsons: Hit & Run VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `vice-city-vr` | Vice City VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
+| `crazy-taxi-vr` | Crazy Taxi VR | personal build | Yes | Blocked | Provide a Mac xdelta patcher and verify APKM extraction. |
+| `opencmr2-vr` | OpenCMR2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gta-sa-vr` | GTA: San Andreas VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
+| `rdr1-vr` | Red Dead Redemption VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
+| `fzero-x-virtuavr` | F-Zero X VR | personal build | Yes | Blocked | Replace or validate Windows ROM extractor; Linux path currently uses Wine. |
+| `mok-vr` | The Maze of the Kings VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mok-upstream-vr` | The Maze of the Kings VR (Upstream) | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `pokemon-gen1-vr` | Pokémon Gen 1 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `rave-racer-vr` | Rave Racer VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `cnc-generals-xr` | Generals Zero Hour XR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `harry-potter-vr` | Harry Potter VR | harry-potter | Yes | Blocked | Replace or validate creator Windows tools; Linux path currently uses Wine. |
+| `beef-raider-xr` | Beef Raider XR | beef-raider | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `jkxr` | JKXR | jkxr | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `dark-forces-vr` | The Force Engine VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `xwing-revival-vr` | X-Wing Revival VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openxwa-vr` | OpenXWA VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `opentie-vr` | OpenTIE VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openxw-vr` | OpenXW VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openxvt-vr` | OpenXvT VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `smash-remix-vr` | Smash Remix VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wave-race-vr` | Wave Race 64 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mega-man-64-vr` | Mega Man 64 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `doom3quest` | Doom3Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `quake3quest` | Quake3Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `descent3-vr` | Descent 3 VR | descent3 | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ut99-portroyale` | Unreal Tournament VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `homeworld-unbound` | Homeworld: Unbound | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `no-one-lives-forevr` | No One Lives ForeVR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `starship-vr` | Starship-VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `crash-bandicoot-vr` | Crash Bandicoot Launcher | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `forsaken-vr` | Forsaken VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `forsaken-gameordie` | Forsaken VR | official-zip | No | Blocked | Inspect official ZIP installer and implement native Mac data preparation. |
+| `unreal-gold-gameordie` | Unreal Gold VR | official-zip | No | Blocked | Inspect official ZIP installer and implement native Mac data preparation. |
+| `ut99-gameordie` | Unreal Tournament 99 VR | official-zip | No | Blocked | Inspect official ZIP installer and implement native Mac data preparation. |
+| `max-payne-nightmare-vr` | Max Payne VR: Nightmare Edition | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `max-payne-mpvr` | mpvr | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `project06-vr` | Project 06 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `qualyx` | Qualyx | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `bioshock-vr` | BioShock VR | personal build | No | Blocked | Creator publishes opaque Windows setup EXE; request/derive Mac-compatible source path. |
+| `questzdoom` | QuestZDoom | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `csvr` | CSVR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `preyvr` | PreyVR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `razexr` | RazeXR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hexen2-vr` | Hexen II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `questsam` | QuestSam | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `descent12-vr` | Descent 1 & 2 VR | official-zip | Yes | Blocked | Adapt Linux data extraction and transfer path to Mac tools. |
+| `wolfsharp` | WolfSharp | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `sclerosis-vr` | Sclerosis | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wing-commander-1-vr` | Wing Commander VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wing-commander-2-vr` | Wing Commander II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `freespace2-vr` | FreeSpace 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `tiberian-dawn-mr` | Tiberian Dawn MR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `magic-carpet-vr` | Magic Carpet VR | magic-carpet | Yes | Blocked | Use creator Mac importer if published; do not run Linux importer on Mac. |
+| `tes3mp-vr` | TES3MP VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gothic2-vr` | Gothic II VR | official-zip | Yes | Blocked | Adapt Linux player ZIP and data transfer path to Mac tools. |
+| `questcarnage` | QuestCarNage | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `galaxyquest` | GalaxyQuest | galaxyquest | Yes | Blocked | Adapt creator converter to Mac binary or native source build. |
+| `animal-crossing-vr` | Animal Crossing VR | official-zip | Yes | Blocked | Adapt Linux staged transfer with hash verification to Mac. |
+| `strikers-charged-vr` | Strikers CHARGED VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gt2-vr` | GT2 VR | official-zip | Yes | Blocked | Adapt Linux disc conversion and native dependencies to Mac. |
+| `astroquest` | AstroQuest | astroquest | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `pokemon-gen1-recomp` | Gen1Recomp VR Unplugged | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mjolnir-vr` | Mjolnir VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `18-wheeler-vr` | 18 Wheeler VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `confidential-mission-vr` | Confidential Mission VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `lupin-the-third-vr` | Lupin the Third VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ninja-assault-vr` | Ninja Assault VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `death-crimson-ox-vr` | Death Crimson OX VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `survivor2-code-veronica-vr` | Survivor 2 - Code: Veronica VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `carnevil-vr` | CarnEvil VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `teraburst-vr` | Teraburst VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `vcop-vr` | Virtua Cop VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `vcop2-vr` | Virtua Cop 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gt3-revisited` | GT3 Revisited | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `umbrella-chronicles-vr` | Umbrella Chronicles VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `jedi-academy-diorama-mr` | Star Wars Jedi Knight: Jedi Academy MR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `balatro-vr` | Balatro in VR | personal build | Yes | Blocked | Port Linux Godot/SDK build steps to macOS and handle original game input. |
+| `vtmb-resource` | VtMB VR [re:Source] | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `silent-scope-vr` | Silent Scope VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gunblade-ny-vr` | Gunblade NY VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd-model2-vr` | The House of the Dead VR (VR4ALL) | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `behind-enemy-lines-vr` | Behind Enemy Lines VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `rail-chase-2-vr` | Rail Chase 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `scud-race-vr` | Scud Race VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `project-honeydew` | Project Honeydew | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `deus-ex-quest-vr` | Deus Ex Quest VR | external installer | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ghost-squad-evolution-vr` | Ghost Squad Evolution VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd4-vr` | The House of the Dead 4 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `daytona-usa-vr` | Daytona USA VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mario-party-4-vr` | Mario Party 4 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ctr-turbocharged-vr` | Crash Team Racing: Turbocharged VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `iron-lung-vr` | Iron Lung VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `victory-heat-rally-vr` | Victory Heat Rally VR | personal build | Yes | Blocked | Port creator builder and dependencies to macOS. |
+| `mystical-ninja-vr` | Mystical Ninja VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wwf-no-mercy-vr` | WWF No Mercy VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `sin-and-punishment-vr` | Sin and Punishment VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `nfl-blitz-2000-vr` | NFL Blitz 2000 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `bomberman-hero-vr` | Bomberman Hero VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `arx-libertatis-vr` | Arx Libertatis VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `jurassic-park-arcade-vr` | Jurassic Park Arcade Quest | personal build | No | Blocked | Port Git Bash/Python/Android build orchestration to Mac. |
+| `wakerquest` | WakerQuest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ratchet-clank-quest-vr` | Ratchet & Clank Quest VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `code-veronica-x-vr` | Resident Evil Code: Veronica X VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `daggerfall-unity-vr` | Daggerfall Unity VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `star-fox-enhanced-vr` | Star Fox Enhanced VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `questcraft` | QuestCraft | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `outlaws-vr` | Outlaws VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `age-of-joy` | AGE of Joy | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `citravr` | CitraVR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `dolphinxr` | DolphinXR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ppsspp-vr` | PPSSPP VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `winlatorxr` | WinlatorXR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `silent-hill-3-quest-vr` | Silent Hill 3 Quest VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `liberty-city-vr` | GTA III: Liberty City VR | personal build | No | Blocked | Creator kit is Windows-only; inspect source for Mac build route. |
+| `vib-ribbon-vr` | Vib-Ribbon VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `rage-racer-vr` | Rage Racer VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `birdman64-vr` | Birdman64VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `south-park-vr` | South Park VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `mario64mr` | Super Mario 64 MR | personal build | Yes | Blocked | Adapt ROM-specific builder, native dependencies and output transfer to Mac. |
+| `lsd-vr-beta` | LSD VR beta | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `bully-vr` | Bully VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `lba2-quest` | Little Big Adventure 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `xonotic-vr` | Xonotic VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `primedgun-echoes` | PrimedGun Echoes | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `urban-terror-vr` | Urban Terror VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openarena-vr` | OpenArena VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `project-honeydew-2` | Project Honeydew 2 | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openmohaa-vr` | OpenMoHAA VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `lets-go-jungle-vr` | Let’s Go Jungle! VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `hotd4-special-vr` | The House of the Dead 4 Special VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `futurama-quest` | Futurama Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `virtua-tennis-3-vr` | Virtua Tennis 3 VR | personal build | No | Blocked | Port Windows arcade file check and Android builder to Mac. |
+| `lunacid-vr` | Lunacid VR | external installer | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wario-land-4-vr` | Wario Land 4 VR | manual build | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `warioware-twisted-vr` | WarioWare: Twisted! VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `skate3-quest-ar` | Skate 3 AR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `silent-hill-1999-vr` | Silent Hill VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ace-combat-zero-vr` | Ace Combat Zero VR | personal build | No | Blocked | Creator setup is Windows EXE; inspect source for Mac build route. |
+| `bioshock-infinite-vr` | BioShock Infinite VR | personal build | No | Blocked | Creator installer ZIP uses PowerShell and Windows binaries; inspect for Mac route. |
+| `fate-of-the-galaxy-vr` | Fate of the Galaxy VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wing-commander-saga-vr` | Wing Commander Saga VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `wipeout-pure-vr` | Wipeout Pure VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `star-wars-arcade-vr` | Star Wars Arcade VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `supertuxkart-vr` | SuperTuxKart VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `openmw-quest-vr` | OpenMW VR Quest | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `ankh-vr` | ANKH VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `vpinball-vr` | Visual Pinball VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `armsx2-3d` | ARMSX2 3D | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `bugdom-vr` | Bugdom VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `bugdom2-vr` | Bugdom 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
