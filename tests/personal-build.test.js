@@ -16,7 +16,7 @@ test('RDR accepts a complete export path and targets exactly the selected Quest'
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const archive = path.join(root, 'owned-game.xapk');
   await fs.writeFile(archive, 'fixture');
-  const input = await validatePersonalBuildInput('rdr1-vr', { gamePackage: archive, serial: 'Q3-ONE' });
+  const input = await validatePersonalBuildInput('rdr1-vr', { gamePackage: archive, serial: 'Q3-ONE' }, { platform: 'win32' });
   assert.equal(input.gamePackage, archive);
   const args = buildPowerShellArgs('rdr1-vr', input, path.join(root, 'kit'), path.join(root, 'work'));
   assert.deepEqual(args.slice(-3), ['-Serial', 'Q3-ONE', '-NonInteractive']);
@@ -33,7 +33,7 @@ test('GTA SA requires its separate supported audio input before any build', asyn
   await fs.writeFile(game, 'fixture');
   await fs.writeFile(audio, 'fixture');
   await assert.rejects(() => validatePersonalBuildInput('gta-sa-vr', { gamePackage: game, serial: 'Q3' }), /audio/i);
-  const input = await validatePersonalBuildInput('gta-sa-vr', { gamePackage: game, audioSource: audio, serial: 'Q3' });
+  const input = await validatePersonalBuildInput('gta-sa-vr', { gamePackage: game, audioSource: audio, serial: 'Q3' }, { platform: 'win32' });
   const args = buildPowerShellArgs('gta-sa-vr', input, path.join(root, 'kit'), path.join(root, 'work'));
   assert.ok(args.includes('-AudioSource'));
   assert.ok(args.includes(audio));

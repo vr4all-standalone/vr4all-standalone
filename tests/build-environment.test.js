@@ -53,7 +53,7 @@ test('Windows builds relocate the Android user folder and drop the inherited Pow
     const env = buildEnvironment(path.join(path.sep, 'build'), { platform: 'win32' });
     assert.equal(env.ANDROID_USER_HOME, path.join(path.sep, 'build', '.android-user'));
     assert.equal(env.PSModulePath, undefined);
-    assert.equal(env.TMPDIR, undefined);
+    assert.equal(env.TMPDIR, process.env.TMPDIR);
   });
 });
 

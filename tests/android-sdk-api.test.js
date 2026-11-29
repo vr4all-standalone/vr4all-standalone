@@ -121,7 +121,7 @@ for (const gameId of ['gta-sa-vr', 'rdr1-vr']) {
     const settingsPath = path.join(root, 'settings.json');
     const oldTools = path.join(gamePackage, 'VR4ALL-build-tools');
     const marker = path.join(oldTools, 'source-kits', 'keep.txt');
-    const first = createApp({ settingsPath, sdkSetup: async (roots) => {
+    const first = createApp({ platform: 'win32', settingsPath, sdkSetup: async (roots) => {
       await fs.mkdir(roots.cacheRoot, { recursive: true });
       await fs.writeFile(marker, 'existing setup');
       return { sha: 'a'.repeat(40) };
@@ -133,7 +133,7 @@ for (const gameId of ['gta-sa-vr', 'rdr1-vr']) {
     first.server.close();
 
     let buildRoots;
-    const second = createApp({ settingsPath,
+    const second = createApp({ platform: 'win32', settingsPath,
       adb: { listDevices: async () => [{ serial: 'Quest-1', state: 'device' }] },
       sdkSetup: async (roots) => {
         assert.equal(roots.cacheRoot, path.join(root, 'VR4ALL-build-tools', 'source-kits'));
