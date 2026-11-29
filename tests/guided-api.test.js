@@ -179,7 +179,7 @@ test('Crazy Taxi accepts one owned Android package and patches only for the sele
     assert.equal(direct.status, 202, JSON.stringify(direct.body));
     assert.equal((await settledJob(app, direct.body.job.id)).status, 'success');
     assert.equal(calls[1].originalPath, apkPath);
-  } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true }); }
+  } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });
 
 test('Crazy Taxi accepts an APK inside a ZIP and keeps the archive as the remembered source', { skip: process.platform !== 'win32' }, async () => {
