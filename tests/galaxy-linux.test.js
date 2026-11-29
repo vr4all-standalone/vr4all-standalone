@@ -41,7 +41,7 @@ async function fixture(run, { source = 'folder' } = {}) {
 function install({ root, converterPath, apkPath, gamePath, adb }, seams) {
   return installGalaxyQuest({
     apkPath, converterPath, gamePath, serial: 'Q3', workRoot: path.join(root, 'work'), adb, inspectApk: async () => 'com.galaxy.quest',
-    convert: (zip, source, output, onLog, context) => convertWithCookScript(zip, source, output, onLog, { ...context, ...seams }),
+    convert: (zip, source, output, onLog, context) => convertWithCookScript(zip, source, output, onLog, { ...context, platform: 'linux', ...seams }),
   });
 }
 
