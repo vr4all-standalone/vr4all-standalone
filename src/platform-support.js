@@ -12,6 +12,7 @@ const MAC_ANIMAL_NOTE = 'The Animal Crossing Mac installer verifies the official
 const MAC_DESCENT_NOTE = 'Descent 1 & 2 on macOS uses VR4ALL’s Node installer to copy your game files and verify their sizes on the headset. A physical Mac and Quest install test is still needed.';
 const MAC_GOTHIC_NOTE = 'Gothic II on macOS uses the creator’s Python game-data packager and VR4ALL’s verified Quest transfer. Python 3.10 or newer is required; a physical Mac and Quest install test is still needed.';
 const MAC_ROAD_RASH_NOTE = 'Road Rash on macOS verifies the official player ZIP and your disc, then checks the copied disc hash on the Quest. A physical Mac and Quest install test is still needed.';
+const MAC_GALAXY_NOTE = 'GalaxyQuest on macOS uses the creator’s Python converter and Dolphin to prepare your own disc, then installs and transfers it to the Quest. Python 3.8 or newer is required; a physical Mac and Quest install test is still needed.';
 const EXPERIMENTAL_NOTE = 'Linux support for this port is experimental: VR4ALL has not yet completed this install end to end from Linux. If it fails, report the activity log.';
 const ARCH_REASON = 'On Linux this port needs a 64-bit x86 (x64) PC.';
 const WINE_REASON = 'On Linux this port runs the creator’s Windows tools through Wine. Install Wine, then reopen this game.';
@@ -55,6 +56,7 @@ function platformSupport(game, platform = process.platform, host = {}) {
   if (platform === 'darwin' && game.id === 'descent12-vr') return { supported: true, experimental: true, note: MAC_DESCENT_NOTE };
   if (platform === 'darwin' && game.id === 'gothic2-vr') return { supported: true, experimental: true, note: MAC_GOTHIC_NOTE };
   if (platform === 'darwin' && game.id === 'road-rash-vr') return { supported: true, experimental: true, note: MAC_ROAD_RASH_NOTE };
+  if (platform === 'darwin' && game.id === 'galaxyquest') return { supported: true, experimental: true, note: MAC_GALAXY_NOTE };
   if (platform === 'win32' && game.id === 'balatro-vr') return { supported: true, experimental: true,
     note: 'The creator builds Balatro VR in Linux. On Windows, VR4ALL needs WSL2 with Ubuntu, Godot 4.7.2, Android SDK/NDK and JDK 17 configured before Build and install.' };
   if (platform === 'win32' || !needsWindows(game)) return { supported: true };

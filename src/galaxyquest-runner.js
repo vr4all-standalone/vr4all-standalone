@@ -88,8 +88,19 @@ async function gamePartition(folder) {
   throw new Error('Select the whole extracted disc folder, or its DATA folder.');
 }
 
-// Linux: runs the creator's pure-Python cook.py from GalaxyQuest-converter.zip (Windows runs the packaged installer EXE instead).
-async function convertWithCookScript(zipPath, source, output, onLog, { work, findTool = findOnPath, runner = runLogged } = {}) {
+async function findDolphinTool({ platform = process.platform, home = os.homedir(), findTool = findOnPath, stat = fs.stat } = {}) {
+  const onPath = findTool(['dolphin-tool', 'DolphinTool']);
+  if (onPath || platform !== 'darwin') return onPath;
+  for (const appRoot of ['/Applications', path.posix.join(home, 'Applications')]) {
+    const candidate = path.posix.join(appRoot, 'Dolphin.app', 'Contents', 'Helpers', 'dolphin-tool');
+    if ((await stat(candidate).catch(() => null))?.isFile()) return candidate;
+  }
+  return null;
+}
+
+// macOS and Linux: runs the creator's Python cook.py from GalaxyQuest-converter.zip.
+async function convertWithCookScript(zipPath, source, output, onLog, { work, findTool = findOnPath, runner = runLogged,
+  platform = process.platform, home = os.homedir(), stat = fs.stat } = {}) {
   await extractPlayerZip(zipPath, path.join(work, 'converter'));
   const cook = await findRecipeFile(path.join(work, 'converter'), 'tools/cook/cook.py');
   const python = findTool(['python3', 'python']);
@@ -97,8 +108,10 @@ async function convertWithCookScript(zipPath, source, output, onLog, { work, fin
   if (probe?.code !== 0) throw new Error('GalaxyQuest conversion needs Python 3.8 or newer (python3).');
   let folder = source;
   if ((await fs.stat(source)).isFile()) {
-    const dolphinTool = findTool(['dolphin-tool', 'DolphinTool']);
-    if (!dolphinTool) throw new Error('Disc images need dolphin-tool on Linux (Arch: pacman -S dolphin-emu-tool). Or choose the disc folder extracted with Dolphin.');
+    const dolphinTool = await findDolphinTool({ platform, home, findTool, stat });
+    if (!dolphinTool) throw new Error(platform === 'darwin'
+      ? 'Disc images need Dolphin on Mac with its dolphin-tool helper. Install the current Dolphin.app in Applications, or choose an extracted disc folder from Dolphin.'
+      : 'Disc images need dolphin-tool on Linux (Arch: pacman -S dolphin-emu-tool). Or choose the disc folder extracted with Dolphin.');
     folder = path.join(work, 'extracted');
     onLog('Extracting the disc image with dolphin-tool...');
     const extracted = await runner(dolphinTool, ['extract', '-i', source, '-o', folder, '--gameonly', '--quiet'], { cwd: work, timeoutMs: 30 * 60 * 1000, onLine: onLog });
@@ -176,4 +189,4 @@ async function installGalaxyQuest(input) {
   }
 }
 
-module.exports = { validateGalaxyInput, chooseGalaxyWorkRoot, convertWithAuthorTool, convertWithCookScript, gamePartition, installGalaxyQuest, packageId };
+module.exports = { validateGalaxyInput, chooseGalaxyWorkRoot, convertWithAuthorTool, convertWithCookScript, findDolphinTool, gamePartition, installGalaxyQuest, packageId };

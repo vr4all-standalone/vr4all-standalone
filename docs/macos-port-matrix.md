@@ -2,7 +2,7 @@
 
 Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
 
-The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing, Descent 1 & 2, and Road Rash use Node transfer routes; Gothic II uses the creator's Python packager and Node transfer. That leaves 20 gated cards. Eleven have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing, Descent 1 & 2, and Road Rash use Node transfer routes; Gothic II uses the creator's Python packager and Node transfer; GalaxyQuest uses the creator's Mac-supported Python converter and Dolphin. That leaves 19 gated cards. Ten have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
 
 | Catalog ID | Game | Current route | Linux path | Mac today | Next check |
 | --- | --- | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported 
 | `tes3mp-vr` | TES3MP VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `gothic2-vr` | Gothic II VR | official-zip | Yes | Experimental; Python packager and mocked transfer pass | Test official packager and headset import on a physical Mac. |
 | `questcarnage` | QuestCarNage | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
-| `galaxyquest` | GalaxyQuest | galaxyquest | Yes | Blocked | Adapt creator converter to Mac binary or native source build. |
+| `galaxyquest` | GalaxyQuest | galaxyquest | Yes | Experimental; creator Python converter and mocked transfer pass | Test current Dolphin.app helper, Python conversion, and full Quest install on a physical Mac. |
 | `animal-crossing-vr` | Animal Crossing VR | official-zip | Yes | Experimental; mocked Mac transfer passes | Test a full install on a physical Mac and Quest. |
 | `strikers-charged-vr` | Strikers CHARGED VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `gt2-vr` | GT2 VR | official-zip | Yes | Blocked | Adapt Linux disc conversion and native dependencies to Mac. |

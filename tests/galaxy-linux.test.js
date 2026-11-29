@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
-const { installGalaxyQuest, convertWithCookScript, gamePartition } = require('../src/galaxyquest-runner');
+const { installGalaxyQuest, convertWithCookScript, findDolphinTool, gamePartition } = require('../src/galaxyquest-runner');
 const { sevenZipBinary } = require('./helpers/seven-zip');
 
 const exec = promisify(execFile);
@@ -115,6 +115,20 @@ test('GalaxyQuest on Linux extracts a disc image with dolphin-tool into a new fo
 test('GalaxyQuest on Linux names dolphin-tool when a disc image needs it', async () => {
   await fixture(async (env) => {
     await assert.rejects(install(env, { findTool: (names) => names[0] === 'python3' ? '/usr/bin/python3' : null, runner: fakeRunner(cooked) }), /dolphin-tool.*pacman -S dolphin-emu-tool/);
+  }, { source: 'image' });
+});
+
+test('GalaxyQuest on macOS discovers the official Dolphin.app helper for disc extraction', async () => {
+  const expected = '/Applications/Dolphin.app/Contents/Helpers/dolphin-tool';
+  const result = await findDolphinTool({ platform: 'darwin', home: '/Users/quest', findTool: () => null,
+    stat: async (candidate) => candidate === expected ? { isFile: () => true } : null });
+  assert.equal(result, expected);
+});
+
+test('GalaxyQuest on macOS reports Dolphin and an extracted folder when its disc tool is missing', async () => {
+  await fixture(async (env) => {
+    await assert.rejects(install(env, { platform: 'darwin', home: '/Users/quest', findTool: (names) => names[0] === 'python3' ? '/usr/bin/python3' : null,
+      stat: async () => null, runner: fakeRunner(cooked) }), /Dolphin.*Mac.*extracted disc folder/);
   }, { source: 'image' });
 });
 
