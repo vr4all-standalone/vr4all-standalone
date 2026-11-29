@@ -8,6 +8,8 @@
     "start:desktop": "electron .",
     "dist:win": "electron-builder --win portable --x64",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "dist:mac:arm64": "electron-builder --mac dmg --arm64 --publish never",
+    "dist:mac:x64": "electron-builder --mac dmg --x64 --publish never",
     "test": "node --test"
   },
   "devDependencies": {
@@ -76,6 +78,20 @@
       ],
       "category": "Utility",
       "artifactName": "VR4ALL-linux-x64.${ext}"
+    },
+    "mac": {
+      "icon": "desktop/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "artifactName": "VR4ALL-mac-${arch}.${ext}"
     }
   }
 }

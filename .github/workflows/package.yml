@@ -17,6 +17,16 @@ jobs:
             command: dist:linux
             asset: dist/VR4ALL-linux-x64.AppImage
             artifact: vr4all-linux-x64
+          - os: macos-15
+            command: dist:mac:arm64
+            asset: dist/VR4ALL-mac-arm64.dmg
+            artifact: vr4all-macos-arm64-unsigned
+            expected_arch: arm64
+          - os: macos-15-intel
+            command: dist:mac:x64
+            asset: dist/VR4ALL-mac-x64.dmg
+            artifact: vr4all-macos-x64-unsigned
+            expected_arch: x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +38,11 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y p7zip-full
       - run: npm ci
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - run: npm run ${{ matrix.command }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Check Windows package
         if: runner.os == 'Windows'
         shell: pwsh
@@ -51,6 +65,21 @@ jobs:
           '${{ matrix.asset }}' --appimage-extract >/dev/null
           find squashfs-root -name app.asar -type f | grep -q .
           sha256sum '${{ matrix.asset }}'
+      - name: Check macOS package
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(stat -f '%z' '${{ matrix.asset }}')" -gt 100000000
+          hdiutil verify '${{ matrix.asset }}'
+          mount="$RUNNER_TEMP/vr4all-dmg"
+          mkdir -p "$mount"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" '${{ matrix.asset }}'
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/VR4ALL.app"
+          test -f "$app/Contents/Resources/app.asar"
+          lipo -archs "$app/Contents/MacOS/VR4ALL" | grep -Fx '${{ matrix.expected_arch }}'
+          shasum -a 256 '${{ matrix.asset }}'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
