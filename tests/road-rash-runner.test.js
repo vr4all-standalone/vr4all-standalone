@@ -210,7 +210,7 @@ function linuxPlayerZip() {
   return zip([{ name: prefix }, ...names.map((name) => ({ name: prefix + name, data: name })), { name: prefix + 'release-manifest.json', data: manifest }]);
 }
 
-test('runner on Linux extracts the verified package in Node, validates the disc and installs through adb without PowerShell', async (t) => {
+for (const platform of ['linux', 'darwin']) test(`runner on ${platform} extracts and validates Road Rash in Node without PowerShell`, async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-road-rash-linux-run-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const discImage = path.join(root, 'owned.bin');
@@ -219,7 +219,7 @@ test('runner on Linux extracts the verified package in Node, validates the disc 
   const adb = fakeAdb();
   const logs = [];
   const result = await installRoadRashPlayer({ discImage, serial: 'Q3', adb, release: releaseFor(bytes), onLog: (line) => logs.push(line) }, {
-    platform: 'linux', tempRoot: root, identity: fixtureIdentity, fetchImpl: async () => new Response(bytes),
+    platform, tempRoot: root, identity: fixtureIdentity, fetchImpl: async () => new Response(bytes),
     spawnImpl: () => { throw new Error('PowerShell must not run on Linux'); },
   });
   assert.deepEqual(result, { exitCode: 0, tag: 'v0.1.0' });

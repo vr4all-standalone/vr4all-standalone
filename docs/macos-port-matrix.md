@@ -2,7 +2,7 @@
 
 Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
 
-The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing and Descent 1 & 2 use Node transfer routes; Gothic II uses the creator's Python packager and Node transfer. That leaves 21 gated cards. Twelve have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing, Descent 1 & 2, and Road Rash use Node transfer routes; Gothic II uses the creator's Python packager and Node transfer. That leaves 20 gated cards. Eleven have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
 
 | Catalog ID | Game | Current route | Linux path | Mac today | Next check |
 | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported 
 | `revolt-vr` | Re-Volt VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `mgs-vr` | Metal Gear Solid VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `wipeout-vr` | Wipeout Rewrite | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
-| `road-rash-vr` | Road Rash Jailbreak VR | road-rash | Yes | Blocked | Adapt creator player kit and disc extraction; inspect PowerShell and Linux Python path. |
+| `road-rash-vr` | Road Rash Jailbreak VR | road-rash | Yes | Experimental; mocked Mac disc transfer passes | Test a full install on a physical Mac and Quest. |
 | `lambda1vr` | Half-Life VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `quakequest` | Quake VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `quake2quest` | Quake II VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
