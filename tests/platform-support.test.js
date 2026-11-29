@@ -32,6 +32,17 @@ test('Windows runs every port', () => {
   for (const game of getCatalog()) assert.equal(platformSupport(game, 'win32').supported, true, game.id);
 });
 
+test('macOS gates a Windows-only builder with a Mac-specific reason', () => {
+  const result = platformSupport(byId('gta-sa-vr'), 'darwin', { arch: 'arm64' });
+  assert.equal(result.supported, false);
+  assert.match(result.reason, /macOS/);
+  assert.doesNotMatch(result.reason, /Linux/);
+});
+
+test('macOS keeps direct Quest APK installs available', () => {
+  assert.deepEqual(platformSupport(byId('silent-hill-3-quest-vr'), 'darwin', { arch: 'arm64' }), { supported: true });
+});
+
 test('Linux refuses ports that need PowerShell kits or Windows executables, with a reason', () => {
   for (const id of LINUX_REFUSED) {
     const game = byId(id);

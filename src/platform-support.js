@@ -6,6 +6,7 @@ const { findWineLauncher } = require('./wine');
 const WINDOWS_PLAYER_INSTALLS = new Set(['official-zip', 'road-rash', 'harry-potter', 'galaxyquest', 'magic-carpet']);
 
 const WINDOWS_ONLY_REASON = 'This port installs through a Windows-only tool. It is not available on Linux yet.';
+const MAC_ONLY_REASON = 'This port does not have a verified macOS installer in VR4ALL yet.';
 const EXPERIMENTAL_NOTE = 'Linux support for this port is experimental: VR4ALL has not yet completed this install end to end from Linux. If it fails, report the activity log.';
 const ARCH_REASON = 'On Linux this port needs a 64-bit x86 (x64) PC.';
 const WINE_REASON = 'On Linux this port runs the creator’s Windows tools through Wine. Install Wine, then reopen this game.';
@@ -47,6 +48,7 @@ function platformSupport(game, platform = process.platform, host = {}) {
   if (platform === 'win32' && game.id === 'balatro-vr') return { supported: true, experimental: true,
     note: 'The creator builds Balatro VR in Linux. On Windows, VR4ALL needs WSL2 with Ubuntu, Godot 4.7.2, Android SDK/NDK and JDK 17 configured before Build and install.' };
   if (platform === 'win32' || !needsWindows(game)) return { supported: true };
+  if (platform === 'darwin') return { supported: false, reason: MAC_ONLY_REASON };
   if (platform !== 'linux') return { supported: false, reason: WINDOWS_ONLY_REASON };
   if (NOT_ON_LINUX[game.id]) return { supported: false, reason: NOT_ON_LINUX[game.id] };
   const entry = LINUX_PORTS[game.id];
