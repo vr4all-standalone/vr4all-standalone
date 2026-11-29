@@ -125,6 +125,25 @@ test('GalaxyQuest on macOS discovers the official Dolphin.app helper for disc ex
   assert.equal(result, expected);
 });
 
+test('GalaxyQuest on macOS extracts, cooks, and transfers a disc using Dolphin.app', async () => {
+  await fixture(async (env) => {
+    const helper = '/Applications/Dolphin.app/Contents/Helpers/dolphin-tool';
+    const record = [];
+    const runner = async (command, args, options) => {
+      record.push({ command, args, options });
+      if (args[0] === 'extract') { await writePartition(args[args.indexOf('-o') + 1]); return { code: 0, tail: [] }; }
+      return fakeRunner(cooked)(command, args, options);
+    };
+    const result = await install(env, { platform: 'darwin', home: '/Users/quest',
+      findTool: (names) => names[0] === 'python3' ? '/usr/bin/python3' : null,
+      stat: async (candidate) => candidate === helper ? { isFile: () => true } : null, runner });
+    assert.equal(result.packageId, 'com.galaxy.quest');
+    assert.equal(record.find((call) => call.args[0] === 'extract').command, helper);
+    assert.ok(env.calls.some((args) => args.includes('push')));
+    assert.ok(env.calls.some((args) => args.includes('touch')));
+  }, { source: 'image' });
+});
+
 test('GalaxyQuest on macOS reports Dolphin and an extracted folder when its disc tool is missing', async () => {
   await fixture(async (env) => {
     await assert.rejects(install(env, { platform: 'darwin', home: '/Users/quest', findTool: (names) => names[0] === 'python3' ? '/usr/bin/python3' : null,
