@@ -38,6 +38,17 @@ VR4ALL runs on Linux x64 as a development preview in your browser, as the Electr
 
 The in-app self-update is for the Windows portable `.exe`; update the Linux build by pulling the latest source and rebuilding the AppImage.
 
+## Mac beta
+
+1. Open **Apple menu → About This Mac**. For a Mac with an Apple chip, download `VR4ALL-mac-arm64.dmg`. For a Mac with an Intel processor, download `VR4ALL-mac-x64.dmg`. Both require macOS 13 or later. [GitHub releases](https://github.com/vr4all-standalone/vr4all-standalone/releases)
+2. Open the DMG and drag VR4ALL to Applications. This testing build is distributed without Apple Developer ID signing and notarization. macOS may show a developer verification warning. Inspect the official release and its checksum before you decide whether to open it. [Apple’s guide to opening downloaded apps](https://support.apple.com/102445)
+3. Install [Google’s Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). VR4ALL detects Android Studio’s standard SDK folder and Homebrew’s standard adb paths. If you downloaded and unzipped the tools yourself, open **Connection help**, browse to the unzipped `adb` executable, and save the setting.
+4. Enable Developer Mode on the Quest, plug it in with a USB data cable, and approve USB debugging in the headset. Select the Quest in VR4ALL, then try installing and opening a port for which you have the required files.
+
+The Mac beta supports APK and game file transfer. Seven creator-specific routes are experimental and 18 remain unavailable. The game card shows its host requirements. Mac app updates are manual during this beta. [Mac port matrix](macos-port-matrix.md)
+
+Reports are welcome for both working and failing installs. Include your Mac chip and macOS version, VR4ALL version, Quest model, game, and whether the app opened, the headset appeared, the install finished, and the game launched. Share a redacted Activity log when a step fails. [GitHub issues](https://github.com/vr4all-standalone/vr4all-standalone/issues/new/choose)
+
 ## How profiles work
 
 The built-in catalog has **168 game cards, 7 emulator and runtime cards, and 187 port profiles**. Alternate developer ports for Time Crisis I and II, Pokémon, Halo, and Virtua Cop share their respective game cards. Virtua Cop selects the VR4ALL port by default; Port0r's Cop VR remains a separate choice with its own APK, game-file rules, and installed status. Browse by console or genre. Each card shows the original game title with real local artwork sourced in [docs/art-sources.md](art-sources.md). Some ports read ZIPs from `/sdcard/Download/`; others read extracted folders at fixed paths. Each card shows the expected format, destination, and first-launch step. Complex ports link to their official preparation guide when VR4ALL cannot perform the complete setup. Project Honeydew uses its creator website as a verified update source; the Deus Ex card tracks an in-development Quest smoke test and has no install action yet.

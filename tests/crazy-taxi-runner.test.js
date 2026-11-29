@@ -244,3 +244,17 @@ test('Linux rejects an xdelta3 member that is not an ELF or a tarball with a wro
   const other = await fs.mkdtemp(path.join(root, 'b-'));
   await assert.rejects(prepareXdelta(other, {}, { platform: 'linux', toolLinux: { ...asset, sha256: '0'.repeat(64) }, fetchImpl: async () => new Response(bytes) }), /SHA-256/);
 });
+
+test('macOS rejects an xdelta decoder built for the other Mac architecture', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-crazy-taxi-mac-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const header = Buffer.alloc(8);
+  header.writeUInt32LE(0xfeedfacf, 0);
+  header.writeUInt32LE(0x0100000c, 4);
+  const { bytes, asset } = await xdelta3Tarball(root, header);
+  const options = { platform: 'darwin', toolMac: asset, fetchImpl: async () => new Response(bytes) };
+  const arm = await fs.mkdtemp(path.join(root, 'arm-'));
+  const intel = await fs.mkdtemp(path.join(root, 'intel-'));
+  assert.equal(await prepareXdelta(arm, {}, { ...options, arch: 'arm64' }), path.join(arm, asset.member));
+  await assert.rejects(prepareXdelta(intel, {}, { ...options, arch: 'x64' }), /does not match this Mac architecture/);
+});

@@ -30,6 +30,10 @@ const TOOL_LINUX = Object.freeze({
   maxBytes: 2 * 1024 * 1024,
   member: 'xdelta3-3.2.2-linux-x86_64/xdelta3',
 });
+const MAC_XDELTA = Object.freeze({
+  arm64: { suffix: 'arm64', cpu: 0x0100000c, sha256: '27dcf763beb075ed28061ef136613f4bc6ea3999cb424f23a7d59f18ca2d7c8b' },
+  x64: { suffix: 'x86_64', cpu: 0x01000007, sha256: 'e217f4d0f92357ee890f9d8b5571f7eb836a86ff87e8834bed0b9d9b38630f86' },
+});
 const runFile = promisify(execFile);
 
 async function readAt(handle, length, position) {
@@ -240,7 +244,20 @@ async function prepareXdelta(staging, input, options = {}) {
     await fsp.writeFile(executable, bytes, { flag: 'wx' });
     return executable;
   }
-  const tool = options.toolLinux || TOOL_LINUX;
+  let tool = options.toolLinux || TOOL_LINUX;
+  let macCpu;
+  if (platform === 'darwin') {
+    const target = MAC_XDELTA[options.arch || process.arch];
+    if (!target) throw new Error('Crazy Taxi VR needs an Intel or Apple Silicon Mac');
+    const name = `xdelta3-3.2.2-macos-${target.suffix}`;
+    tool = options.toolMac || {
+      url: `https://github.com/jmacd/xdelta/releases/download/v3.2.2/${name}.tar.gz`,
+      sha256: target.sha256,
+      maxBytes: 2 * 1024 * 1024,
+      member: `${name}/xdelta3`,
+    };
+    macCpu = target.cpu;
+  }
   const archive = path.join(staging, 'xdelta3.tar.gz');
   await downloadVerified(tool, archive, fetchImpl, input.signal);
   (input.onLog || (() => {}))('Official xdelta decoder SHA-256 verified.');
@@ -250,10 +267,16 @@ async function prepareXdelta(staging, input, options = {}) {
   } catch (error) {
     throw new Error(`Could not extract the official xdelta decoder; the tar tool is required (${String(error.stderr || error.message).trim().slice(0, 250)})`);
   }
-  const head = Buffer.alloc(4);
+  const head = Buffer.alloc(macCpu ? 8 : 4);
   const handle = await fsp.open(executable, 'r');
-  try { await handle.read(head, 0, 4, 0); } finally { await handle.close(); }
-  if (head.toString('latin1') !== '\x7fELF') throw new Error('Official xdelta decoder is not a Linux executable');
+  try { await handle.read(head, 0, head.length, 0); } finally { await handle.close(); }
+  if (macCpu) {
+    if (head.readUInt32LE(0) !== 0xfeedfacf || head.readUInt32LE(4) !== macCpu) {
+      throw new Error('Official xdelta decoder does not match this Mac architecture');
+    }
+  } else if (head.toString('latin1') !== '\x7fELF') {
+    throw new Error('Official xdelta decoder is not a Linux executable');
+  }
   await fsp.chmod(executable, 0o755);
   return executable;
 }

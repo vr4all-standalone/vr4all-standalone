@@ -1,8 +1,8 @@
 # macOS port matrix
 
-Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
+Initial baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. The matrix also includes GT4 Revisited from 0.3.96. “Eligible” means the route is enabled. Full install and play still need physical Mac and Quest validation.
 
-The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported Mac Python builder; Animal Crossing, Descent 1 & 2, and Road Rash use Node transfer routes; Gothic II uses the creator's Python packager and Node transfer; GalaxyQuest uses the creator's Mac-supported Python converter and Dolphin. That leaves 19 gated cards. Ten have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac paths. The remaining 18 need Mac implementations. Nine have a Linux-specific implementation to assess and nine have no non-Windows implementation.
 
 | Catalog ID | Game | Current route | Linux path | Mac today | Next check |
 | --- | --- | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported 
 | `perfect-dark-vr` | Perfect Dark VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `simpsons-hit-run-vr` | The Simpsons: Hit & Run VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `vice-city-vr` | Vice City VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
-| `crazy-taxi-vr` | Crazy Taxi VR | personal build | Yes | Blocked | Provide a Mac xdelta patcher and verify APKM extraction. |
+| `crazy-taxi-vr` | Crazy Taxi VR | personal build | Yes | Experimental | Test the pinned native xdelta decoder with the required APKM and a Quest. |
 | `opencmr2-vr` | OpenCMR2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `gta-sa-vr` | GTA: San Andreas VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
 | `rdr1-vr` | Red Dead Redemption VR | personal build | Yes | Blocked | Adapt creator Android build toolchain and shell script for macOS. |
@@ -119,6 +119,7 @@ The Mac gate initially blocked 25 cards. Mario 64 MR uses its creator-supported 
 | `vcop-vr` | Virtua Cop VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `vcop2-vr` | Virtua Cop 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `gt3-revisited` | GT3 Revisited | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `gt4-revisited` | GT4 Revisited | direct APK/data | Yes | Eligible; untested | Test the standalone Quest APK with an owned ISO or CHD. |
 | `umbrella-chronicles-vr` | Umbrella Chronicles VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `jedi-academy-diorama-mr` | Star Wars Jedi Knight: Jedi Academy MR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `balatro-vr` | Balatro in VR | personal build | Yes | Blocked | Port Linux Godot/SDK build steps to macOS and handle original game input. |

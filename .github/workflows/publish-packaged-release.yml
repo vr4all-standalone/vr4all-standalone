@@ -19,6 +19,10 @@ on:
         description: Commit the package run must have built
         required: true
         type: string
+      include_macos:
+        description: Include the Apple Silicon and Intel Mac beta DMGs
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -37,6 +41,7 @@ jobs:
       PACKAGE_RUN_ID: ${{ inputs.package_run_id }}
       RELEASE_ID: ${{ inputs.release_id }}
       EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+      INCLUDE_MACOS: ${{ inputs.include_macos }}
     steps:
       - name: Verify package run and draft release
         shell: bash
@@ -66,6 +71,22 @@ jobs:
           path: artifacts/linux
           github-token: ${{ github.token }}
           run-id: ${{ inputs.package_run_id }}
+      - name: Download Apple Silicon package
+        if: inputs.include_macos
+        uses: actions/download-artifact@v4
+        with:
+          name: vr4all-macos-arm64-unsigned
+          path: artifacts/macos
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.package_run_id }}
+      - name: Download Intel Mac package
+        if: inputs.include_macos
+        uses: actions/download-artifact@v4
+        with:
+          name: vr4all-macos-x64-unsigned
+          path: artifacts/macos
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.package_run_id }}
       - name: Check binaries and create checksums
         shell: bash
         run: |
@@ -82,19 +103,30 @@ jobs:
           cp "$win" release/VR4ALL-win-x64.exe
           cp "$win" "release/VR4ALL-$version-win-x64.exe"
           cp "$linux" release/VR4ALL-linux-x64.AppImage
-          (cd release && sha256sum VR4ALL-win-x64.exe "VR4ALL-$version-win-x64.exe" VR4ALL-linux-x64.AppImage > SHA256SUMS.txt)
+          if [[ "$INCLUDE_MACOS" == true ]]; then
+            for arch in arm64 x64; do
+              dmg="artifacts/macos/VR4ALL-mac-$arch.dmg"
+              size="$(stat -c '%s' "$dmg")"
+              test "$size" -gt 100000000
+              test "$(od -An -tx1 -j "$((size - 512))" -N4 "$dmg" | tr -d ' \n')" = '6b6f6c79'
+              cp "$dmg" release/
+            done
+          fi
+          (cd release && sha256sum VR4ALL-* > SHA256SUMS.txt)
           cat release/SHA256SUMS.txt
       - name: Upload, verify and publish release
         shell: bash
         run: |
           set -euo pipefail
-          gh release upload "$RELEASE_TAG" release/VR4ALL-win-x64.exe release/VR4ALL-*-win-x64.exe release/VR4ALL-linux-x64.AppImage release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          expected_count=4
+          if [[ "$INCLUDE_MACOS" == true ]]; then expected_count=6; fi
+          gh release upload "$RELEASE_TAG" release/VR4ALL-* release/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
           for attempt in {1..10}; do
             assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.assets | map({name, size, state, digest})')"
-            if jq -e 'length == 4 and all(.[]; .state == "uploaded" and .size > 0 and (.digest | startswith("sha256:")))' <<< "$assets" >/dev/null; then break; fi
+            if jq -e --argjson count "$expected_count" 'length == $count and all(.[]; .state == "uploaded" and .size > 0 and (.digest | startswith("sha256:")))' <<< "$assets" >/dev/null; then break; fi
             sleep 3
           done
-          jq -e 'length == 4 and all(.[]; .state == "uploaded" and .size > 0 and (.digest | startswith("sha256:")))' <<< "$assets" >/dev/null
+          jq -e --argjson count "$expected_count" 'length == $count and all(.[]; .state == "uploaded" and .size > 0 and (.digest | startswith("sha256:")))' <<< "$assets" >/dev/null
           while read -r hash name; do
             jq -e --arg name "$name" --arg digest "sha256:$hash" \
               'any(.[]; .name == $name and .digest == $digest)' <<< "$assets" >/dev/null

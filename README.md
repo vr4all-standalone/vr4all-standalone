@@ -37,7 +37,7 @@ Installed standalone ports run on your Quest without PC streaming. VR4ALL does n
 
 ## Get started
 
-1. Download `VR4ALL-win-x64.exe` for Windows or `VR4ALL-linux-x64.AppImage` for Linux from [Releases](https://github.com/vr4all-standalone/vr4all-standalone/releases). Versions through 0.3.51 need a manual Windows download to repair their self-updater. On Linux, make the AppImage executable and install the tools listed under Requirements; see [Run on Linux](docs/user-guide.md#run-on-linux).
+1. Download the installer for your computer from [Releases](https://github.com/vr4all-standalone/vr4all-standalone/releases). Windows uses `VR4ALL-win-x64.exe` and Linux uses `VR4ALL-linux-x64.AppImage`. Mac testers can choose `VR4ALL-mac-arm64.dmg` for Apple Silicon or `VR4ALL-mac-x64.dmg` for Intel. See the [Mac setup and testing guide](docs/user-guide.md#mac-beta) or [Linux instructions](docs/user-guide.md#run-on-linux).
 2. Enable Developer Mode on your Quest, connect it with a USB data cable, and approve **USB debugging** inside the headset.
 3. Open VR4ALL and select your headset above the library.
 4. Choose a game and add the files requested on its card from a copy you own. VR4ALL shows whether it accepts the input and any extra preparation needed.
@@ -51,6 +51,7 @@ RDR requires a complete Android game export and an engine supported by the mod's
 
 - Windows x64 PC.
 - Linux x64 with `adb`, `7z` (p7zip), `chdman` (mame-tools) and `zenity` or `kdialog` installed; most Windows-tool ports run through Linux artifacts or Wine and are marked experimental; BioShock VR is unavailable (see `docs/user-guide.md`).
+- The Mac beta requires macOS 13 or later and Android Platform Tools. The installer includes 7-Zip. Check each port’s card for additional requirements.
 - A Meta Quest supported by the chosen port, a USB data cable, Developer Mode, and USB debugging.
 - Your own legally obtained game files for any port that requires them.
 

@@ -11,5 +11,5 @@ test('macOS port matrix covers every catalog entry exactly once at the baseline 
   const expected = getCatalog().map((game) => game.id);
   assert.equal(new Set(ids).size, ids.length, 'duplicate matrix ID');
   assert.deepEqual(ids.sort(), expected.sort());
-  assert.equal(ids.length, 189);
+  assert.equal(ids.length, 190);
 });
