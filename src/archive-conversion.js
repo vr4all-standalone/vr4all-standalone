@@ -22,17 +22,22 @@ function needsZipConversion(item, file) {
 // System 7-Zip executable names tried in order on non-Windows hosts.
 const sevenZipNames = ['7zz', '7z', '7za'];
 
-async function sevenZipPath() {
-  if (process.platform === 'win32') {
-    const candidates = [process.env.VR4ALL_7ZIP, process.resourcesPath && path.join(process.resourcesPath, '7zip', '7z.exe'), path.join(__dirname, '..', 'vendor', '7zip', '7z.exe'), path.join(process.env.ProgramFiles || 'C:\\Program Files', '7-Zip', '7z.exe'), path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', '7-Zip', '7z.exe'), '7z.exe'];
+async function sevenZipPath(options = {}) {
+  const platform = options.platform || process.platform;
+  const env = options.env || process.env;
+  const resourcesPath = options.resourcesPath || process.resourcesPath;
+  if (platform === 'win32') {
+    const candidates = [env.VR4ALL_7ZIP, resourcesPath && path.join(resourcesPath, '7zip', '7z.exe'), path.join(__dirname, '..', 'vendor', '7zip', '7z.exe'), path.join(env.ProgramFiles || 'C:\\Program Files', '7-Zip', '7z.exe'), path.join(env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', '7-Zip', '7z.exe'), '7z.exe'];
     for (const candidate of candidates.filter(Boolean)) {
       if (!path.isAbsolute(candidate)) return candidate;
       if ((await fs.stat(candidate).catch(() => null))?.isFile()) return candidate;
     }
   } else {
-    const configured = process.env.VR4ALL_7ZIP;
+    const configured = env.VR4ALL_7ZIP;
     if (configured && path.isAbsolute(configured) && (await fs.stat(configured).catch(() => null))?.isFile()) return configured;
-    const found = findOnPath(sevenZipNames);
+    const bundled = platform === 'darwin' && resourcesPath && path.join(resourcesPath, '7zip-mac', '7zz');
+    if (bundled && (await fs.stat(bundled).catch(() => null))?.isFile()) return bundled;
+    const found = findOnPath(sevenZipNames, env);
     if (found) return found;
   }
   throw new Error('7-Zip is needed to convert .7z or .rar files to ZIP');

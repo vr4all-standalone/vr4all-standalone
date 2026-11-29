@@ -40,6 +40,21 @@ jobs:
       - run: npm ci
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Fetch verified official macOS 7-Zip
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case '${{ matrix.expected_arch }}' in
+            arm64) archive='7z2606-mac.tar.xz'; digest='b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd' ;;
+            x86_64) archive='7z2606-mac-x64.tar.xz'; digest='3af68b124052da7fc2a246c96b0bea6a68bfee389baa788f4cead1a133445586' ;;
+          esac
+          curl --fail --location --retry 3 "https://github.com/ip7z/7zip/releases/download/26.06/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "$digest  $RUNNER_TEMP/$archive" | shasum -a 256 -c -
+          mkdir -p vendor/7zip-mac
+          tar -xJf "$RUNNER_TEMP/$archive" -C vendor/7zip-mac 7zz License.txt
+          chmod +x vendor/7zip-mac/7zz
+          lipo -archs vendor/7zip-mac/7zz | grep -Fx '${{ matrix.expected_arch }}'
       - run: npm run ${{ matrix.command }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -79,6 +94,9 @@ jobs:
           app="$mount/VR4ALL.app"
           test -f "$app/Contents/Resources/app.asar"
           lipo -archs "$app/Contents/MacOS/VR4ALL" | grep -Fx '${{ matrix.expected_arch }}'
+          test -f "$app/Contents/Resources/7zip-mac/License.txt"
+          test -x "$app/Contents/Resources/7zip-mac/7zz"
+          lipo -archs "$app/Contents/Resources/7zip-mac/7zz" | grep -Fx '${{ matrix.expected_arch }}'
           trace="$RUNNER_TEMP/vr4all-startup.log"
           VR4ALL_STARTUP_TRACE="$trace" "$app/Contents/MacOS/VR4ALL" >"$RUNNER_TEMP/vr4all-startup-output.log" 2>&1 &
           app_pid=$!

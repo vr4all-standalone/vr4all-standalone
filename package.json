@@ -81,6 +81,12 @@
     },
     "mac": {
       "icon": "desktop/icon.png",
+      "extraResources": [
+        {
+          "from": "vendor/7zip-mac",
+          "to": "7zip-mac"
+        }
+      ],
       "target": [
         {
           "target": "dmg",

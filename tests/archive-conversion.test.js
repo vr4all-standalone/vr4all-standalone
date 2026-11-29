@@ -6,10 +6,19 @@ const path = require('node:path');
 const { sevenZipBinary } = require('./helpers/seven-zip');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
-const { inspectListing, needsZipConversion, inspectDirectory, inspectDirectoryArchive, extractDirectoryArchive, packageDirectoryToZip, removeConversionDirectory, convertArchiveToZip } = require('../src/archive-conversion');
+const { inspectListing, needsZipConversion, inspectDirectory, inspectDirectoryArchive, extractDirectoryArchive, packageDirectoryToZip, removeConversionDirectory, convertArchiveToZip, sevenZipPath } = require('../src/archive-conversion');
 const runFile = promisify(execFile);
 const sevenZip = sevenZipBinary();
 const bundledZip = sevenZipBinary();
+
+test('Mac installs find the architecture-matched bundled 7-Zip without Homebrew', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mac-7zip-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const binary = path.join(root, '7zip-mac', '7zz');
+  await fs.mkdir(path.dirname(binary), { recursive: true });
+  await fs.writeFile(binary, 'fixture');
+  assert.equal(await sevenZipPath({ platform: 'darwin', resourcesPath: root, env: { PATH: '' } }), binary);
+});
 
 test('game archive conversion stays on the selected drive and removes its private files', { skip: process.platform !== 'win32' }, async (t) => {
   const root = await fs.mkdtemp(path.join(__dirname, '.selected-conversion-'));
