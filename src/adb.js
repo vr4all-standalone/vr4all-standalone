@@ -3,25 +3,31 @@ const fsp = require('node:fs/promises');
 const { Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const path = require('node:path');
+const os = require('node:os');
 const { spawn, spawnSync } = require('node:child_process');
 const { parseDevices } = require('./core');
 const { findOnPath } = require('./find-tool');
 
 function findAdb(configured = '', options = {}) {
-  const exe = process.platform === 'win32' ? 'adb.exe' : 'adb';
+  const platform = options.platform || process.platform;
+  const env = options.env || process.env;
+  const exe = platform === 'win32' ? 'adb.exe' : 'adb';
   const resourcesPath = options.resourcesPath || process.resourcesPath;
   const candidates = [
     configured,
-    process.env.ADB_PATH,
+    env.ADB_PATH,
     resourcesPath && path.join(resourcesPath, 'platform-tools', exe),
     path.join(__dirname, '..', 'vendor', 'platform-tools', exe),
-    process.env.ANDROID_HOME && path.join(process.env.ANDROID_HOME, 'platform-tools', exe),
-    process.env.ANDROID_SDK_ROOT && path.join(process.env.ANDROID_SDK_ROOT, 'platform-tools', exe),
-    process.platform === 'win32' && process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk', 'platform-tools', exe),
-    process.platform === 'win32' && process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "MRSURVIV0R'S VR HUB", 'Tools', 'AndroidPlatformTools', 'platform-tools', exe),
+    env.ANDROID_HOME && path.join(env.ANDROID_HOME, 'platform-tools', exe),
+    env.ANDROID_SDK_ROOT && path.join(env.ANDROID_SDK_ROOT, 'platform-tools', exe),
+    platform === 'darwin' && path.join(env.HOME || os.homedir(), 'Library', 'Android', 'sdk', 'platform-tools', exe),
+    platform === 'darwin' && '/opt/homebrew/bin/adb',
+    platform === 'darwin' && '/usr/local/bin/adb',
+    platform === 'win32' && env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Android', 'Sdk', 'platform-tools', exe),
+    platform === 'win32' && env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "MRSURVIV0R'S VR HUB", 'Tools', 'AndroidPlatformTools', 'platform-tools', exe),
   ].filter(Boolean);
   for (const candidate of candidates) if (fs.existsSync(candidate)) return candidate;
-  if (process.platform !== 'win32') return findOnPath([exe]);
+  if (platform !== 'win32') return findOnPath([exe], env);
   const finder = spawnSync('where.exe', [exe], { encoding: 'utf8', windowsHide: true });
   return finder.status === 0 ? finder.stdout.trim().split(/\r?\n/)[0] : null;
 }

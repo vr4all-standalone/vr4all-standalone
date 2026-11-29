@@ -79,6 +79,19 @@ jobs:
           app="$mount/VR4ALL.app"
           test -f "$app/Contents/Resources/app.asar"
           lipo -archs "$app/Contents/MacOS/VR4ALL" | grep -Fx '${{ matrix.expected_arch }}'
+          trace="$RUNNER_TEMP/vr4all-startup.log"
+          VR4ALL_STARTUP_TRACE="$trace" "$app/Contents/MacOS/VR4ALL" >"$RUNNER_TEMP/vr4all-startup-output.log" 2>&1 &
+          app_pid=$!
+          for attempt in $(seq 1 30); do
+            if test -f "$trace" && grep -q 'window-loaded' "$trace"; then break; fi
+            if ! kill -0 "$app_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if ! test -f "$trace" || ! grep -q 'window-loaded' "$trace"; then
+            cat "$trace" "$RUNNER_TEMP/vr4all-startup-output.log" 2>/dev/null || true
+            exit 1
+          fi
+          kill "$app_pid" 2>/dev/null || true
           shasum -a 256 '${{ matrix.asset }}'
       - uses: actions/upload-artifact@v4
         with:

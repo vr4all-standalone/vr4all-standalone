@@ -14,3 +14,13 @@ test('findAdb finds the desktop app bundled platform tools', (t) => {
   fs.writeFileSync(adbPath, '');
   assert.equal(findAdb('', { resourcesPath: root }), adbPath);
 });
+
+test('findAdb finds a Mac Android Studio SDK even when Finder omits it from PATH', (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'vr4all-mac-adb-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const adbPath = path.join(home, 'Library', 'Android', 'sdk', 'platform-tools', 'adb');
+  fs.mkdirSync(path.dirname(adbPath), { recursive: true });
+  fs.writeFileSync(adbPath, '#!/bin/sh\n');
+  const found = findAdb('', { platform: 'darwin', env: { HOME: home, PATH: '' }, resourcesPath: path.join(home, 'missing') });
+  assert.equal(found, adbPath);
+});
