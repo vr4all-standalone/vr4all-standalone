@@ -43,6 +43,15 @@ test('macOS keeps direct Quest APK installs available', () => {
   assert.deepEqual(platformSupport(byId('silent-hill-3-quest-vr'), 'darwin', { arch: 'arm64' }), { supported: true });
 });
 
+test('macOS offers the creator-supported Mario 64 MR build on Intel and Apple Silicon', () => {
+  for (const arch of ['x64', 'arm64']) {
+    const result = platformSupport(byId('mario64mr'), 'darwin', { arch });
+    assert.equal(result.supported, true, arch);
+    assert.equal(result.experimental, true, arch);
+    assert.match(result.note, /Python|Mac/i);
+  }
+});
+
 test('Linux refuses ports that need PowerShell kits or Windows executables, with a reason', () => {
   for (const id of LINUX_REFUSED) {
     const game = byId(id);

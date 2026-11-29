@@ -121,3 +121,42 @@ test('Mario MR builds without pushing, then installs and verifies data on the se
     assert.equal(calls.filter((args) => args.includes('stat')).length, 5);
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
+
+test('Mario MR uses the creator Python builder on macOS before installing verified Quest files', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mario-mac-'));
+  try {
+    const rom = path.join(root, 'mario.z64');
+    const apk = path.join(root, 'Mario64MR.apk');
+    const kit = path.join(root, 'source');
+    const output = path.join(root, 'mario64mr', 'Mario64MRData');
+    await fs.writeFile(rom, 'owned-rom-fixture');
+    await fs.writeFile(apk, 'creator-apk-fixture');
+    const files = ['baserom.us.z64', 'sm64/res/base.zip', 'native/libsm64game.so', 'native/libgoddard.so', 'native/libsm64.so'];
+    for (const file of files) {
+      await fs.mkdir(path.dirname(path.join(output, file)), { recursive: true });
+      await fs.writeFile(path.join(output, file), file);
+    }
+    const calls = [];
+    const adb = { run: async (args) => {
+      calls.push(args);
+      if (args.includes('stat')) {
+        const remote = String(args.at(-1)).replaceAll("'", '');
+        const file = files.find((entry) => remote.endsWith(path.basename(entry)));
+        return String(Buffer.byteLength(file || ''));
+      }
+      return 'Success';
+    } };
+    await runMarioBuild({ gamePackage: rom, serial: 'Q3' }, {
+      platform: 'darwin', workspaceRoot: root, adb, availableBytes: async () => 10 * 1024 ** 3,
+      validateInput: async (input) => input,
+      sourceKit: async () => ({ sha: 'a'.repeat(40), directory: kit }),
+      releases: { latest: async () => ({ tag: 'v1.3', assetName: 'Mario64MR.apk' }), download: async () => apk },
+      source: getCatalog().find((game) => game.id === 'mario64mr').source,
+      inspectApk: async () => 'com.lucasmartinic.mario64mr',
+      runCommand: async (command, args) => { calls.push([command, ...args]); return { code: 0, tail: [] }; },
+    });
+    assert.ok(calls.some((args) => args[0] === 'python3' && args.includes('install_mario64mr.py') === false
+      && args.some((arg) => arg.endsWith('install_mario64mr.py')) && args.includes(rom) && args.includes('--out')));
+    assert.equal(calls.filter((args) => args.includes('push')).length, 5);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});

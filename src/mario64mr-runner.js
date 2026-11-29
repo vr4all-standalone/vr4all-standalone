@@ -41,7 +41,7 @@ async function validateMarioInput(input) {
 async function runMarioBuild(rawInput, options = {}) {
   const input = await (options.validateInput || validateMarioInput)(rawInput);
   const platform = options.platform || process.platform;
-  if (!['win32', 'linux'].includes(platform)) throw new Error('The Mario 64 MR builder supports Windows and Linux');
+  if (!['win32', 'linux', 'darwin'].includes(platform)) throw new Error('The Mario 64 MR builder supports Windows, Linux and macOS');
   const root = options.workspaceRoot;
   if (typeof root !== 'string' || !path.isAbsolute(root)) throw new Error('Choose a PC build folder');
   if (!options.adb?.run) throw new Error('Quest ADB connection is unavailable');

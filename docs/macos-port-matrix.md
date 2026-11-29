@@ -2,7 +2,7 @@
 
 Baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. Generated against the catalog at this revision. “Eligible” means only that the current platform gate permits it; it does **not** prove a successful Mac install. Every route requires physical Mac and Quest validation before parity can be claimed.
 
-The current Mac gate blocks 25 cards. Sixteen have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
+The Mac gate initially blocked 25 cards. Mario 64 MR now uses its creator-supported Mac Python builder, leaving 24 gated cards. Fifteen have a Linux-specific implementation to assess; nine have no non-Windows implementation. This matrix is the tracking list for port-specific work. Direct APK/data routes must also pass Mac ADB, archive, device scan, and install tests.
 
 | Catalog ID | Game | Current route | Linux path | Mac today | Next check |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ The current Mac gate blocks 25 cards. Sixteen have a Linux-specific implementati
 | `rage-racer-vr` | Rage Racer VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `birdman64-vr` | Birdman64VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `south-park-vr` | South Park VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
-| `mario64mr` | Super Mario 64 MR | personal build | Yes | Blocked | Adapt ROM-specific builder, native dependencies and output transfer to Mac. |
+| `mario64mr` | Super Mario 64 MR | personal build | Yes | Experimental; mocked Mac build and transfer pass | Creator supports macOS and both Mac architectures. Verify Xcode tools, Python, 4 GB build, ROM-specific output and Quest transfer on the user's Mac. |
 | `lsd-vr-beta` | LSD VR beta | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `bully-vr` | Bully VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `lba2-quest` | Little Big Adventure 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
