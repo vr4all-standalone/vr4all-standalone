@@ -52,6 +52,14 @@ test('macOS offers the creator-supported Mario 64 MR build on Intel and Apple Si
   }
 });
 
+test('macOS offers Animal Crossing through the platform-neutral verified transfer path', () => {
+  for (const arch of ['x64', 'arm64']) {
+    const result = platformSupport(byId('animal-crossing-vr'), 'darwin', { arch });
+    assert.equal(result.supported, true, arch);
+    assert.equal(result.experimental, true, arch);
+  }
+});
+
 test('Linux refuses ports that need PowerShell kits or Windows executables, with a reason', () => {
   for (const id of LINUX_REFUSED) {
     const game = byId(id);

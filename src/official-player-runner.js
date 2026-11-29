@@ -178,7 +178,7 @@ async function installOfficialPlayer(input) {
     }
     const linuxInstall = platform === 'win32' ? null : (input.linuxInstallers || linuxInstallers)[gameId] || null;
     if (linuxInstall) {
-      onLog('Preparing your owned game data with VR4ALL’s Linux installer for this port...');
+      onLog(`Preparing your owned game data with VR4ALL’s ${platform === 'darwin' ? 'macOS' : 'Linux'} installer for this port...`);
       const result = await linuxInstall({ release: path.join(work, 'release'), apk, gamePath, serial, adb, adbPath, work, onLog, selectedQuest });
       return { apk, updatedOnly: false, ...result };
     }

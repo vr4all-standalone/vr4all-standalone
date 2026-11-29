@@ -263,7 +263,7 @@ test('Animal Crossing on Linux rejects app-storage output without the success ma
   });
 });
 
-test('the official player installer runs the Animal Crossing Linux path on Linux', async () => {
+for (const platform of ['linux', 'darwin']) test(`the official player installer runs the Animal Crossing verified transfer on ${platform}`, async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-ac-player-'));
   try {
     const release = path.join(root, 'release', 'AnimalCrossing-Quest');
@@ -279,7 +279,7 @@ test('the official player installer runs the Animal Crossing Linux path on Linux
     await fs.writeFile(adbPath, '');
     const quest = fakeAdb();
     const result = await installOfficialPlayer({
-      gameId: 'animal-crossing-vr', gamePath, serial: 'Q3', adbPath, zipPath: archive, workRoot: root, platform: 'linux',
+      gameId: 'animal-crossing-vr', gamePath, serial: 'Q3', adbPath, zipPath: archive, workRoot: root, platform,
       adb: Object.assign(quest, { listDevices: async () => [{ serial: 'Q3', state: 'device', model: 'Quest 3S' }] }),
     });
     assert.equal(result.updatedOnly, false);
