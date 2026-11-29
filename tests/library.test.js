@@ -27,9 +27,9 @@ test('PC ports that need original files expose the correct folder inputs', () =>
 
 test('every starter port has a console, genre, and local artwork', () => {
   const games = getCatalog();
-  assert.equal(games.length, 189);
-  assert.equal(games.filter((game) => !game.variantOf).length, 177);
-  assert.equal(new Set(games.filter((game) => !game.variantOf).map((game) => game.art)).size, 176);
+  assert.equal(games.length, 190);
+  assert.equal(games.filter((game) => !game.variantOf).length, 178);
+  assert.equal(new Set(games.filter((game) => !game.variantOf).map((game) => game.art)).size, 177);
   for (const game of games) {
     assert.ok(game.console, `${game.id}: console`);
     assert.ok(game.genre, `${game.id}: genre`);
@@ -88,6 +88,22 @@ test('GT3 Revisited selects the Quest APK and copies the owned ISO under a stabl
     serial: 'Q3', apkPath: 'C:\\Downloads\\gt3r-quest.apk', files: { disc: 'C:\\Games\\game.iso' },
   });
   assert.equal(plan.find((step) => step.label === 'Copy disc')?.args.at(-1), '/sdcard/Download/VR4ALL-gt3-revisited-disc.iso');
+});
+
+test('GT4 Revisited selects the Quest APK and preserves ISO and CHD extensions on the headset', () => {
+  const game = getCatalog().find((entry) => entry.id === 'gt4-revisited');
+  const { selectRelease, buildInstallPlan } = require('../src/core');
+  const releaseBase = 'https://github.com/matt-pulsipher/GT4-revisited/releases/download/v0.1.0';
+  assert.deepEqual([game.gameName, game.console, game.genre], ['Gran Turismo 4', 'PlayStation 2', 'Racing']);
+  const release = selectRelease([{ tag_name: 'v0.1.0', assets: ['gt4r-android.apk', 'gt4r-quest.apk'].map((name) =>
+    ({ name, browser_download_url: `${releaseBase}/${name}` })) }], game.source);
+  assert.equal(release?.assetName, 'gt4r-quest.apk');
+  for (const extension of ['iso', 'chd']) {
+    const plan = buildInstallPlan(game, {
+      serial: 'Q3', apkPath: '/tmp/gt4r-quest.apk', files: { disc: `/games/my-disc.${extension}` },
+    });
+    assert.equal(plan.find((step) => step.label === 'Copy disc')?.args.at(-1), `/sdcard/Download/VR4ALL-gt4-revisited-disc.${extension}`);
+  }
 });
 
 test('18 Wheeler selects the official Quest APK and accepts either owned disc format', () => {

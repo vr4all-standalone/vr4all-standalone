@@ -78,6 +78,7 @@ const packages = {
   'vcop2-vr': 'com.vrlightgunhub.vcop2',
   'vcop-vr': 'com.vrlightgunhub.vcop',
   'gt3-revisited': 'org.gt3revisited.gt3r',
+  'gt4-revisited': 'org.gt4revisited.gt4r',
   'bioshock-vr': 'com.winlator.cmod',
   'carnevil-vr': 'com.vrlightgunhub.carnevil',
   'survivor2-code-veronica-vr': 'com.vrlightgunhub.survivor2',
@@ -202,6 +203,7 @@ const downloadPatterns = {
   'mjolnir-vr': /halo.*\.(?:iso|xiso)$/i,
   'opencmr2-vr': /(?:colin.?mcrae|cmr2).*\.zip$/i,
   'gt3-revisited': /(?:gran turismo 3|gt3|scus-97102|pbpx-95503).*\.iso$/i,
+  'gt4-revisited': /(?:\bgran[ _.-]*turismo[ _.-]*4\b|\bgt4\b|scus[-_ ]?97328|sces[-_ ]?51719|scps[-_ ]?(?:17001|15055)).*\.(?:iso|chd)$/i,
 };
 
 // Some upstream release tags use unrelated build numbering. Leave these neutral
@@ -323,8 +325,8 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
       return (await list(`${base}/hlvr`)).includes('pak01_dir.vpk')
         && (await list(`${base}/core`)).includes('pak01_dir.vpk');
     }
-    if (game.id === 'gt3-revisited') {
-      return (await list('/sdcard/Download')).some((name) => downloadPatterns['gt3-revisited'].test(name));
+    if (game.id === 'gt3-revisited' || game.id === 'gt4-revisited') {
+      return (await list('/sdcard/Download')).some((name) => downloadPatterns[game.id].test(name));
     }
     if (game.id === 'bioshock-vr') {
       const root = await list('/sdcard/BioshockMQ2');

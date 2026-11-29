@@ -36,6 +36,24 @@ test('GT3 Revisited scan requires its Quest app and a GT3 disc image', async () 
   assert.equal((await inspectDevice(adb, 'Q3', [game]))[game.id].dataReady, true);
 });
 
+test('GT4 rescan recognizes its own ISO or CHD and ignores GT3 discs', async () => {
+  const game = getCatalog().find((entry) => entry.id === 'gt4-revisited');
+  let download = 'VR4ALL-gt3-revisited-disc.iso';
+  const adb = { async run(args) {
+    switch (args.slice(2).join(' ')) {
+      case 'shell pm list packages -3': return 'package:org.gt4revisited.gt4r';
+      case 'shell dumpsys package org.gt4revisited.gt4r': return 'versionName=0.1.0';
+      case 'shell ls -1 /sdcard/Download': return download;
+      default: return '';
+    }
+  } };
+  assert.equal((await inspectDevice(adb, 'Q3', [game]))[game.id].dataReady, false);
+  for (const name of ['VR4ALL-gt4-revisited-disc.chd', 'Gran Turismo 4 (USA).iso']) {
+    download = name;
+    assert.equal((await inspectDevice(adb, 'Q3', [game]))[game.id].dataReady, true);
+  }
+});
+
 test('WakerQuest rescan finds its copied ISO even when the original filename was generic', async () => {
   const game = getCatalog().find((entry) => entry.id === 'wakerquest');
   const adb = { async run(args) {
