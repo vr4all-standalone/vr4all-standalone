@@ -25,7 +25,7 @@ async function readJson(file, what) {
   catch { throw new Error(`${what} is missing or unreadable.`); }
 }
 
-async function installGothicLinux({ release, gamePath, serial, adb, onLog = () => {} }, { findTool = findOnPath, runner = runLogged } = {}) {
+async function installGothicLinux({ release, gamePath, serial, adb, onLog = () => {}, platform = process.platform }, { findTool = findOnPath, runner = runLogged } = {}) {
   const S = ['-s', serial];
   const script = await findRecipeFile(release, 'Quest/tools/package-game-data.py');
   const questRoot = path.dirname(path.dirname(script));
@@ -64,7 +64,7 @@ async function installGothicLinux({ release, gamePath, serial, adb, onLog = () =
   await selectQuest();
   const python = findTool(['python3', 'python']);
   const probe = python && await runner(python, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'], { timeoutMs: 60000 });
-  if (probe?.code !== 0) throw new Error('Gothic II VR on Linux needs Python 3.10 or newer (python3).');
+  if (probe?.code !== 0) throw new Error(`Gothic II VR on ${platform === 'darwin' ? 'macOS' : 'Linux'} needs Python 3.10 or newer (python3).`);
 
   onLog('Packaging your Gothic II game data. This can take several minutes...');
   // The packager prints a pretty-printed JSON report after its progress lines; only the progress is worth showing.

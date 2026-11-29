@@ -179,7 +179,7 @@ async function installOfficialPlayer(input) {
     const linuxInstall = platform === 'win32' ? null : (input.linuxInstallers || linuxInstallers)[gameId] || null;
     if (linuxInstall) {
       onLog(`Preparing your owned game data with VR4ALL’s ${platform === 'darwin' ? 'macOS' : 'Linux'} installer for this port...`);
-      const result = await linuxInstall({ release: path.join(work, 'release'), apk, gamePath, serial, adb, adbPath, work, onLog, selectedQuest });
+      const result = await linuxInstall({ release: path.join(work, 'release'), apk, gamePath, serial, adb, adbPath, work, onLog, selectedQuest, platform });
       return { apk, updatedOnly: false, ...result };
     }
     if (platform !== 'win32') throw new Error('This port has no Linux installer yet');

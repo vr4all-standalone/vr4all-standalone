@@ -96,12 +96,12 @@ function fakeAdb({ model = 'Quest 3', installed = false, saves = {}, freeKb = 10
 
 const args = (ctx, adb, overrides = {}) => ({ release: ctx.release, gamePath: ctx.game, serial: 'Q3', adb, onLog: () => {}, ...overrides });
 
-test('Gothic II on Linux packages with the creator script, installs, transfers the ZIP via a .part file and opens the import screen', async () => {
+for (const platform of ['linux', 'darwin']) test(`Gothic II on ${platform} packages, installs and verifies transfer before import`, async () => {
   await fixture(async (ctx) => {
     const adb = fakeAdb();
     const record = [];
     const logs = [];
-    const result = await installGothicLinux(args(ctx, adb, { onLog: (line) => logs.push(line) }), { findTool, runner: fakeRunner(record) });
+    const result = await installGothicLinux(args(ctx, adb, { platform, onLog: (line) => logs.push(line) }), { findTool, runner: fakeRunner(record) });
     assert.deepEqual(result, { importPending: true, archive: REMOTE_ARCHIVE });
     assert.deepEqual(record[0].args, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)']);
     assert.equal(record[1].command, '/usr/bin/python3');
@@ -118,6 +118,12 @@ test('Gothic II on Linux packages with the creator script, installs, transfers t
     assert.ok(logs.includes('Compressing Gothic2/Data/Worlds.vdf'));
     assert.ok(!logs.some((line) => line.startsWith('{') || line.startsWith('"')));
     assert.ok(logs.includes('In the headset, select the ZIP under Download/Gothic2VR and wait for the import to finish.'));
+  });
+});
+
+test('Gothic II on Mac names the missing Python dependency accurately', async () => {
+  await fixture(async (ctx) => {
+    await assert.rejects(installGothicLinux(args(ctx, fakeAdb(), { platform: 'darwin' }), { findTool: () => null, runner: fakeRunner([]) }), /on macOS needs Python 3\.10/);
   });
 });
 
@@ -196,10 +202,10 @@ async function settledJob(app, id) {
   throw new Error('Job did not settle');
 }
 
-async function runServerJob(installerResult) {
+async function runServerJob(installerResult, platform = 'linux') {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-gothic-server-'));
   let received;
-  const app = createApp({ platform: 'linux', settingsPath: path.join(root, 'settings.json'),
+  const app = createApp({ platform, settingsPath: path.join(root, 'settings.json'),
     adb: { listDevices: async () => [{ serial: 'Q3', state: 'device', model: 'Quest 3' }], run: async (args) => args.includes('pm') ? `package:${APP}` : '', getPath: () => '/usr/bin/adb' },
     releases: { latest: async () => ({ tag: 'v0.2.0', assetName: 'Gothic-II-VR-0.2.0-PCVR-and-Quest.zip' }), downloadPackage: async () => path.join(root, 'creator.zip') },
     officialPlayerInstaller: async (input) => { received = input; return installerResult; } });
@@ -219,6 +225,13 @@ test('server passes the platform to the installer and treats an in-headset impor
   assert.equal(received.platform, 'linux');
   assert.equal(job.status, 'success', job.error);
   assert.ok(job.log.some((line) => /waiting for the in-headset import/.test(line)));
+  assert.equal(installed?.packageId, APP);
+});
+
+test('Gothic II Mac route reaches the verified installer and records pending in-headset import', async () => {
+  const { job, received, installed } = await runServerJob({ importPending: true, archive: REMOTE_ARCHIVE }, 'darwin');
+  assert.equal(received.platform, 'darwin');
+  assert.equal(job.status, 'success', job.error);
   assert.equal(installed?.packageId, APP);
 });
 

@@ -68,6 +68,15 @@ test('macOS offers Descent 1 & 2 through the Node data transfer path', () => {
   }
 });
 
+test('macOS offers Gothic II through the creator Python packager and verified Node transfer', () => {
+  for (const arch of ['x64', 'arm64']) {
+    const result = platformSupport(byId('gothic2-vr'), 'darwin', { arch });
+    assert.equal(result.supported, true, arch);
+    assert.equal(result.experimental, true, arch);
+    assert.match(result.note, /Python 3\.10/);
+  }
+});
+
 test('Linux refuses ports that need PowerShell kits or Windows executables, with a reason', () => {
   for (const id of LINUX_REFUSED) {
     const game = byId(id);
