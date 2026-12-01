@@ -82,15 +82,30 @@ test('a creator-hosted clip opens in the native player after a click', async () 
   assert.match(art.innerHTML, /<video[^>]+src="https:\/\/v\.redd\.it\/44cqiho1esvh1\/CMAF_1080\.mp4\?source=fallback"/);
 });
 
-test('catalog video entries have a valid source and cards without verified footage show no video control', () => {
+test('every catalog profile has a valid preview source and renders a video control', () => {
   const { context } = appContext();
   context.catalog = getCatalog();
-  const invalid = vm.runInContext('catalog.filter(g => g.video && !youtubeVideoId(g) && !creatorClipUrl(g)).map(g => g.id)', context);
-  assert.equal(invalid.length, 0, invalid.join(', '));
-  for (const id of ['bugdom-vr', 'bugdom2-vr']) {
-    context.game = context.catalog.find((game) => game.id === id);
-    assert.equal(context.game.video, undefined, id);
-    assert.doesNotMatch(vm.runInContext('detailHtml(game)', context), /data-play-card-video/, id);
+  const missing = vm.runInContext(`catalog.filter(game =>
+    (!youtubeVideoId(game) && !creatorClipUrl(game)) || !detailArtHtml(game).includes('data-play-card-video')
+  ).map(game => game.id)`, context);
+  assert.equal(missing.length, 0, missing.join(', '));
+});
+
+test('the game and emulator grids render a Preview button for every card', () => {
+  const { context, element } = appContext();
+  context.catalog = getCatalog();
+  for (const scope of ['all', 'emulators']) {
+    context.scope = scope;
+    const cardCount = vm.runInContext(`
+      state.games = catalog;
+      state.libraryScope = scope;
+      renderGrid();
+      libraryGames().filter(matchesScope).length;
+    `, context);
+    const html = element('#gameGrid').innerHTML;
+    assert.ok(cardCount > 0, scope);
+    assert.equal((html.match(/data-preview-game=/g) || []).length, cardCount, scope);
+    assert.doesNotMatch(html, /<video|<iframe/);
   }
 });
 

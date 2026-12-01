@@ -236,6 +236,10 @@ These images identify the ports and original games. Rights remain with their res
 
 - Vib-Ribbon VR: [creator's project icon](https://github.com/CorrieDivitt/Ultimate-Vib-Ribbon/blob/main/apps/common/icon/vibribbon.png), saved as `public/art/vib-ribbon-vr.png`. Artwork rights remain with the creator and the original game owner.
 
-## Silent Hill 3 Quest VR — 27 November 2026
+## Late November 2026 catalog
 
-- Silent Hill 3 Quest VR: [creator's title logo](https://github.com/moistman42069/SilentHill3-Quest-VR/blob/main/docs/logo.png) on a VR4ALL-made dark background, saved as `public/art/silent-hill-3-quest-vr.png`. Underlying game logo and trademark rights remain with their owners.
+- 0 A.D. VR, Forza Horizon VR, No Gravity VR, Ridge Racer V VR, and Warzone 2100 VR use the port creator's [0 A.D. tabletop capture](https://portroyale.online/images/0ad/2-quest-tabletop.jpg), [Forza cockpit capture](https://portroyale.online/images/forzahorizon/01-cockpit-view.jpg), [No Gravity capture](https://portroyale.online/images/nogravity/1-planet.jpg), [Ridge Racer V capture](https://portroyale.online/images/ridgeracer5/1-race-day.jpg), and [Warzone banner](https://portroyale.online/images/warzone2100/6-banner.jpg).
+- Gran Turismo 4 uses the [Port Royale GT4 VR race capture](https://portroyale.online/images/gt4/01-race-prototypes.jpg) as shared artwork for all three port choices.
+- Jak and Daxter Trilogy uses [official art from the PlayStation retrospective](https://blog.playstation.com/?p=69776) for the original trilogy.
+- Silent Hill 3 Quest VR uses the [thumbnail from NotAGameAddict's Quest preview](https://www.youtube.com/watch?v=wUZACFik0WU).
+- SCP: Containment Breach uses the [original unmodified game logo by Regalis and Undertow Games](https://commons.wikimedia.org/wiki/File:SCP_-_Containment_Breach.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
