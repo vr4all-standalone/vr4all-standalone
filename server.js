@@ -20,6 +20,7 @@ const { stageLowercaseDirectory } = require('./src/lowercase-directory');
 const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data');
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
 const { prepareResourcePatch, transferResourcePatch } = require('./src/resource-patch');
+const { prepareZeroAdData, transferZeroAdData } = require('./src/zero-ad-data');
 const { isWipeoutDisc, isWipeoutArchive, inspectWipeoutDisc, inspectWipeoutArchive, extractWipeoutArchive, inspectWipeoutFolder } = require('./src/wipeout-disc');
 const { validateMgsDiscPairs } = require('./src/mgs-discs');
 const { inspectApkPackage } = require('./src/apk-verification');
@@ -616,6 +617,7 @@ function createApp(options = {}) {
     let packagedWipeout = null;
     let packagedAvp = null;
     let resourcePatch = null;
+    let zeroAdData = null;
     let finalStatus = 'error';
     try {
       let apkPath = input.apkPath;
@@ -646,6 +648,9 @@ function createApp(options = {}) {
       }
       const installedPackageId = await inspectApk(apkPath, adb.getPath?.() || settings.adbPath);
       if (packages[game.id] && installedPackageId && installedPackageId !== packages[game.id]) throw new Error(`Downloaded APK belongs to ${installedPackageId}, not ${game.title} (${packages[game.id]})`);
+      if (game.id === '0ad-vr' && !input.reuseExistingData) {
+        zeroAdData = await prepareZeroAdData(releases, job.release?.tag, buildWorkRoot(), log);
+      }
       if (game.patchSource && input.files?.game) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
@@ -670,6 +675,12 @@ function createApp(options = {}) {
           game.data[0].destination, game.data[0].requiredPaths);
         log(`Verified ${verified.files} Silent Hill 3 files on the headset (${verified.bytes} bytes).`);
       }
+      if (game.id === 'forza-horizon-vr' && input.files?.game) {
+        const item = game.data[0];
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredPaths);
+        log('Verified the Forza Horizon executable and game database on the headset.');
+      }
+      if (zeroAdData) await transferZeroAdData(adb, input.serial, zeroAdData.path, log);
       if (game.id === 'wipeout-vr' && input.files?.gameData) {
         log(isWipeoutDisc(input.files.gameData) ? 'Extracting your Wipeout disc and packaging the game files...' : 'Packaging prepared Wipeout game files as the creator’s wipeout.tar...');
         packagedWipeout = await packageWipeoutData(input.files.gameData, buildWorkRoot());
@@ -698,6 +709,7 @@ function createApp(options = {}) {
       if (packagedWipeout) await packagedWipeout.cleanup();
       if (packagedAvp) await packagedAvp.cleanup();
       if (resourcePatch) await resourcePatch.cleanup();
+      if (zeroAdData) await zeroAdData.cleanup().catch((error) => log('Could not remove temporary 0 A.D. files: ' + error.message));
 
       for (const directory of input.tempDirectories || []) { await removeConversionDirectory(directory); conversionDirectories.delete(directory); }
       for (const file of [...Object.values(input.files || {}), ...Object.values(input.originalFiles || {}), input.apkPath, input.originalApkPath]) {

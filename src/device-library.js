@@ -1,5 +1,17 @@
 // Read-only probes for catalogued ports on the selected Android headset.
+const path = require('node:path').posix;
+const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
+
 const packages = {
+  '0ad-vr': 'com.bilko.zeroadvr',
+  'forza-horizon-vr': 'studio.deimos.pinyonshift',
+  'gt4-online-vr': 'online.portroyale.gt4hd',
+  'gt4-spec-ii-vr': 'online.portroyale.gt4vr',
+  'jak-and-daxter-vr': 'dev.jakquest.vr',
+  'no-gravity-vr': 'com.bilko.nogravityvr',
+  'ridge-racer-v-vr': 'com.bilko.rr5vr',
+  'scp-containment-breach-vr': 'org.scpcb.questvr',
+  'warzone-2100-vr': 'net.wz2100.warzone2100.quest',
   'silent-hill-3-quest-vr': 'dev.sh3quest.vr',
   'vib-ribbon-vr': 'io.github.corriedivitt.vibribbonvr',
   'rage-racer-vr': 'org.rageracer.quest',
@@ -224,6 +236,28 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === '0ad-vr') {
+      for (const file of zeroAdRequiredPaths) {
+        const remote = path.join(zeroAdRemoteRoot, file);
+        if (!(await list(path.dirname(remote))).includes(path.basename(remote))) return false;
+      }
+      return true;
+    }
+    if (['gt4-online-vr', 'gt4-spec-ii-vr', 'ridge-racer-v-vr'].includes(game.id)) {
+      return (await list(path.dirname(game.data[0].destination))).some((name) => /\.iso$/i.test(name));
+    }
+    if (game.id === 'jak-and-daxter-vr') {
+      const files = await list('/sdcard/Download');
+      return game.data.some((item) => files.includes(path.basename(item.destination)));
+    }
+    if (game.id === 'forza-horizon-vr') {
+      const item = game.data[0];
+      for (const file of item.requiredPaths) {
+        const remote = path.join(item.destination, file);
+        if (!(await list(path.dirname(remote))).includes(path.basename(remote))) return false;
+      }
+      return true;
+    }
     if (game.id === 'silent-hill-3-quest-vr') {
       const root = '/sdcard/Android/data/dev.sh3quest.vr/files/game/';
       const output = await adb.run(['-s', serial, 'shell', 'find', root, '-type', 'f']).catch(() => '');

@@ -1,4 +1,4 @@
-// Creator releases and install notes checked through 12 November 2026.
+// Creator releases and install notes checked through 30 November 2026.
 const questportsExtra = [
   {
     id: 'fate-of-the-galaxy-vr', title: 'Fate of the Galaxy VR', gameName: 'Fate of the Galaxy', series: 'SgtBilko76', category: 'PC', color: '#7594c8',
@@ -70,6 +70,100 @@ const questportsExtra = [
     projectUrl: 'https://github.com/SgtBilko76/Bugdom2', source: { repo: 'SgtBilko76/Bugdom2', assetPattern: '^Bugdom2-VR-[0-9.]+-beta[0-9]+\\.apk$' },
     data: [], guidance: 'The creator’s Quest APK includes the free game data. Install it directly; the first launch unpacks the game and may take a little longer. Quest 3 was tested by the creator.',
   },
+  {
+    id: 'scp-containment-breach-vr', title: 'SCP: Containment Breach VR', gameName: 'SCP: Containment Breach', series: 'lauti8483', category: 'PC', color: '#748597',
+    description: 'Standalone Quest 3 port of the original survival horror game.',
+    projectUrl: 'https://github.com/lauti8483/SCP-CONTAINMENT-BREACH-VR-STANDALONE-ANDROID',
+    source: { repo: 'lauti8483/SCP-CONTAINMENT-BREACH-VR-STANDALONE-ANDROID', assetPattern: '^scp-cb-quest3-vr-[0-9.]+[a-z0-9.-]*\\.apk$' },
+    data: [], verifyApkHash: true, guidance: 'Install the creator’s Quest 3 APK. Game data is bundled in the creator’s download.',
+  },
+  {
+    id: 'no-gravity-vr', title: 'No Gravity VR', gameName: 'No Gravity', series: 'SgtBilko76', category: 'PC', color: '#4ea6d6',
+    description: 'Realtech VR’s 1997 space combat game in standalone VR.',
+    projectUrl: 'https://github.com/SgtBilko76/NoGravity-VR',
+    source: { repo: 'SgtBilko76/NoGravity-VR', assetPattern: '^NoGravity-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    data: [], verifyApkHash: true, guidance: 'The creator’s Quest APK contains the complete free game. The first launch unpacks its data. The creator tested Quest 3.',
+  },
+  {
+    id: 'warzone-2100-vr', title: 'Warzone 2100 VR', gameName: 'Warzone 2100', series: 'SgtBilko76', category: 'PC', color: '#879c66',
+    description: 'Standalone VR adaptation of the open-source real-time strategy game.',
+    projectUrl: 'https://github.com/SgtBilko76/Warzone2100-VR',
+    source: { repo: 'SgtBilko76/Warzone2100-VR', assetPattern: '^Warzone2100-VR-Quest-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    data: [], verifyApkHash: true, guidance: 'The creator’s Quest APK includes the game and campaign videos. Keep the headset awake while the game unpacks on its first launch. The creator tested Quest 3.',
+  },
+  {
+    id: '0ad-vr', title: '0 A.D. VR', gameName: '0 A.D.', series: 'SgtBilko76', category: 'PC', color: '#c99758',
+    description: 'Wildfire Games’ open-source historical strategy game on standalone Quest 3 and 3S.',
+    projectUrl: 'https://github.com/SgtBilko76/0AD-VR',
+    source: { repo: 'SgtBilko76/0AD-VR', assetPattern: '^0AD-VR-Quest-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    fileAccessPackage: 'com.bilko.zeroadvr', verifyApkHash: true, data: [],
+    guidance: 'VR4ALL downloads the creator’s Quest APK and matching free game data ZIP (about 2 GB), then installs both. Leave room on this computer to download and extract the ZIP and on your headset for the game files.',
+    afterInstall: 'Open 0 A.D. VR from Unknown Sources. Allow All files access if the headset asks.',
+  },
+  {
+    id: 'ridge-racer-v-vr', title: 'Ridge Racer V VR', gameName: 'Ridge Racer V', series: 'SgtBilko76', category: 'PlayStation 2', color: '#de779b',
+    description: 'Standalone Quest 3 port with stereoscopic racing and a head-tracked race view.',
+    projectUrl: 'https://github.com/SgtBilko76/ridgeracer5-vr',
+    source: { repo: 'SgtBilko76/ridgeracer5-vr', assetPattern: '^RidgeRacerV-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    fileAccessPackage: 'com.bilko.rr5vr', verifyApkHash: true,
+    data: [{ id: 'disc', label: 'Owned US Ridge Racer V disc ISO', kind: 'file', extensions: ['.iso'], destination: '/sdcard/RidgeRacerV/Ridge-Racer-V.iso',
+      copyRequirement: 'Ridge Racer V (USA) SLUS-20002 PS2 .iso', note: 'Use the original US PS2 release SLUS-20002. The port checks the disc when it starts.' }],
+    guidance: 'VR4ALL installs the creator’s Quest APK and copies your ISO to the game’s headset folder.',
+    afterInstall: 'Open Ridge Racer V VR from Unknown Sources. Allow All files access if the headset asks.',
+  },
+  {
+    id: 'jak-and-daxter-vr', title: 'Jak and Daxter VR', gameName: 'Jak and Daxter Trilogy', series: 'moistman42069', category: 'PlayStation 2', color: '#d49c42',
+    description: 'One standalone Quest launcher for The Precursor Legacy, Jak II, and Jak 3.',
+    projectUrl: 'https://github.com/moistman42069/JakAndDaxter-Quest-VR',
+    source: { repo: 'moistman42069/JakAndDaxter-Quest-VR', assetPattern: '^JakQuestVR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    verifyApkHash: true, reuseInstalledData: true, requireOneOf: ['jak1', 'jak2', 'jak3'],
+    data: [
+      { id: 'jak1', label: 'Owned Jak and Daxter: The Precursor Legacy PS2 ISO', kind: 'file', optional: true, extensions: ['.iso'],
+        destination: '/sdcard/Download/VR4ALL-jak-1.iso', note: 'Add at least one owned PS2 disc. This slot is for the first game.' },
+      { id: 'jak2', label: 'Owned Jak II PS2 ISO', kind: 'file', optional: true, extensions: ['.iso'], destination: '/sdcard/Download/VR4ALL-jak-2.iso' },
+      { id: 'jak3', label: 'Owned Jak 3 PS2 ISO', kind: 'file', optional: true, extensions: ['.iso'], destination: '/sdcard/Download/VR4ALL-jak-3.iso' },
+    ],
+    guidance: 'Add any of the three owned PS2 disc images. VR4ALL copies each selected disc to Download and installs one launcher. Keep the headset on charge for the first preparation of each game.',
+    afterInstall: 'Open the launcher, choose the game, and select its copied ISO in Download. The launcher prepares that game on the headset.',
+  },
+  {
+    id: 'forza-horizon-vr', title: 'Forza Horizon VR', gameName: 'Forza Horizon', series: 'SgtBilko76', category: 'Xbox 360', color: '#dd8057',
+    description: 'Standalone VR adaptation of the original Xbox 360 Forza Horizon.',
+    projectUrl: 'https://github.com/SgtBilko76/ForzaHorizon-VR',
+    source: { repo: 'SgtBilko76/ForzaHorizon-VR', assetPattern: '^ForzaHorizon-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    verifyApkHash: true, reuseInstalledData: true,
+    data: [{ id: 'game', label: 'Extracted US Forza Horizon Xbox 360 disc folder', kind: 'directory', destination: '/sdcard/Download/VR4ALL-Forza-Horizon/',
+      requiredEntries: ['default.xex'], requiredDirectories: ['media'], requiredPaths: ['default.xex', 'media/db/gamedb.slt'],
+      copyRequirement: 'Forza Horizon (USA) Xbox 360 disc 1 extracted folder with default.xex and media',
+      note: 'Use the complete extracted US base game folder. VR4ALL accepts the folder or an archive containing it.' }],
+    guidance: 'VR4ALL installs the creator’s Quest APK and copies the extracted game folder. On first start the headset builds the game from those files, which the creator estimates takes 25 to 35 minutes.',
+    afterInstall: 'Open Forza Horizon VR, choose the VR4ALL-Forza-Horizon folder in Download, and leave the headset awake and charged while preparation runs.',
+  },
+  {
+    id: 'gt4-online-vr', variantOf: 'gt4-revisited', portLabel: 'Port Royale · Online', artId: 'gt4-revisited',
+    title: 'GT4 Online VR', gameName: 'Gran Turismo 4', series: 'SgtBilko76', category: 'PlayStation 2', color: '#53a6d5',
+    description: 'Port Royale’s VR build of Gran Turismo 4 Online Public Beta for standalone Quest.',
+    projectUrl: 'https://github.com/SgtBilko76/gt4-vr',
+    source: { repo: 'SgtBilko76/gt4-vr', assetPattern: '^GT4-Online-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    fileAccessPackage: 'online.portroyale.gt4hd', verifyApkHash: true,
+    data: [{ id: 'disc', label: 'Owned GT4 Online Public Beta USA v2.00 ISO', kind: 'file', extensions: ['.iso'], destination: '/sdcard/GT4HD/GT4-Online.iso',
+      copyRequirement: 'Gran Turismo 4 Online Public Beta (USA) v2.00 PS2 .iso', note: 'Use the USA Online Public Beta v2.00 disc. The port checks its version at startup.' }],
+    guidance: 'VR4ALL installs the Online APK and copies your matching ISO into its own headset folder.',
+    afterInstall: 'Open GT4 Online VR and allow All files access if prompted.',
+  },
+  {
+    id: 'gt4-spec-ii-vr', variantOf: 'gt4-revisited', portLabel: 'Port Royale · Spec II', artId: 'gt4-revisited',
+    title: 'GT4 Spec II VR', gameName: 'Gran Turismo 4', series: 'SgtBilko76', category: 'PlayStation 2', color: '#53a6d5',
+    description: 'Port Royale’s standalone Quest build for the Gran Turismo 4 Spec II mod.',
+    projectUrl: 'https://github.com/SgtBilko76/gt4-vr',
+    source: { repo: 'SgtBilko76/gt4-vr', assetPattern: '^GT4-SpecII-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    fileAccessPackage: 'online.portroyale.gt4vr', verifyApkHash: true,
+    data: [{ id: 'disc', label: 'Owned GT4 disc patched to Spec II 1.10 ISO', kind: 'file', extensions: ['.iso'], destination: '/sdcard/GT4SpecII/GT4-SpecII.iso',
+      copyRequirement: 'Gran Turismo 4 Spec II 1.10 patched PS2 ISO from USA Online Public Beta v2.00',
+      note: 'Apply the official Spec II 1.10 xDelta patch to your own US Online Public Beta ISO before selecting the result. The creator’s release links to the patch instructions.' }],
+    guidance: 'VR4ALL installs the Spec II APK and copies your patched ISO into its own headset folder.',
+    afterInstall: 'Open GT4 Spec II VR and allow All files access if prompted.',
+  },
 ];
 
 const questportsExtraFacets = {
@@ -78,6 +172,10 @@ const questportsExtraFacets = {
   'wipeout-pure-vr': ['PlayStation Portable', 'Racing'], 'star-wars-arcade-vr': ['Arcade', 'Space combat'],
   'supertuxkart-vr': ['PC', 'Racing'], 'openmw-quest-vr': ['PC', 'RPG'],
   'ankh-vr': ['PC', 'RPG'], 'vpinball-vr': ['PC', 'Pinball'], 'armsx2-3d': ['PlayStation 2', 'Emulator'],
+  'scp-containment-breach-vr': ['PC', 'Horror'], 'no-gravity-vr': ['PC', 'Space combat'],
+  'warzone-2100-vr': ['PC', 'Strategy'], '0ad-vr': ['PC', 'Strategy'],
+  'ridge-racer-v-vr': ['PlayStation 2', 'Racing'], 'jak-and-daxter-vr': ['PlayStation 2', 'Platformer'],
+  'forza-horizon-vr': ['Xbox 360', 'Racing'], 'gt4-online-vr': ['PlayStation 2', 'Racing'], 'gt4-spec-ii-vr': ['PlayStation 2', 'Racing'],
 };
 
 module.exports = { questportsExtra, questportsExtraFacets };

@@ -1,6 +1,6 @@
 # macOS port matrix
 
-Initial baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. The matrix also includes GT4 Revisited from 0.3.96. “Eligible” means the route is enabled. Full install and play still need physical Mac and Quest validation.
+Initial baseline: VR4ALL 0.3.95, `53d8baeddd736d3ac4e8ca5ca1c65cbac6cbc53e`. The matrix includes later catalog additions. “Eligible” means the route is enabled. Full install and play still need physical Mac and Quest validation.
 
 The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac paths. The remaining 18 need Mac implementations. Nine have a Linux-specific implementation to assess and nine have no non-Windows implementation.
 
@@ -196,3 +196,12 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `armsx2-3d` | ARMSX2 3D | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `bugdom-vr` | Bugdom VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `bugdom2-vr` | Bugdom 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
+| `scp-containment-breach-vr` | SCP: Containment Breach VR | direct APK | Yes | Eligible; untested | Install and launch the creator’s APK. |
+| `no-gravity-vr` | No Gravity VR | direct APK | Yes | Eligible; untested | Install and check first launch. |
+| `warzone-2100-vr` | Warzone 2100 VR | direct APK | Yes | Eligible; untested | Download, install, and unpack the creator’s large APK. |
+| `0ad-vr` | 0 A.D. VR | direct APK and creator ZIP | Yes | Eligible; untested | Test 7-Zip extraction, USB transfer, and launch. |
+| `ridge-racer-v-vr` | Ridge Racer V VR | direct APK plus owned ISO | Yes | Eligible; untested | Test the US disc transfer and launch. |
+| `jak-and-daxter-vr` | Jak and Daxter VR | direct APK plus owned ISOs | Yes | Eligible; untested | Test multiple disc transfers and first preparation. |
+| `forza-horizon-vr` | Forza Horizon VR | direct APK plus owned folder | Yes | Eligible; untested | Transfer an extracted US disc and test on-device preparation. |
+| `gt4-online-vr` | GT4 Online VR | direct APK plus owned ISO | Yes | Eligible; untested | Verify the Online ISO transfer and launch. |
+| `gt4-spec-ii-vr` | GT4 Spec II VR | direct APK plus patched ISO | Yes | Eligible; untested | Verify the Spec II 1.10 ISO transfer and launch. |

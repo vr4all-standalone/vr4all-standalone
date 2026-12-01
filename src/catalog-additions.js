@@ -438,7 +438,7 @@ const additions = [
     afterInstall: 'Open GT3 Revisited under Unknown Sources, choose Open disc image, and select VR4ALL-gt3-revisited-disc.iso from Download. The app remembers that choice.',
   },
   {
-    id: 'gt4-revisited', title: 'GT4 Revisited', gameName: 'Gran Turismo 4', series: 'matt-pulsipher', category: 'PlayStation 2', color: '#53a6d5',
+    id: 'gt4-revisited', title: 'GT4 Revisited', portLabel: 'GT4 Revisited', gameName: 'Gran Turismo 4', series: 'matt-pulsipher', category: 'PlayStation 2', color: '#53a6d5',
     description: 'Gran Turismo 4 on standalone Quest, with virtual screen menus and stereoscopic cockpit racing.',
     projectUrl: 'https://github.com/matt-pulsipher/GT4-revisited',
     source: { repo: 'matt-pulsipher/GT4-revisited', assetPattern: '^gt4r-quest\\.apk$' },
