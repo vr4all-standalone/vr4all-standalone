@@ -164,6 +164,34 @@ const questportsExtra = [
     guidance: 'VR4ALL installs the Spec II APK and copies your patched ISO into its own headset folder.',
     afterInstall: 'Open GT4 Spec II VR and allow All files access if prompted.',
   },
+  {
+    id: 'battlefront-1-2-vr', title: 'Battlefront 1+2 VR', gameName: 'Star Wars: Battlefront I & II', series: 'Port Royale / OpenBF', category: 'PC', color: '#849dac',
+    description: 'One standalone Quest app for the original 2004 and 2005 Battlefront games, built on OpenBF.',
+    projectUrl: 'https://portroyale.online/openbf-vr.html',
+    preparationUrl: 'https://github.com/SgtBilko76/openbf-vr/blob/quest/README-QUEST.md#installation',
+    source: { repo: 'SgtBilko76/openbf-vr', assetPattern: '^Battlefront-1-2-VR-v?[0-9.]+(?:-[a-z0-9.]+)?\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Prepared Battlefront engine folder', kind: 'directory', destination: '/sdcard/Android/data/com.bilko.openbfvr/files/',
+      requiredDirectories: ['assets_baked', 'missions'], copyEntries: ['assets_baked', 'missions'],
+      requiredPaths: ['assets_baked/common_bf2/hud/1playerhud.ron', 'missions/bf1_bes1_con.ron', 'missions/bf2_cor1_con.ron'],
+      copyRequirement: 'Star Wars: Battlefront (2004) and Star Wars: Battlefront II (2005), classic PC installs or PS2/Xbox disc ISOs',
+      note: 'Use the port creator’s bake tool with owned copies of both classic games. Select its engine folder containing assets_baked and missions. Select the unpacked folder for a full-size bake.' }],
+    guidance: 'Prepare the data once with the creator’s PC build steps, then select the prepared engine folder. VR4ALL installs the Quest APK and copies the baked data. The creator tested Quest 3 with both original PS2 discs.',
+    afterInstall: 'Put on the headset and open Battlefront 1+2 VR from Unknown Sources. Both games’ ground maps appear in Instant Action.',
+  },
+  {
+    id: 'surgeon-simulator-vr', title: 'Surgeon Simulator: Experience Reality VR', gameName: 'Surgeon Simulator: Experience Reality', series: 'lauti8483', category: 'PC', color: '#dd886e',
+    description: 'Standalone Quest 3 port of Surgeon Simulator: Experience Reality with Touch controls and experimental hand tracking.',
+    projectUrl: 'https://github.com/lauti8483/SURGEON-SIMULATOR-QUEST-3-STANDALONE',
+    source: { repo: 'lauti8483/SURGEON-SIMULATOR-QUEST-3-STANDALONE', assetPattern: '^Surgeon-Simulator-v?[0-9.]+-Quest3-Launcher-Integrado\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Owned Surgeon Simulator: Experience Reality PC folder', kind: 'directory', destination: '/sdcard/Download/VR4ALL-Surgeon-Simulator/',
+      requiredEntries: ['SSER.exe'], requiredDirectories: ['SSER_Data'], copyEntries: ['SSER.exe', 'SSER_Data'],
+      copyRequirement: 'Surgeon Simulator: Experience Reality PC install folder with SSER.exe and SSER_Data',
+      note: 'Choose the full Experience Reality installation folder containing SSER.exe and SSER_Data.' }],
+    guidance: 'VR4ALL installs the creator’s Quest APK and copies the selected game files. The headset launcher verifies the original files. The creator tested Quest 3.',
+    afterInstall: 'Open Surgeon Simulator from Unknown Sources, choose a language, select VR4ALL-Surgeon-Simulator in Download, and launch after verification.',
+  },
 ];
 
 const questportsExtraFacets = {
@@ -176,6 +204,7 @@ const questportsExtraFacets = {
   'warzone-2100-vr': ['PC', 'Strategy'], '0ad-vr': ['PC', 'Strategy'],
   'ridge-racer-v-vr': ['PlayStation 2', 'Racing'], 'jak-and-daxter-vr': ['PlayStation 2', 'Platformer'],
   'forza-horizon-vr': ['Xbox 360', 'Racing'], 'gt4-online-vr': ['PlayStation 2', 'Racing'], 'gt4-spec-ii-vr': ['PlayStation 2', 'Racing'],
+  'battlefront-1-2-vr': ['PC', 'Shooter'], 'surgeon-simulator-vr': ['PC', 'Simulation'],
 };
 
 module.exports = { questportsExtra, questportsExtraFacets };

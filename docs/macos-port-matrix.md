@@ -205,3 +205,5 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `forza-horizon-vr` | Forza Horizon VR | direct APK plus owned folder | Yes | Eligible; untested | Transfer an extracted US disc and test on-device preparation. |
 | `gt4-online-vr` | GT4 Online VR | direct APK plus owned ISO | Yes | Eligible; untested | Verify the Online ISO transfer and launch. |
 | `gt4-spec-ii-vr` | GT4 Spec II VR | direct APK plus patched ISO | Yes | Eligible; untested | Verify the Spec II 1.10 ISO transfer and launch. |
+| `battlefront-1-2-vr` | Battlefront 1+2 VR | direct APK plus prepared data | Yes | Eligible; untested | Prepare both owned games with the creator’s bake tool, then test transfer and play. |
+| `surgeon-simulator-vr` | Surgeon Simulator: Experience Reality VR | direct APK plus owned PC folder | Yes | Eligible; untested | Test transfer, selection and validation in the headset launcher. |

@@ -48,4 +48,4 @@ async function verifyRequiredRemoteFiles(adb, serial, localRoot, remoteRoot, req
   return { files: requiredPaths.length, bytes };
 }
 
-module.exports = { verifyPushedFile, verifyRequiredRemoteFiles };
+module.exports = { shellQuote, verifyPushedFile, verifyRequiredRemoteFiles };

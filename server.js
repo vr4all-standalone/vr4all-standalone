@@ -21,6 +21,7 @@ const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data'
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
 const { prepareResourcePatch, transferResourcePatch } = require('./src/resource-patch');
 const { prepareZeroAdData, transferZeroAdData } = require('./src/zero-ad-data');
+const { transferBattlefrontData } = require('./src/battlefront-data');
 const { isWipeoutDisc, isWipeoutArchive, inspectWipeoutDisc, inspectWipeoutArchive, extractWipeoutArchive, inspectWipeoutFolder } = require('./src/wipeout-disc');
 const { validateMgsDiscPairs } = require('./src/mgs-discs');
 const { inspectApkPackage } = require('./src/apk-verification');
@@ -655,7 +656,7 @@ function createApp(options = {}) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
       }
-      const planGame = ['wipeout-vr', 'avp-vr'].includes(game.id) ? { ...game, data: [] } : game;
+      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr'].includes(game.id) ? { ...game, data: [] } : game;
       const plan = buildInstallPlan(planGame, { serial: input.serial, apkPath, files: input.files || {}, directoryEntries: input.directoryEntries, reuseExistingData: input.reuseExistingData });
       if (input.reuseExistingData && !Object.values(input.files || {}).some(Boolean)) log('Keeping existing game files on the headset.');
       for (const step of plan) {
@@ -679,6 +680,14 @@ function createApp(options = {}) {
         const item = game.data[0];
         await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredPaths);
         log('Verified the Forza Horizon executable and game database on the headset.');
+      }
+      if (game.id === 'battlefront-1-2-vr' && input.files?.game) {
+        await transferBattlefrontData(adb, input.serial, input.files.game, game.data[0], log);
+      }
+      if (game.id === 'surgeon-simulator-vr' && input.files?.game) {
+        const item = game.data[0];
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);
+        log('Verified SSER.exe on the headset. The launcher checks the rest of the game files when you select the copied folder.');
       }
       if (zeroAdData) await transferZeroAdData(adb, input.serial, zeroAdData.path, log);
       if (game.id === 'wipeout-vr' && input.files?.gameData) {

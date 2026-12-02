@@ -243,3 +243,8 @@ These images identify the ports and original games. Rights remain with their res
 - Jak and Daxter Trilogy uses [official art from the PlayStation retrospective](https://blog.playstation.com/?p=69776) for the original trilogy.
 - Silent Hill 3 Quest VR uses the [thumbnail from NotAGameAddict's Quest preview](https://www.youtube.com/watch?v=wUZACFik0WU).
 - SCP: Containment Breach uses the [original unmodified game logo by Regalis and Undertow Games](https://commons.wikimedia.org/wiki/File:SCP_-_Containment_Breach.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## December 2026 catalog
+
+- Battlefront 1+2 VR uses [Port Royale’s Endor Quest screenshot](https://portroyale.online/images/openbf-vr/1-endor-at-st.jpg).
+- Surgeon Simulator: Experience Reality VR uses [the publisher’s Steam store header](https://store.steampowered.com/app/518920/Surgeon_Simulator_Experience_Reality/).

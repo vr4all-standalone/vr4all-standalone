@@ -3,6 +3,8 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  'battlefront-1-2-vr': 'com.bilko.openbfvr',
+  'surgeon-simulator-vr': 'com.lauti8483.surgeonquest3',
   '0ad-vr': 'com.bilko.zeroadvr',
   'forza-horizon-vr': 'studio.deimos.pinyonshift',
   'gt4-online-vr': 'online.portroyale.gt4hd',
@@ -250,7 +252,7 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
       const files = await list('/sdcard/Download');
       return game.data.some((item) => files.includes(path.basename(item.destination)));
     }
-    if (game.id === 'forza-horizon-vr') {
+    if (['forza-horizon-vr', 'battlefront-1-2-vr'].includes(game.id)) {
       const item = game.data[0];
       for (const file of item.requiredPaths) {
         const remote = path.join(item.destination, file);
