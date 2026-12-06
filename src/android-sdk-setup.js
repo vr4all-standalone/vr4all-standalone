@@ -26,7 +26,7 @@ async function prepareSdkTools(kitDir, workDir, log, options = {}) {
   const helperDir = await fs.mkdtemp(path.join(workDir, '.vr4all-sdk-helper-'));
   const helper = path.join(helperDir, 'android-sdk-prepare.ps1');
   try {
-    const source = ['rdr1-vr', 'gta-sa-vr'].includes(options.gameId) ? 'rdr-sdk-prepare.ps1' : 'android-sdk-prepare.ps1';
+    const source = ['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(options.gameId) ? 'rdr-sdk-prepare.ps1' : 'android-sdk-prepare.ps1';
     await fs.writeFile(helper, await fs.readFile(path.join(__dirname, source)), { flag: 'wx' });
     return await prepareSdkToolsAtPath(kitDir, workDir, helper, log, { ...options, javaHome: await findSharedJavaHome(workDir) });
   } finally { await fs.rm(helperDir, { recursive: true, force: true }); }
@@ -119,7 +119,7 @@ function runSdkManager(config, log, onLicense, options = {}) {
 
 async function setupBuildTools(roots, log, onLicense, options = {}) {
   const gameId = options.gameId || 'vice-city-vr';
-  const titles = { 'vice-city-vr': 'Vice City', 'rdr1-vr': 'Red Dead Redemption', 'gta-sa-vr': 'GTA: San Andreas' };
+  const titles = { 'vice-city-vr': 'Vice City', 'rdr1-vr': 'Red Dead Redemption', 'gta-sa-vr': 'GTA: San Andreas', 'gta-sa-diorama-mr': 'GTA San Andreas Diorama MR' };
   const title = titles[gameId];
   if (!Object.hasOwn(titles, gameId)) throw new Error('Choose a supported build tool setup');
   const workDir = path.join(roots.workRoot, gameId);

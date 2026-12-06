@@ -16,6 +16,10 @@ const { checkHostTools, assertLinuxToolsReady, buildShellArgs, isCurlMeterLine }
 
 const profiles = Object.freeze({
   'gta-sa-vr': Object.freeze({ repo: 'dubrovskiy-yevhen-stakelogic/gta-sa-vr-quest', audio: true }),
+  'gta-sa-diorama-mr': Object.freeze({
+    repo: 'galateainteractive/gta-sa-diorama-mr-quest', commit: 'e16c959c099fbf757c4d274166b6b53b2be17730',
+    audio: true, windowsOnly: true, dioramaPackage: true,
+  }),
   'rdr1-vr': Object.freeze({ repo: 'dubrovskiy-yevhen-stakelogic/rdr1-quest', audio: false }),
   'balatro-vr': Object.freeze({ repo: 'BaLaurent/BalatroVRMod-Standalone', audio: false }),
   mario64mr: Object.freeze({ repo: 'lucas-martinic/mario64mr', audio: false }),
@@ -23,9 +27,10 @@ const profiles = Object.freeze({
 const gameExtensions = new Set(['.apk', '.apks', '.zip', '.xapk', '.apkm', '.7z', '.rar']);
 const audioExtensions = new Set(['.7z', '.zip', '.rar']);
 
-function profileFor(gameId) {
+function profileFor(gameId, platform) {
   const profile = profiles[gameId];
   if (!profile) throw new Error('This game has no supported personal build profile');
+  if (profile.windowsOnly && platform && platform !== 'win32') throw new Error('The Diorama MR builder requires Windows');
   return profile;
 }
 
@@ -48,12 +53,13 @@ async function canonicalFile(value) {
 
 // The creator's .sh refuses file inputs that are symlinks, so Linux hands it the real path.
 async function validatePersonalBuildInput(gameId, input, options = {}) {
-  const profile = profileFor(gameId);
+  const platform = options.platform || process.platform;
+  const profile = profileFor(gameId, platform);
   if (!/^[A-Za-z0-9._:-]+$/.test(input?.serial || '')) throw new Error('Choose a connected Quest');
   let gamePackage = await checkInputPath(input.gamePackage, 'game export', gameExtensions);
   let audioSource = profile.audio ? await checkInputPath(input.audioSource, 'audio source', audioExtensions)
     : gameId === 'rdr1-vr' && input.audioSource ? await checkInputPath(input.audioSource, 'additional RDR game data', gameExtensions) : null;
-  if ((options.platform || process.platform) !== 'win32') {
+  if (platform !== 'win32') {
     gamePackage = await canonicalFile(gamePackage);
     audioSource = await canonicalFile(audioSource);
   }
@@ -64,6 +70,8 @@ function buildPowerShellArgs(gameId, input, kitDir, workDir) {
   const profile = profileFor(gameId);
   const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(kitDir, 'tools', 'build-and-install.ps1'), '-GamePackage', input.gamePackage];
   if (profile.audio) args.push('-AudioSource', input.audioSource);
+  // The Diorama source kit targets stock GTA unless explicitly told to use its separate package.
+  if (profile.dioramaPackage) args.push('-DioramaPackage');
   args.push('-WorkDir', workDir, '-Serial', input.serial, '-NonInteractive');
   return args;
 }
@@ -101,9 +109,9 @@ async function downloadZip(response, target) {
 }
 
 async function acquireSourceKit(gameId, cacheRoot, log = () => {}, options = {}) {
-  const { repo } = profileFor(gameId);
-  const fetchImpl = options.fetchImpl || fetch;
   const platform = options.platform || process.platform;
+  const { repo, commit } = profileFor(gameId, platform);
+  const fetchImpl = options.fetchImpl || fetch;
   const extract = options.extract || (platform === 'win32' ? extractZip : extractZipLinux);
   const scriptReady = async (directory) => {
     if (gameId === 'balatro-vr') {
@@ -126,17 +134,19 @@ async function acquireSourceKit(gameId, cacheRoot, log = () => {}, options = {})
       : linuxScriptReady(gameId, directory);
   };
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'VR4All-personal-builder' };
-  const commitResponse = await fetchImpl(`https://api.github.com/repos/${repo}/commits/main`, { headers, signal: AbortSignal.timeout(20000) });
-  let sha;
-  if (commitResponse.ok) ({ sha } = await commitResponse.json());
-  else if ([403, 429].includes(commitResponse.status)) {
-    log('GitHub API is rate limited; checking the public main-branch Git reference.');
-    const refResponse = await fetchImpl(`https://github.com/${repo}/info/refs?service=git-upload-pack`, { headers: { 'User-Agent': 'VR4All-personal-builder' }, signal: AbortSignal.timeout(20000) });
-    if (!refResponse.ok) throw new Error(`Could not check official ${repo} source (${commitResponse.status}; Git reference ${refResponse.status})`);
-    const advertised = await refResponse.text();
-    if (advertised.length > 1024 * 1024) throw new Error('Official Git reference response is unexpectedly large');
-    sha = advertised.match(/([a-f0-9]{40}) refs\/heads\/main(?:\n|\r|$)/i)?.[1];
-  } else throw new Error(`Could not check official ${repo} source (${commitResponse.status})`);
+  let sha = commit;
+  if (!sha) {
+    const commitResponse = await fetchImpl(`https://api.github.com/repos/${repo}/commits/main`, { headers, signal: AbortSignal.timeout(20000) });
+    if (commitResponse.ok) ({ sha } = await commitResponse.json());
+    else if ([403, 429].includes(commitResponse.status)) {
+      log('GitHub API is rate limited; checking the public main-branch Git reference.');
+      const refResponse = await fetchImpl(`https://github.com/${repo}/info/refs?service=git-upload-pack`, { headers: { 'User-Agent': 'VR4All-personal-builder' }, signal: AbortSignal.timeout(20000) });
+      if (!refResponse.ok) throw new Error(`Could not check official ${repo} source (${commitResponse.status}; Git reference ${refResponse.status})`);
+      const advertised = await refResponse.text();
+      if (advertised.length > 1024 * 1024) throw new Error('Official Git reference response is unexpectedly large');
+      sha = advertised.match(/([a-f0-9]{40}) refs\/heads\/main(?:\n|\r|$)/i)?.[1];
+    } else throw new Error(`Could not check official ${repo} source (${commitResponse.status})`);
+  }
   if (!/^[a-f0-9]{40}$/i.test(sha || '')) throw new Error('Official source returned an invalid commit SHA');
   const profileRoot = path.join(cacheRoot, gameId);
   const extractRoot = path.join(profileRoot, sha.toLowerCase());
@@ -167,7 +177,8 @@ async function acquireSourceKit(gameId, cacheRoot, log = () => {}, options = {})
   }
 }
 
-function runAuthorScript(gameId, input, kitDir, workDir, log = () => {}, options = {}) {
+async function runAuthorScript(gameId, input, kitDir, workDir, log = () => {}, options = {}) {
+  profileFor(gameId, options.platform || process.platform);
   return (options.withBuildPath || withShortBuildPath)(workDir, (shortPath) => runAuthorScriptAtPath(gameId, input, kitDir, shortPath, log, options), log, options);
 }
 
@@ -198,7 +209,7 @@ async function runAuthorScriptAtPath(gameId, input, kitDir, workDir, log, option
   if ((options.platform || process.platform) !== 'win32') return runShellScriptAtPath(gameId, input, kitDir, workDir, log, options);
   const spawnImpl = options.spawnImpl || spawn;
   const args = buildPowerShellArgs(gameId, input, kitDir, workDir);
-  const javaHome = await findSharedJavaHome(workDir);
+  const javaHome = await findSharedJavaHome(workDir, options);
   // Explicit tool locations keep every author build on the same installed SDK.
   args.splice(6, 0, '-AndroidSdk', path.join(workDir, '.android-sdk'), ...(javaHome ? ['-JavaHome', javaHome] : []));
   return new Promise((resolve, reject) => {
@@ -284,7 +295,8 @@ async function runPersonalBuild(gameId, input, roots, log = () => {}, options = 
   log(`Building from ${kit.repo} commit ${kit.sha.slice(0, 12)} for Quest ${input.serial}.`);
   // The author accepts base.apk and scans its sibling splits. Avoid recursively
   // scanning an exported folder that may contain an older VR4ALL tools cache.
-  const gamePackage = gameId === 'gta-sa-vr' && (await fs.stat(input.gamePackage)).isDirectory()
+  const isGta = gameId === 'gta-sa-vr' || gameId === 'gta-sa-diorama-mr';
+  const gamePackage = isGta && (await fs.stat(input.gamePackage)).isDirectory()
     ? path.join(input.gamePackage, 'base.apk') : input.gamePackage;
   await withSharedBuildTools(workDir, () => withCompatibleGamePackage(gamePackage, path.join(workDir, '.tmp'),
     (gamePackage) => gameId === 'rdr1-vr' ? withRdrGameData({ ...input, gamePackage }, path.join(workDir, '.tmp'),

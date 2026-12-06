@@ -21,6 +21,7 @@ const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data'
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
 const { prepareResourcePatch, transferResourcePatch } = require('./src/resource-patch');
 const { prepareZeroAdData, transferZeroAdData } = require('./src/zero-ad-data');
+const { prepareQuakeUnleashedData, transferQuakeUnleashedData, verifyQuakeUnleashedPaks } = require('./src/quake-unleashed-data');
 const { transferBattlefrontData } = require('./src/battlefront-data');
 const { isWipeoutDisc, isWipeoutArchive, inspectWipeoutDisc, inspectWipeoutArchive, extractWipeoutArchive, inspectWipeoutFolder } = require('./src/wipeout-disc');
 const { validateMgsDiscPairs } = require('./src/mgs-discs');
@@ -127,7 +128,7 @@ function createApp(options = {}) {
   }
   const busyBuildGames = new Set();
   const busyPhoneExportGames = new Set();
-  const buildToolGames = new Set(['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'ace-combat-zero-vr']);
+  const buildToolGames = new Set(['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr']);
   const sdkDecisions = new Map();
   const uploadedFiles = new Set();
   const bulkSessions = new Map();
@@ -501,6 +502,10 @@ function createApp(options = {}) {
     }
     const missingPaths = await missingLocalRequiredPaths(local, item.requiredPaths);
     if (missingPaths.length) throw new Error(`${item.label || item.id} is missing ${missingPaths.slice(0, 3).join(', ')}${missingPaths.length > 3 ? ` and ${missingPaths.length - 3} more files` : ''}`);
+    if (game.id === 'quake-vr-unleashed') {
+      const { message } = await verifyQuakeUnleashedPaks(local);
+      return { verification: { level: 'format', message }, entries: entries.map((entry) => entry.name), path: local };
+    }
     const message = item.requiredEntries?.length || item.requiredDirectories?.length
       ? `Found ${(item.requiredEntries || []).length} required game files, ${(item.requiredDirectories || []).length} asset folders, and ${(item.requiredPaths || []).length} checked paths; their identity and edition are not independently verified`
       : `Folder found with ${entries.length} item${entries.length === 1 ? '' : 's'}; game contents are not independently verified`;
@@ -619,6 +624,7 @@ function createApp(options = {}) {
     let packagedAvp = null;
     let resourcePatch = null;
     let zeroAdData = null;
+    let quakeUnleashedData = null;
     let finalStatus = 'error';
     try {
       let apkPath = input.apkPath;
@@ -652,6 +658,9 @@ function createApp(options = {}) {
       if (game.id === '0ad-vr' && !input.reuseExistingData) {
         zeroAdData = await prepareZeroAdData(releases, job.release?.tag, buildWorkRoot(), log);
       }
+      if (game.id === 'quake-vr-unleashed') {
+        quakeUnleashedData = await prepareQuakeUnleashedData(releases, job.release?.tag, buildWorkRoot(), log, apkPath);
+      }
       if (game.patchSource && input.files?.game) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
@@ -665,9 +674,9 @@ function createApp(options = {}) {
         if (result && !job.log.at(-1)?.includes(result.slice(0, 40))) log(result.slice(0, 350));
         if (step.label === 'Initialize AvP game folder') await new Promise((resolve) => setTimeout(resolve, 1500));
         const item = game.data.find((entry) => step.label === `Copy ${entry.id}` && entry.kind === 'file');
-        if (item) {
+        if (item || game.id === 'quake-vr-unleashed' && step.args[2] === 'push') {
           const verified = await verifyPushedFile(adb, input.serial, step.args.at(-2), step.args.at(-1));
-          log(`Verified ${item.label || item.id} on the headset (${verified.bytes} bytes).`);
+          log(`Verified ${item?.label || item?.id || path.basename(step.args.at(-2))} on the headset (${verified.bytes} bytes).`);
         }
       }
       if (game.id === 'silent-hill-3-quest-vr' && input.files?.game) {
@@ -690,6 +699,7 @@ function createApp(options = {}) {
         log('Verified SSER.exe on the headset. The launcher checks the rest of the game files when you select the copied folder.');
       }
       if (zeroAdData) await transferZeroAdData(adb, input.serial, zeroAdData.path, log);
+      if (quakeUnleashedData) await transferQuakeUnleashedData(adb, input.serial, quakeUnleashedData.path, log);
       if (game.id === 'wipeout-vr' && input.files?.gameData) {
         log(isWipeoutDisc(input.files.gameData) ? 'Extracting your Wipeout disc and packaging the game files...' : 'Packaging prepared Wipeout game files as the creator’s wipeout.tar...');
         packagedWipeout = await packageWipeoutData(input.files.gameData, buildWorkRoot());
@@ -719,6 +729,7 @@ function createApp(options = {}) {
       if (packagedAvp) await packagedAvp.cleanup();
       if (resourcePatch) await resourcePatch.cleanup();
       if (zeroAdData) await zeroAdData.cleanup().catch((error) => log('Could not remove temporary 0 A.D. files: ' + error.message));
+      if (quakeUnleashedData) await quakeUnleashedData.cleanup().catch((error) => log('Could not remove temporary Quake VR files: ' + error.message));
 
       for (const directory of input.tempDirectories || []) { await removeConversionDirectory(directory); conversionDirectories.delete(directory); }
       for (const file of [...Object.values(input.files || {}), ...Object.values(input.originalFiles || {}), input.apkPath, input.originalApkPath]) {
@@ -761,6 +772,12 @@ function createApp(options = {}) {
         ? await libertyInstaller({ ...input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
           workspaceRoot: path.join(buildWorkRoot(), 'liberty-city-vr'), onLog: log, platform: options.platform || process.platform })
         : await personalBuilder(game.id, input, input.downloadLocation ? viceCityRoots(input.downloadLocation) : personalRoots(), log, { platform: options.platform });
+      if (game.id === 'gta-sa-diorama-mr') {
+        const packageId = packages[game.id];
+        const installed = await adb.run(['-s', input.serial, 'shell', 'pm', 'path', packageId]).catch(() => '');
+        if (!/^package:/m.test(installed)) throw new Error('The separate Diorama MR app was not found on the selected Quest after the build');
+        log('Verified the separate Diorama MR package on the selected Quest.');
+      }
       job.sourceCommit = kit.sha;
       job.status = 'success';
       log('Author build and Quest installation completed. Start the game on the headset to confirm it plays.');
@@ -1833,7 +1850,7 @@ function createApp(options = {}) {
       }
       if (url.pathname === '/api/phone-export/location' && req.method === 'POST') {
         const input = await body(req);
-        if (!['rdr1-vr', 'gta-sa-vr'].includes(input.gameId)) throw new Error('Choose RDR or GTA SA for phone export');
+        if (!['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(input.gameId)) throw new Error('Choose RDR or GTA SA for phone export');
         const candidates = [settings.phoneExportLocations?.[input.gameId], input.gamePackage, settings.localPaths?.[input.gameId]?.gamePackage, settings.buildToolsLocations?.[input.gameId], scanFolder()];
         for (const candidate of candidates) {
           if (typeof candidate !== 'string' || !path.isAbsolute(candidate)) continue;
@@ -1847,7 +1864,7 @@ function createApp(options = {}) {
       if (url.pathname === '/api/phone-export' && req.method === 'POST') {
         const input = await body(req);
         const game = gameById(input.gameId);
-        if (!game || !['rdr1-vr', 'gta-sa-vr'].includes(game.id)) throw new Error('Choose RDR or Google Play GTA SA for phone export');
+        if (!game || !['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(game.id)) throw new Error('Choose RDR or Google Play GTA SA for phone export');
         input.edition ||= 'auto';
         if (!['auto', 'google-play', 'netflix'].includes(input.edition) || game.id !== 'rdr1-vr' && input.edition === 'netflix') throw new Error('Choose a supported game edition');
         if (!/^[A-Za-z0-9._:-]{1,200}$/.test(input.serial || '')) throw new Error('Choose a connected Android phone');
@@ -1863,7 +1880,7 @@ function createApp(options = {}) {
       if (url.pathname === '/api/personal-build' && req.method === 'POST') {
         const requestInput = await body(req);
         const game = gameById(requestInput.gameId);
-        if (!game || !['gta-sa-vr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr'].includes(game.id)) throw new Error('Choose a supported personal build');
+        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr'].includes(game.id)) throw new Error('Choose a supported personal build');
         requireSupported(game);
         const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr'].includes(game.id);
         if (serialBuild && busyBuildGames.has(game.id)) return json(res, 409, { error: 'Game tool setup or build is already running' });

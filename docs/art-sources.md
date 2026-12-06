@@ -249,3 +249,7 @@ These images identify the ports and original games. Rights remain with their res
 - Battlefront 1+2 VR uses [Port Royale’s Endor Quest screenshot](https://portroyale.online/images/openbf-vr/1-endor-at-st.jpg).
 - Surgeon Simulator: Experience Reality VR uses [the publisher’s Steam store header](https://store.steampowered.com/app/518920/Surgeon_Simulator_Experience_Reality/).
 - Black VR uses [Bassquake’s Quest gameplay screenshot](https://github.com/Bassquake/Black-VR/blob/v1.0/captures/com.bassquake.black.vr-20261206-135625.jpg).
+- VDrift VR and Speed Dreams VR use Port Royale’s [VDrift race capture](https://portroyale.online/images/vdrift/2-race.jpg) and [Speed Dreams rain cockpit capture](https://portroyale.online/images/speeddreams/4-rain-cockpit.jpg).
+- GTA San Andreas Diorama MR uses [Galatea Interactive’s project artwork](https://galateainteractive.github.io/diorama-mr-mods/assets/project-02.png).
+- Kingdom Hearts 358/2 Days VR uses [Nintendo’s promotional artwork](https://www.nintendo.it/Giochi/Nintendo-DS/KINGDOM-HEARTS-358-2-Days-271232.html).
+- Quake VR: Unleashed uses [Vittorio Romeo’s project banner](https://github.com/vittorioromeo/quakevr/blob/next/docs/images/quakevr-unleashed-wide.webp).

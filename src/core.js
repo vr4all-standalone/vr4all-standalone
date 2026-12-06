@@ -81,7 +81,8 @@ function buildInstallPlan(game, input) {
   }
   if (game.fileAccessPackage) {
     if (!/^[A-Za-z0-9_.]+$/.test(game.fileAccessPackage)) throw new Error('Invalid file access package');
-    steps.push({ label: 'Enable game file access', args: [...prefix, 'shell', 'appops', 'set', game.fileAccessPackage, 'MANAGE_EXTERNAL_STORAGE', 'allow'] });
+    const scope = game.fileAccessByUid ? ['--uid'] : [];
+    steps.push({ label: 'Enable game file access', args: [...prefix, 'shell', 'appops', 'set', ...scope, game.fileAccessPackage, 'MANAGE_EXTERNAL_STORAGE', 'allow'] });
   }
   const made = new Set();
   for (const item of game.data) {

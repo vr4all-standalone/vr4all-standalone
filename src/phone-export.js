@@ -63,7 +63,7 @@ async function fileSha256(file) {
 }
 
 async function inspectPhoneGame(gameId, input, adb) {
-  let profile = profiles[gameId];
+  let profile = profiles[gameId === 'gta-sa-diorama-mr' ? 'gta-sa-vr' : gameId];
   if (!profile) throw new Error('Phone export supports RDR and Google Play GTA SA');
   if (!validSerial(input?.serial)) throw new Error('Choose a connected, authorized Android phone');
   const device = (await adb.listDevices()).find((entry) => entry.serial === input.serial && entry.state === 'device');

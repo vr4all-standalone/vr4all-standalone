@@ -208,3 +208,8 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `battlefront-1-2-vr` | Battlefront 1+2 VR | direct APK plus prepared data | Yes | Eligible; untested | Prepare both owned games with the creator’s bake tool, then test transfer and play. |
 | `surgeon-simulator-vr` | Surgeon Simulator: Experience Reality VR | direct APK plus owned PC folder | Yes | Eligible; untested | Test transfer, selection and validation in the headset launcher. |
 | `black-vr` | Black VR | direct APK plus owned Xbox ISO or extracted disc | Yes | Eligible; untested | Test both game-file inputs and APK-only updates. |
+| `vdrift-vr` | VDrift VR | direct APK | Yes | Eligible; untested | Check first-launch extraction and creator signing-key change from v0.1.0. |
+| `speed-dreams-vr` | Speed Dreams VR | direct APK | Yes | Eligible; untested | Check first-launch extraction and optional downloads in the game. |
+| `gta-sa-diorama-mr` | GTA San Andreas Diorama MR | personal Windows build from owned Android split APKs and audio | No | Windows build only | Verify the creator toolkit can build the distinct Diorama package before enabling other hosts. |
+| `kingdom-hearts-days-vr` | Kingdom Hearts 358/2 Days VR | direct APK plus owned European Nintendo DS ROM | Yes | Eligible; untested | Confirm USB transfer and first launch of the experimental APK. |
+| `quake-vr-unleashed` | Quake VR: Unleashed | direct APK plus official companion data and owned PAKs | Yes | Eligible; untested | Check same-release data transfer and owned legacy and remaster game detection. |

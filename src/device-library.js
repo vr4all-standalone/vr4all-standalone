@@ -3,6 +3,11 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  'vdrift-vr': 'com.vdriftvr',
+  'speed-dreams-vr': 'com.speeddreamsvr',
+  'gta-sa-diorama-mr': 'com.savr.dioramamr',
+  'kingdom-hearts-days-vr': 'com.khdays.vr',
+  'quake-vr-unleashed': 'com.vittorioromeo.quakevr',
   'black-vr': 'com.bassquake.black.vr',
   'battlefront-1-2-vr': 'com.bilko.openbfvr',
   'surgeon-simulator-vr': 'com.lauti8483.surgeonquest3',
@@ -223,7 +228,7 @@ const downloadPatterns = {
 
 // Some upstream release tags use unrelated build numbering. Leave these neutral
 // until the project exposes a reliable installed-to-release version mapping.
-const incomparableVersions = new Set(['unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
+const incomparableVersions = new Set(['unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
 
 async function inspectDevice(adb, serial, games, knownPackages = {}) {
   const result = {};
@@ -239,6 +244,31 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'gta-sa-diorama-mr') {
+      const files = '/sdcard/Android/data/com.savr.dioramamr/files';
+      return (await list('/sdcard/savr/data_main')).length > 0
+        && (await list(`${files}/audio`)).length > 0
+        && (await list(`${files}/vrhands`)).length > 0;
+    }
+    if (game.id === 'kingdom-hearts-days-vr') {
+      for (const folder of [path.dirname(game.data[0].destination), '/sdcard/Download']) {
+        if ((await list(folder)).some((name) => /\.nds$/i.test(name))) return true;
+      }
+      return false;
+    }
+    if (game.id === 'quake-vr-unleashed') {
+      const id1Path = game.data[0].destination.replace(/\/$/, '');
+      const names = await list(id1Path);
+      if (!names.includes('pak0.pak')) return false;
+      if (!names.includes('pak1.pak')) {
+        const bytes = await adb.run(['-s', serial, 'shell', 'stat', '-c', '%s', path.join(id1Path, 'pak0.pak')]).catch(() => '');
+        if (!(Number(bytes) >= 100 * 1024 ** 2)) return false;
+      }
+      const assetsPath = path.join(id1Path, '../quakevr');
+      const assets = await list(assetsPath);
+      return assets.includes('data_version.txt') && assets.includes('default.cfg')
+        && (await list(path.join(assetsPath, 'progs'))).includes('v_spear.mdl');
+    }
     if (game.id === '0ad-vr') {
       for (const file of zeroAdRequiredPaths) {
         const remote = path.join(zeroAdRemoteRoot, file);

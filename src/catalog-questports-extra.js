@@ -213,6 +213,42 @@ const questportsExtra = [
     guidance: 'Provide either an owned Xbox ISO or a complete extracted disc folder. VR4ALL copies the data to Black VR’s own headset folder and preserves it when updating the APK.',
     afterInstall: 'Open Black VR from Unknown Sources after the copy finishes. It detects the game files and starts.',
   },
+  {
+    id: 'vdrift-vr', title: 'VDrift VR', gameName: 'VDrift', series: 'Port Royale', category: 'PC', color: '#a79b63',
+    description: 'The open-source drift racing simulator in stereoscopic standalone VR.',
+    projectUrl: 'https://portroyale.online/vdrift.html',
+    source: { repo: 'SgtBilko76/VDrift-QuestVR', assetPattern: '^VDriftVR-v?[0-9]+(?:\\.[0-9]+)+(?:-[a-z0-9.]+)?\\.apk$' },
+    verifyApkHash: true, data: [],
+    guidance: 'The complete game ships in the creator’s 1.7 GB Quest APK. The creator tested Quest 3. If you already have v0.1.0, the creator says to uninstall that APK before installing v0.2.0 because the signing key changed.',
+    afterInstall: 'Open VDrift VR from Unknown Sources, grant All files access if asked, and leave it open while the game unpacks.',
+  },
+  {
+    id: 'speed-dreams-vr', title: 'Speed Dreams VR', gameName: 'Speed Dreams', series: 'Port Royale', category: 'PC', color: '#c08f62',
+    description: 'Speed Dreams 2.4 in standalone OpenXR, with stereo racing and a curved menu.',
+    projectUrl: 'https://portroyale.online/speeddreams.html',
+    source: { repo: 'SgtBilko76/SpeedDreams-VR', assetPattern: '^SpeedDreams(?:VR)?[.-]v?[0-9]+(?:\\.[0-9]+)+(?:-[a-z0-9.]+)?\\.apk$' },
+    verifyApkHash: true, data: [],
+    guidance: 'The creator’s APK contains the full game. Leave about 500 MB free on the headset. Additional tracks and cars are available from Options → Downloads.',
+    afterInstall: 'Open Speed Dreams VR from Unknown Sources and let it unpack its data the first time.',
+  },
+  {
+    id: 'gta-sa-diorama-mr', title: 'GTA San Andreas Diorama MR', gameName: 'Grand Theft Auto: San Andreas MR', series: 'Galatea Interactive', category: 'Android', color: '#b99962',
+    description: 'A tabletop mixed-reality adaptation of the Android game for standalone Quest.',
+    projectUrl: 'https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/tag/gta-sa-diorama-mr-v0.1.0-preview.3',
+    source: null, manualBuild: true, data: [],
+    personalBuild: {
+      gameLabel: 'Google Play GTA San Andreas export',
+      gameHint: 'Use the complete official Google Play 2.11.311 ARM64 split set (version code 4234641). Select the export folder or archive, or base.apk beside its companion splits.',
+      copyRequirement: 'Grand Theft Auto: San Andreas Android Google Play 2.11.311 ARM64 versionCode 4234641 complete split APK set',
+      audioLabel: 'PS2-style audio pack',
+      audioHint: 'Select the creator-supported Original plan mod pack .7z without extracting it.',
+      audioDownloadUrl: 'https://libertycity.net/files/gta-san-andreas-ios-android/241069-gta-sa-classic-avanced-mod-pack.html',
+      audioFileName: 'gta-sa-ps2-style-mod-pack_1786856007_737162.7z',
+      processDescription: 'VR4ALL uses the Galatea source for Preview 3 to build and install the separate Diorama MR app on your selected Quest. First builds may require Android SDK tool setup.',
+    },
+    guidance: 'Windows build. Allow about 15 GB free on the computer and 6 GB on the Quest. Keep the signing key for future builds. Diorama MR installs alongside the original GTA San Andreas app.',
+    afterInstall: 'Open GTA SA Diorama MR from Unknown Sources.',
+  },
 ];
 
 const questportsExtraFacets = {
@@ -227,6 +263,8 @@ const questportsExtraFacets = {
   'forza-horizon-vr': ['Xbox 360', 'Racing'], 'gt4-online-vr': ['PlayStation 2', 'Racing'], 'gt4-spec-ii-vr': ['PlayStation 2', 'Racing'],
   'battlefront-1-2-vr': ['PC', 'Shooter'], 'surgeon-simulator-vr': ['PC', 'Simulation'],
   'black-vr': ['Xbox', 'Shooter'],
+  'vdrift-vr': ['PC', 'Racing'], 'speed-dreams-vr': ['PC', 'Racing'],
+  'gta-sa-diorama-mr': ['Android', 'Adventure'],
 };
 
 module.exports = { questportsExtra, questportsExtraFacets };

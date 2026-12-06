@@ -739,7 +739,7 @@ function rememberInputs() {
 function personalBuildHtml(game) {
   const values = state.inputs[game.id] || {};
   const build = game.personalBuild;
-  const phoneExportCard = ['rdr1-vr', 'gta-sa-vr'].includes(game.id) ? `<div class="sdk-setup-card"><strong>Game installed on your Android phone?</strong><p class="field-help">${game.id === 'rdr1-vr' ? 'Check your Google Play or Netflix installation over USB before copying. Complete phone APKs need no extra source. If world, cutscene or audio packs are private, you need matching Additional RDR game data or existing root access. VR4ALL does not supply a data download, and another edition is not guaranteed to fix missing files.' : 'Export the complete Google Play game over USB, then VR4ALL selects the saved folder for you.'}</p><button id="exportPhoneButton" type="button" class="small-button">Export game from phone</button></div>` : '';
+  const phoneExportCard = ['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(game.id) ? `<div class="sdk-setup-card"><strong>Game installed on your Android phone?</strong><p class="field-help">${game.id === 'rdr1-vr' ? 'Check your Google Play or Netflix installation over USB before copying. Complete phone APKs need no extra source. If world, cutscene or audio packs are private, you need matching Additional RDR game data or existing root access. VR4ALL does not supply a data download, and another edition is not guaranteed to fix missing files.' : 'Export the complete Google Play game over USB, then VR4ALL selects the saved folder for you.'}</p><button id="exportPhoneButton" type="button" class="small-button">Export game from phone</button></div>` : '';
   const inputBlock = (target, label, hint, value) => `<div class="requirement build-requirement"><div class="requirement-top"><span class="requirement-name">${escapeHtml(label)}</span><span class="format-chip">${build.fileOnly && target === 'gamePackage' ? 'FILE' : 'FILE OR FOLDER'}</span></div><p class="field-help">${escapeHtml(hint)}</p>${target === 'audioSource' && build.audioDownloadUrl ? `<div class="build-pickers"><a class="small-button" href="${escapeHtml(build.audioDownloadUrl)}" target="_blank" rel="noopener noreferrer">Download required audio pack ↗</a></div><p class="field-help">Expected file: <code>${escapeHtml(build.audioFileName)}</code></p>` : ''}<input id="${target === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'}" class="text-input build-path-input" value="${escapeHtml(value || '')}" placeholder="Choose or drop your own ${escapeHtml(label.toLowerCase())}"><div class="build-pickers"><button type="button" class="small-button build-browse-btn" data-build-kind="file" data-build-target="${target}">Choose file</button>${build.fileOnly && target === 'gamePackage' ? '' : `<button type="button" class="small-button build-browse-btn" data-build-kind="directory" data-build-target="${target}">Choose folder</button>`}</div><div class="drop-zone build-drop-zone" data-build-target="${target}">Drop ${escapeHtml(label.toLowerCase())} here</div>${state.savedPaths[game.id]?.[target] && state.pathAvailability[game.id]?.[target] === false ? '<p class="file-check error">Saved path is missing or has the wrong format. Reconnect its drive or choose it again.</p>' : ''}</div>`;
   return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">1</span> ${escapeHtml(build.inputStep || 'Drop your original game export')}</div>${phoneExportCard}${inputBlock('gamePackage', build.gameLabel, build.gameHint, values.gamePackage)}${build.audioLabel ? `<div class="detail-step build-second-step"><span class="step-number">2</span> ${escapeHtml(build.audioStep || (game.id === 'fzero-x-virtuavr' ? 'Add the creator’s installer package' : 'Add the required audio pack'))}</div>${inputBlock('audioSource', build.audioLabel, build.audioHint, values.audioSource)}` : ''}<div class="guide-note">${escapeHtml(game.guidance)}</div><p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.id === 'fzero-x-virtuavr' ? 'Download official Quest R10 package' : "Read the author's requirements"} ↗</a>${build.toolUrl ? ` · <a href="${escapeHtml(build.toolUrl)}" target="_blank" rel="noopener noreferrer">Official DeltaPatcher on GitHub ↗</a>` : ''}${build.decoderUrl ? ` · <a href="${escapeHtml(build.decoderUrl)}" target="_blank" rel="noopener noreferrer">xdelta3 decoder source ↗</a>` : ''}. ${escapeHtml(build.processDescription || 'VR4ALL downloads the author’s current source, validates your files through the official builder, and installs only to the selected Quest. First builds can download several GB of tools.')}</p>${game.releaseKind === 'patch' || game.releaseKind === 'installer' ? '<div id="releaseCard" class="release-card"></div>' : ''}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">${build.audioLabel ? '3' : '2'}</span> ${escapeHtml(build.actionLabel || 'Build and install')} to your Quest</div>${game.id === 'liberty-city-vr' ? '<label class="field-help"><input id="libertySdkConsent" type="checkbox"> I accept the Android SDK licenses if the creator’s manager needs to download build tools.</label>' : ''}<button type="button" id="personalBuildButton" class="primary-button install-button">${escapeHtml(build.actionLabel || 'Build and install')} <span>→</span></button>${game.afterInstall ? `<p class="after-note">${escapeHtml(game.afterInstall)}</p>` : ''}<div id="jobContainer"></div>`;
 }
@@ -786,8 +786,8 @@ function detailHtml(game) {
     const html = personalBuildHtml(game).replace('<input id="buildGamePath"', '<button type="button" class="copy-requirement" data-copy-build="gamePackage" title="Copy the original game file requirement">Copy requirement</button><input id="buildGamePath"');
     const gated = unsupported ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.reason)}</div><button type="button" id="personalBuildButton" disabled`)
       : game.support?.experimental ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.note)}</div><button type="button" id="personalBuildButton"`) : html;
-    if (!['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'ace-combat-zero-vr'].includes(game.id)) return gated;
-    const setup = `<div class="sdk-setup-card"><strong>Build tools</strong><p class="field-help">${game.id === 'ace-combat-zero-vr' ? 'VR4ALL prepares the creator’s setup in your selected PC build folder. If Android NDK r29 is missing, review Google’s license before the first build.' : 'Vice City, RDR and San Andreas reuse tools from the same download folder. Setup checks what is already installed and downloads only missing versions.'}</p><button id="setupBuildToolsButton" type="button" class="small-button"${unsupported ? ' disabled' : ''}>Set up build tools</button></div>`;
+    if (!['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr'].includes(game.id)) return gated;
+    const setup = `<div class="sdk-setup-card"><strong>Build tools</strong><p class="field-help">${game.id === 'ace-combat-zero-vr' ? 'VR4ALL prepares the creator’s setup in your selected PC build folder. If Android NDK r29 is missing, review Google’s license before the first build.' : 'Vice City, RDR and both San Andreas editions reuse tools from the same download folder. Setup checks what is already installed and downloads only missing versions.'}</p><button id="setupBuildToolsButton" type="button" class="small-button"${unsupported ? ' disabled' : ''}>Set up build tools</button></div>`;
     return gated.replace('<button type="button" id="personalBuildButton"', `${setup}<button type="button" id="personalBuildButton"`);
   }
   if (game.externalInstaller) return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="guide-note">${escapeHtml(game.guidance)}</div><a class="primary-button install-button" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.developmentPreview ? 'Follow development ↗' : 'Open official setup ↗'}</a>`;
@@ -1607,7 +1607,7 @@ async function buildPersonalGame() {
   setActivity('submit', `Preparing ${game.title} build…`);
   updateInstallEnabled();
   try {
-    if (['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'ace-combat-zero-vr'].includes(game.id)) {
+    if (['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr'].includes(game.id)) {
       const location = await api('/api/build-tools/location', { method: 'POST', body: JSON.stringify({ gameId: game.id, gamePackage: values.gamePackage }) });
       if (!location.configured) { await startBuildTools(); return; }
     }
@@ -1702,7 +1702,7 @@ async function checkExportPhone() {
 
 async function startPhoneExport() {
   const game = selectedGame();
-  if (phoneExportSubmitting || !['rdr1-vr', 'gta-sa-vr'].includes(game?.id)) return;
+  if (phoneExportSubmitting || !['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(game?.id)) return;
   phoneExportSubmitting = true;
   phoneExportGameId = game.id;
   try {
@@ -1735,7 +1735,7 @@ async function startPhoneExport() {
 }
 
 async function exportFromPhone() {
-  if (phoneExportSubmitting || !['rdr1-vr', 'gta-sa-vr'].includes(phoneExportGameId)) return;
+  if (phoneExportSubmitting || !['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(phoneExportGameId)) return;
   const serial = $('#phoneExportDevice').value;
   const downloadLocation = $('#phoneExportLocation').value.trim();
   if (!serial || !downloadLocation) return toast('Choose an authorized phone and an export folder first.', true);
@@ -1788,7 +1788,7 @@ function renderBuildToolsJob(job) {
 
 async function startBuildTools() {
   const game = selectedGame();
-  if (sdkSetupSubmitting || !['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'ace-combat-zero-vr'].includes(game?.id)) return;
+  if (sdkSetupSubmitting || !['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr'].includes(game?.id)) return;
   sdkSetupSubmitting = true;
   try {
     const job = state.jobs.find((entry) => entry.gameId === game.id && entry.kind === 'build-tools' && ['queued', 'running'].includes(entry.status));
@@ -1821,7 +1821,7 @@ async function startBuildTools() {
 
 async function installBuildTools() {
   const game = selectedGame();
-  if (sdkSetupSubmitting || !['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'ace-combat-zero-vr'].includes(game?.id)) return;
+  if (sdkSetupSubmitting || !['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr'].includes(game?.id)) return;
   const downloadLocation = $('#sdkDownloadLocation').value.trim();
   if (!downloadLocation) return toast('Choose a download folder first.', true);
   sdkSetupSubmitting = true;

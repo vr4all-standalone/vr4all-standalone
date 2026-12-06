@@ -90,6 +90,12 @@ async function verifyGameFile(game, item, file) {
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
     bytes = buffer.subarray(0, bytesRead);
   } finally { await handle.close(); }
+  if (item.ndsCode) {
+    if (extension !== '.nds' || bytes.length < 64 || bytes.toString('ascii', 12, 16) !== item.ndsCode) {
+      throw new Error(`${item.label} requires Nintendo DS game code ${item.ndsCode}`);
+    }
+    return { level: 'title', message: `Nintendo DS game code ${item.ndsCode} matches. The port checks the complete ROM on launch.` };
+  }
   if (game.id === 'umbrella-chronicles-vr' && item.id === 'key') {
     if ((await fs.stat(file)).size !== 16) throw new Error('Wii common-key.bin must be exactly 16 bytes');
     return { level: 'size', message: 'Wii common-key.bin has the required 16-byte length; key validity is checked by the port on launch' };

@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const games = ['vice-city-vr', 'rdr1-vr', 'gta-sa-vr'];
+const games = ['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'];
 const directories = ['.tools', '.downloads', '.android-sdk', '.gradle', '.android-user'];
 // Linux has no junctions and the author scripts reject links in their managed
 // directories, so every game uses the one physical `shared` directory itself.
