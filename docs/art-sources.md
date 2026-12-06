@@ -248,3 +248,4 @@ These images identify the ports and original games. Rights remain with their res
 
 - Battlefront 1+2 VR uses [Port Royale’s Endor Quest screenshot](https://portroyale.online/images/openbf-vr/1-endor-at-st.jpg).
 - Surgeon Simulator: Experience Reality VR uses [the publisher’s Steam store header](https://store.steampowered.com/app/518920/Surgeon_Simulator_Experience_Reality/).
+- Black VR uses [Bassquake’s Quest gameplay screenshot](https://github.com/Bassquake/Black-VR/blob/v1.0/captures/com.bassquake.black.vr-20261206-135625.jpg).

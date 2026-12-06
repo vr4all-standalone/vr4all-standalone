@@ -488,7 +488,7 @@ function renderGrid() {
   $('#gameGrid').innerHTML = games.map((game) => {
     const profile = cardProfile(game);
     const presentation = cardPresentation(game);
-    const requiredFiles = profile.data.filter((item) => !item.optional).length;
+    const requiredFiles = profile.data.filter((item) => !item.optional).length + (profile.requireOneOf?.length ? 1 : 0);
     const contents = profile.manualBuild ? 'Build or patch required' : profile.externalInstaller ? 'Guided setup' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
     const variants = portFamily(game).length > 1 ? ` · ${portFamily(game).length} ports` : '';
     const count = state.sortMode === 'downloads' ? githubDownloads(game) : null;

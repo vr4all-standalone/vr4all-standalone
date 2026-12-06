@@ -1,4 +1,6 @@
-// Creator releases and install notes checked through 30 November 2026.
+const blackAssets = '/sdcard/Android/data/com.bassquake.black.vr/files/assets/';
+
+// Creator releases and install notes checked through 6 December 2026.
 const questportsExtra = [
   {
     id: 'fate-of-the-galaxy-vr', title: 'Fate of the Galaxy VR', gameName: 'Fate of the Galaxy', series: 'SgtBilko76', category: 'PC', color: '#7594c8',
@@ -192,6 +194,25 @@ const questportsExtra = [
     guidance: 'VR4ALL installs the creator’s Quest APK and copies the selected game files. The headset launcher verifies the original files. The creator tested Quest 3.',
     afterInstall: 'Open Surgeon Simulator from Unknown Sources, choose a language, select VR4ALL-Surgeon-Simulator in Download, and launch after verification.',
   },
+  {
+    id: 'black-vr', title: 'Black VR', gameName: 'Black', series: 'Bassquake', category: 'Xbox', color: '#a4ad81',
+    description: 'Standalone 6DoF Quest VR port of the original Xbox shooter Black (2006).',
+    projectUrl: 'https://github.com/Bassquake/Black-VR',
+    source: { repo: 'Bassquake/Black-VR', assetPattern: '^black-vr-v?[0-9]+(?:\\.[0-9]+)+(?:-[a-z0-9.]+)?-quest(?:-arm64-v8a-release)?\\.apk$' },
+    verifyApkHash: true,
+    requireOneOf: ['disc', 'game'],
+    data: [
+      { id: 'disc', label: 'Black Xbox ISO', kind: 'file', optional: true, extensions: ['.iso'], destination: blackAssets + 'Black.iso',
+        copyRequirement: 'Black (2006) original Xbox (USA or Europe) disc image .iso',
+        note: 'Use the USA or Europe original Xbox disc image. You can leave the extracted folder blank.' },
+      { id: 'game', label: 'Black Xbox extracted disc folder', kind: 'directory', optional: true, destination: blackAssets,
+        requiredEntries: ['default.xbe'],
+        copyRequirement: 'Black (2006) original Xbox (USA or Europe) extracted disc with default.xbe and game data folders',
+        note: 'Use the complete extracted disc with default.xbe and its game data folders. You can leave the ISO blank.' },
+    ],
+    guidance: 'Provide either an owned Xbox ISO or a complete extracted disc folder. VR4ALL copies the data to Black VR’s own headset folder and preserves it when updating the APK.',
+    afterInstall: 'Open Black VR from Unknown Sources after the copy finishes. It detects the game files and starts.',
+  },
 ];
 
 const questportsExtraFacets = {
@@ -205,6 +226,7 @@ const questportsExtraFacets = {
   'ridge-racer-v-vr': ['PlayStation 2', 'Racing'], 'jak-and-daxter-vr': ['PlayStation 2', 'Platformer'],
   'forza-horizon-vr': ['Xbox 360', 'Racing'], 'gt4-online-vr': ['PlayStation 2', 'Racing'], 'gt4-spec-ii-vr': ['PlayStation 2', 'Racing'],
   'battlefront-1-2-vr': ['PC', 'Shooter'], 'surgeon-simulator-vr': ['PC', 'Simulation'],
+  'black-vr': ['Xbox', 'Shooter'],
 };
 
 module.exports = { questportsExtra, questportsExtraFacets };

@@ -13,6 +13,7 @@ const ids = [
   'star-wars-arcade-vr', 'supertuxkart-vr', 'openmw-quest-vr',
   'ankh-vr', 'vpinball-vr', 'armsx2-3d', 'bugdom-vr', 'bugdom2-vr',
   'battlefront-1-2-vr', 'surgeon-simulator-vr',
+  'black-vr',
 ];
 
 test('creator-backed Quest profiles appear once in the catalog', () => {
@@ -24,7 +25,7 @@ test('creator-backed Quest profiles appear once in the catalog', () => {
     assert.ok(matches[0].console && matches[0].genre, id);
     assert.ok(packages[id], `${id} package identity`);
   }
-  assert.equal(catalog.length, 201);
+  assert.equal(catalog.length, 202);
   assert.equal(catalog.filter((game) => game.catalogGroup === 'emulator').length, 7);
 });
 
@@ -43,6 +44,7 @@ test('each profile selects its own current Quest APK asset', () => {
     'bugdom2-vr': 'Bugdom2-VR-4.0.1-beta1.apk',
     'battlefront-1-2-vr': 'Battlefront-1-2-VR-v0.1.0-beta.apk',
     'surgeon-simulator-vr': 'Surgeon-Simulator-2.2-Quest3-Launcher-Integrado.apk',
+    'black-vr': 'black-vr-1.0-quest.apk',
   };
   const catalog = getCatalog();
   const releases = [{ tag_name: 'creator-release', published_at: '2026-11-08', assets: Object.values(names).map((name) => ({ name, browser_download_url: `https://github.com/creator/project/releases/download/tag/${name}` })) }];
@@ -50,6 +52,42 @@ test('each profile selects its own current Quest APK asset', () => {
     const game = catalog.find((entry) => entry.id === id);
     assert.equal(selectRelease(releases, game.source)?.assetName, name, id);
   }
+});
+
+test('Black VR installs either an Xbox ISO or an extracted disc into its own assets directory', () => {
+  const game = getCatalog().find((entry) => entry.id === 'black-vr');
+  const assets = '/sdcard/Android/data/com.bassquake.black.vr/files/assets/';
+  const input = { serial: 'Quest', apkPath: '/ports/black.apk' };
+  const pushes = (plan) => plan.filter(({ args }) => args.includes('push')).map(({ args }) => args.at(-1));
+  assert.equal(packages[game.id], 'com.bassquake.black.vr');
+  assert.equal(game.art, '/art/black-vr.jpg');
+  assert.equal(game.video.youtubeId, 'xVwFgBVxQNE');
+  assert.throws(() => buildInstallPlan(game, input), /Select one of/);
+  assert.deepEqual(pushes(buildInstallPlan(game, { ...input, files: { disc: '/library/Black.iso' } })), [assets + 'Black.iso']);
+  assert.deepEqual(pushes(buildInstallPlan(game, {
+    ...input, files: { game: '/library/Black' },
+    directoryEntries: { game: ['default.xbe', 'data'] },
+  })), [assets, assets]);
+  assert.deepEqual(pushes(buildInstallPlan(game, { ...input, reuseExistingData: true })), []);
+});
+
+test('Black VR distinguishes a bare APK from an installed disc or an extracted copy', async () => {
+  const game = getCatalog().find((entry) => entry.id === 'black-vr');
+  const files = new Map();
+  const adb = { async run(args) {
+    if (args.includes('pm')) return 'package:com.bassquake.black.vr';
+    if (args.includes('dumpsys')) return 'versionName=1.0';
+    return files.get(args.at(-1)) || '';
+  } };
+  const assets = '/sdcard/Android/data/com.bassquake.black.vr/files/assets/';
+  const scan = async () => (await inspectDevice(adb, 'Quest', [game]))[game.id].dataReady;
+  assert.equal(await scan(), false);
+  files.set(assets, 'Black.iso.part\ndefault.xbe');
+  assert.equal(await scan(), false);
+  files.set(assets, 'default.xbe\ndata');
+  assert.equal(await scan(), true);
+  files.set(assets, 'An existing dump.ISO');
+  assert.equal(await scan(), true);
 });
 
 test('Surgeon Simulator copies the game only and leaves folder selection to its launcher', () => {

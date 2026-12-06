@@ -207,3 +207,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `gt4-spec-ii-vr` | GT4 Spec II VR | direct APK plus patched ISO | Yes | Eligible; untested | Verify the Spec II 1.10 ISO transfer and launch. |
 | `battlefront-1-2-vr` | Battlefront 1+2 VR | direct APK plus prepared data | Yes | Eligible; untested | Prepare both owned games with the creator’s bake tool, then test transfer and play. |
 | `surgeon-simulator-vr` | Surgeon Simulator: Experience Reality VR | direct APK plus owned PC folder | Yes | Eligible; untested | Test transfer, selection and validation in the headset launcher. |
+| `black-vr` | Black VR | direct APK plus owned Xbox ISO or extracted disc | Yes | Eligible; untested | Test both game-file inputs and APK-only updates. |
