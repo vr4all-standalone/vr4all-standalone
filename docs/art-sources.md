@@ -234,7 +234,7 @@ These images identify the ports and original games. Rights remain with their res
 
 ## Vib-Ribbon VR — 22 November 2026
 
-- Vib-Ribbon VR: [creator's project icon](https://github.com/CorrieDivitt/Ultimate-Vib-Ribbon/blob/main/apps/common/icon/vibribbon.png), saved as `public/art/vib-ribbon-vr.png`. Artwork rights remain with the creator and the original game owner.
+- Vib-Ribbon VR: [original European PlayStation front cover](https://psxdatacenter.com/images/hires/P/V/SCES-02873/SCES-02873-F-ALL.html) for NanaOn-Sha’s game, published by Sony Computer Entertainment. The scan is archived by PSX DataCenter and saved as `public/art/vib-ribbon-vr.jpg`.
 
 ## Late November 2026 catalog
 
