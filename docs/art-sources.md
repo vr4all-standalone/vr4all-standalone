@@ -253,3 +253,4 @@ These images identify the ports and original games. Rights remain with their res
 - GTA San Andreas Diorama MR uses [Galatea Interactive’s project artwork](https://galateainteractive.github.io/diorama-mr-mods/assets/project-02.png).
 - Kingdom Hearts 358/2 Days VR uses [Nintendo’s promotional artwork](https://www.nintendo.it/Giochi/Nintendo-DS/KINGDOM-HEARTS-358-2-Days-271232.html).
 - Quake VR: Unleashed uses [Vittorio Romeo’s project banner](https://github.com/vittorioromeo/quakevr/blob/next/docs/images/quakevr-unleashed-wide.webp).
+- REDRIVER: VR ENHANCED uses [zobnin’s Quest banner](https://github.com/zobnin/redriver-vr-enhanced/blob/v0.2.0/quest/app/src/main/res/drawable-nodpi/quest_banner.webp).

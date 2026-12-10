@@ -82,3 +82,57 @@ test('Diorama and regular GTA are distinct and Diorama is ready only with its ow
   assert.equal(result[game.id].dataReady, true);
   assert.equal(result[game.id].versionComparable, false);
 });
+
+test('REDRIVER installs the creator Quest APK and transfers both Driver 2 discs without filename collisions', () => {
+  const game = catalog.get('redriver-vr-enhanced');
+  assert.ok(game);
+  assert.match(game.gameName, /Driver.*Driver 2/);
+  assert.equal(game.art, '/art/redriver-vr-enhanced.webp');
+  assert.equal(game.video.youtubeId, 'FafBt4-Owts');
+  assert.equal(packages[game.id], 'io.github.opendriver2.quest');
+  const assetName = 'redriver-vr-enhanced-quest3-v0.2.0.apk';
+  assert.equal(selectRelease([{ tag_name: 'v0.2.0', assets: [
+    { name: `${assetName}.sha256`, browser_download_url: `https://github.com/example/${assetName}.sha256` },
+    { name: assetName, browser_download_url: `https://github.com/example/${assetName}` },
+  ] }], game.source)?.assetName, assetName);
+  const input = { serial: 'Quest', apkPath: '/tmp/driver.apk', files: { 'disc-1': '/one/game.bin', 'disc-2': '/two/game.bin' } };
+  const transfers = (options) => buildInstallPlan(game, options).filter(({ args }) => args.includes('push')).map(({ args }) => args.at(-1));
+  assert.throws(() => transfers({ ...input, files: { 'disc-1': '/one/game.bin' } }), /Disc 2/);
+  assert.deepEqual(transfers(input), [
+    '/sdcard/Download/VR4ALL-redriver-vr-enhanced-disc-1.bin',
+    '/sdcard/Download/VR4ALL-redriver-vr-enhanced-disc-2.bin',
+  ]);
+  assert.equal(transfers({ ...input, files: { ...input.files, driver: '/three/game.iso' } }).at(-1),
+    '/sdcard/Download/VR4ALL-redriver-vr-enhanced-driver.iso');
+  assert.deepEqual(transfers({ ...input, files: {}, reuseExistingData: true }), []);
+});
+
+test('REDRIVER is ready after both Driver 2 discs are imported into the same app data root', async () => {
+  const game = catalog.get('redriver-vr-enhanced');
+  assert.ok(game);
+  const packageId = 'io.github.opendriver2.quest';
+  const externalPath = `/sdcard/Android/data/${packageId}/files/install`;
+  let internal = '';
+  let external = '';
+  let useExternal = false;
+  const adb = { async run(args) {
+    if (args.includes('list')) return `package:${packageId}`;
+    if (args.includes('dumpsys')) return 'versionName=0.2.0';
+    if (args.includes('run-as') && args.at(-1) === 'files/install') return internal;
+    if (useExternal && args.at(-1) === externalPath.slice(0, -'/install'.length)) return 'config.ini';
+    if (args.at(-1) === externalPath) return external;
+    if (args.at(-1) === '/sdcard/Download') return 'VR4ALL-redriver-vr-enhanced-disc-1.bin\nVR4ALL-redriver-vr-enhanced-disc-2.bin';
+    return '';
+  } };
+  const scan = async () => (await inspectDevice(adb, 'Quest', [game]))[game.id];
+  assert.equal((await scan()).dataReady, false);
+  internal = 'Driver2CD1.bin';
+  external = 'Driver2CD2.bin';
+  assert.equal((await scan()).dataReady, false);
+  internal += '\nDriver2CD2.bin';
+  assert.deepEqual(await scan(), { packageId, versionName: '0.2.0', dataReady: true, versionComparable: true });
+  internal = '';
+  external = 'Driver2CD1.bin\nDriver2CD2.bin';
+  useExternal = true;
+  assert.equal((await scan()).dataReady, true);
+});

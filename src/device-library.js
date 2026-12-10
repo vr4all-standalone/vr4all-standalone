@@ -3,6 +3,7 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  'redriver-vr-enhanced': 'io.github.opendriver2.quest',
   'vdrift-vr': 'com.vdriftvr',
   'speed-dreams-vr': 'com.speeddreamsvr',
   'gta-sa-diorama-mr': 'com.savr.dioramamr',
@@ -244,6 +245,17 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'redriver-vr-enhanced') {
+      const packageId = packages[game.id];
+      const privateList = (folder) => adb.run(['-s', serial, 'shell', 'run-as', packageId, 'ls', '-1', folder])
+        .then((output) => output.split(/\r?\n/).map((line) => line.trim())).catch(() => []);
+      const externalRoot = `/sdcard/Android/data/${packageId}/files`;
+      const usesExternalRoot = !(await privateList('files')).includes('config.ini')
+        && ((await list(externalRoot)).includes('config.ini')
+          || (await list(`${externalRoot}/DRIVER2/LEVELS`)).includes('CHICAGO.LEV'));
+      const discs = usesExternalRoot ? await list(`${externalRoot}/install`) : await privateList('files/install');
+      return discs.includes('Driver2CD1.bin') && discs.includes('Driver2CD2.bin');
+    }
     if (game.id === 'gta-sa-diorama-mr') {
       const files = '/sdcard/Android/data/com.savr.dioramamr/files';
       return (await list('/sdcard/savr/data_main')).length > 0

@@ -2,6 +2,24 @@ const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-u
 
 const decemberPorts = [
   {
+    id: 'redriver-vr-enhanced', title: 'REDRIVER: VR ENHANCED', gameName: 'Driver & Driver 2',
+    series: 'zobnin', category: 'PlayStation', color: '#df8741',
+    description: 'Standalone Quest 3 port of both PlayStation Driver games with stereo cockpit views, upgraded lighting and motion-controller driving.',
+    projectUrl: 'https://github.com/zobnin/redriver-vr-enhanced',
+    source: { repo: 'zobnin/redriver-vr-enhanced', assetPattern: '^redriver-vr-enhanced-quest3-v\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.-]+)?\\.apk$' },
+    verifyApkHash: true,
+    data: [
+      { id: 'disc-1', label: 'Owned Driver 2 (USA) Disc 1', kind: 'file', extensions: ['.bin', '.img', '.iso'],
+        destination: '/sdcard/Download/', renameOnHeadset: true, note: 'Required. Select the PlayStation data track for Disc 1. A raw Mode 2 BIN or IMG preserves movies and dialogue.' },
+      { id: 'disc-2', label: 'Owned Driver 2 (USA) Disc 2', kind: 'file', extensions: ['.bin', '.img', '.iso'],
+        destination: '/sdcard/Download/', renameOnHeadset: true, note: 'Required. Select the PlayStation data track for Disc 2. Both discs are needed for the full campaign.' },
+      { id: 'driver', label: 'Optional owned Driver (USA) disc', kind: 'file', extensions: ['.bin', '.img', '.iso'], optional: true,
+        destination: '/sdcard/Download/', renameOnHeadset: true, note: 'Use the US PlayStation data track (SLUS-00842) to add the first Driver game.' },
+    ],
+    guidance: 'VR4ALL installs the creator’s Quest APK and copies your disc images to Downloads with distinct VR4ALL filenames. The port checks the discs during import. Keep headset storage free for both the transferred images and the imported copies.',
+    afterInstall: 'Open REDRIVER: VR ENHANCED from Unknown Sources. Choose Select Driver 2 discs, open Downloads, then select the two VR4ALL Driver 2 files. To add the first Driver after importing Disc 1, use Select Driver (USA).',
+  },
+  {
     id: 'kingdom-hearts-days-vr', title: 'Kingdom Hearts 358/2 Days VR', gameName: 'Kingdom Hearts 358/2 Days',
     series: 'brodan100105', category: 'Nintendo DS', color: '#b784bd',
     description: 'Experimental native Quest port with panoramic and first-person play, including motion-controlled Keyblade combat.',
@@ -34,6 +52,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'redriver-vr-enhanced': ['PlayStation', 'Racing'],
   'kingdom-hearts-days-vr': ['Nintendo DS', 'Action RPG'],
   'quake-vr-unleashed': ['PC', 'Shooter'],
 };

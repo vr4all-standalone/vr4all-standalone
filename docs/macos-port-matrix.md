@@ -213,3 +213,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `gta-sa-diorama-mr` | GTA San Andreas Diorama MR | personal Windows build from owned Android split APKs and audio | No | Windows build only | Verify the creator toolkit can build the distinct Diorama package before enabling other hosts. |
 | `kingdom-hearts-days-vr` | Kingdom Hearts 358/2 Days VR | direct APK plus owned European Nintendo DS ROM | Yes | Eligible; untested | Confirm USB transfer and first launch of the experimental APK. |
 | `quake-vr-unleashed` | Quake VR: Unleashed | direct APK plus official companion data and owned PAKs | Yes | Eligible; untested | Check same-release data transfer and owned legacy and remaster game detection. |
+| `redriver-vr-enhanced` | REDRIVER: VR ENHANCED | direct APK plus owned PlayStation disc images | Yes | Eligible; untested | Transfer both US Driver 2 discs, then import them on Quest. |
