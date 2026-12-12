@@ -743,7 +743,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 10), ['redriver-vr-enhanced', 'kingdom-hearts-days-vr', 'gta-sa-diorama-mr', 'speed-dreams-vr', 'vdrift-vr', 'black-vr', 'surgeon-simulator-vr', 'battlefront-1-2-vr', 'forza-horizon-vr', 'jak-and-daxter-vr']);
+  assert.deepEqual(ids().slice(0, 10), ['timesplitters-2-vr', 'open-ac', 'borderlands-2-vr-standalone', 'redriver-vr-enhanced', 'kingdom-hearts-days-vr', 'gta-sa-diorama-mr', 'speed-dreams-vr', 'vdrift-vr', 'black-vr', 'surgeon-simulator-vr']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

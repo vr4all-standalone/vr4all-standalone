@@ -35,6 +35,8 @@
 .card-art img[src$="/art/carnevil-vr.png"],.detail-art img[src$="/art/carnevil-vr.png"]{object-position:right center}
 .game-card:hover .card-art img{transform:scale(1.035)}
 .card-art img[src$="/art/vib-ribbon-vr.jpg"],.detail-art img[src$="/art/vib-ribbon-vr.jpg"]{object-fit:contain;background:#000;transform:none}
+.card-art img[src$="/art/borderlands-2-vr-standalone.png"],.detail-art img[src$="/art/borderlands-2-vr-standalone.png"]{object-fit:contain;transform:none}
+.card-art img[src$="/art/timesplitters-2-vr.png"],.detail-art img[src$="/art/timesplitters-2-vr.png"]{object-fit:contain;transform:none}
 .game-card.status-current,.game-card.status-current:hover{border-color:#54c996;box-shadow:0 0 0 1px #54c99644,0 0 22px #36b8841e}
 .build-requirement .field-help{overflow-wrap:anywhere}
 .game-card.status-ready-unverified,.game-card.status-ready-unverified:hover{border-color:#78ae8a;box-shadow:0 0 0 1px #78ae8a3d,0 0 20px #78ae8a19}

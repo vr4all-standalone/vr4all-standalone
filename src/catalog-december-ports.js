@@ -2,6 +2,49 @@ const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-u
 
 const decemberPorts = [
   {
+    id: 'timesplitters-2-vr', title: 'TimeSplitters 2 VR', gameName: 'TimeSplitters 2',
+    series: 'koolandfresh', category: 'Xbox', color: '#df9b46',
+    description: 'Standalone Quest VR port of the original Xbox shooter with stereo rendering, motion controls, and room-scale movement. The creator tested mainly on Quest 3.',
+    projectUrl: 'https://github.com/koolandfresh/TimeSplitters-2-VR',
+    source: { repo: 'koolandfresh/TimeSplitters-2-VR', assetPattern: '^ts2vr-\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.-]+)?\\.apk$' },
+    verifyApkHash: true,
+    requireOneOf: ['disc', 'game'],
+    data: [
+      { id: 'disc', label: 'Owned TimeSplitters 2 (USA) Xbox disc image', kind: 'file', optional: true, extensions: ['.iso', '.xiso'],
+        destination: '/sdcard/Download/', renameOnHeadset: true, copyRequirement: 'TimeSplitters 2 (USA) original Xbox ISO or XISO, default.xbe SHA-1 3ec95fe3ae9e7794d83a5b489ad8583f352e0c18',
+        note: 'Choose a US Xbox ISO or XISO, or use the extracted disc folder below. The headset checks the default.xbe inside your disc.' },
+      { id: 'game', label: 'Owned TimeSplitters 2 (USA) extracted Xbox disc folder', kind: 'directory', optional: true,
+        destination: '/sdcard/Download/VR4ALL-TimeSplitters-2/', requiredEntries: ['default.xbe'],
+        copyRequirement: 'TimeSplitters 2 (USA) extracted original Xbox disc, default.xbe SHA-1 3ec95fe3ae9e7794d83a5b489ad8583f352e0c18',
+        note: 'Choose the complete disc folder containing default.xbe and the game files. Leave this blank if you provide an ISO or XISO.' },
+    ],
+    guidance: 'Use the USA Xbox release. VR4ALL installs the Quest APK and copies your disc. The headset checks the game revision and builds it from your files on first launch and after updates. Keep the original files on the headset for future rebuilds.',
+    afterInstall: 'Open TimeSplitters 2 VR from Unknown Sources. If prompted, allow file access and select the copy in Downloads. Leave the headset awake during the first build.',
+  },
+  {
+    id: 'open-ac', title: 'Open AC', gameName: 'Assetto Corsa (Open AC)',
+    series: 'rhythmerc', category: 'PC', color: '#df564a',
+    description: 'In-development standalone Quest racing simulator using cars and tracks from your own PC copy of Assetto Corsa.',
+    projectUrl: 'https://github.com/rhythmerc/open-ac/blob/main/android/README.md',
+    externalInstaller: true, developmentPreview: true, data: [],
+    guidance: 'The creator documents a Quest source build and asset transfer from your owned Assetto Corsa installation. Open AC is in early development and currently has no public Quest APK. Follow the creator’s Quest guide to build it and transfer cars and tracks.',
+  },
+  {
+    id: 'borderlands-2-vr-standalone', title: 'Borderlands 2 VR Standalone', gameName: 'Borderlands 2 VR',
+    series: 'CharlieBear31', category: 'PC', color: '#ffc82c',
+    description: 'Experimental standalone port of the Steam VR edition of Borderlands 2. The creator tested it on Quest 2.',
+    projectUrl: 'https://github.com/Charliebear31/borderlands2-vr-standalone',
+    source: { repo: 'Charliebear31/borderlands2-vr-standalone', assetPattern: '^Borderlands2VR-Standalone-\\d+(?:\\.\\d+){1,2}(?:-[a-z0-9.-]+)?\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Owned Borderlands 2 VR Steam folder', kind: 'directory', optional: true,
+      destination: '/sdcard/Borderlands2VR/', requiredDirectories: ['Binaries', 'Engine', 'Gearbox', 'WillowGame'],
+      requiredPaths: ['Binaries/Win64/Borderlands2VR.exe'], requiredNestedEntries: { WillowGame: ['CookedPCConsole'] },
+      copyEntries: ['Binaries', 'Engine', 'Gearbox', 'WillowGame', 'DLC'],
+      note: 'Choose steamapps/common/Borderlands 2 VR from the Steam VR edition (app 991260). The DLC folder is copied when present. Leave this blank to download the game from Steam in the headset launcher.' }],
+    guidance: 'You need to own Borderlands 2 VR on Steam and have about 12 GB of free headset storage. VR4ALL installs the creator’s Quest APK and can copy your Steam game folder. If you skip the folder, use Download from Steam in the headset launcher.',
+    afterInstall: 'Open Borderlands 2 VR Standalone from Unknown Sources and allow file access. If you did not transfer your Steam folder, choose Download from Steam on the Play page. When the launcher finds the game, choose Launch Game.',
+  },
+  {
     id: 'redriver-vr-enhanced', title: 'REDRIVER: VR ENHANCED', gameName: 'Driver & Driver 2',
     series: 'zobnin', category: 'PlayStation', color: '#df8741',
     description: 'Standalone Quest 3 port of both PlayStation Driver games with stereo cockpit views, upgraded lighting and motion-controller driving.',
@@ -52,6 +95,9 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'timesplitters-2-vr': ['Xbox', 'Shooter'],
+  'open-ac': ['PC', 'Racing'],
+  'borderlands-2-vr-standalone': ['PC', 'Shooter'],
   'redriver-vr-enhanced': ['PlayStation', 'Racing'],
   'kingdom-hearts-days-vr': ['Nintendo DS', 'Action RPG'],
   'quake-vr-unleashed': ['PC', 'Shooter'],

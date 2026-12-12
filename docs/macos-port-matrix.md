@@ -214,3 +214,6 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `kingdom-hearts-days-vr` | Kingdom Hearts 358/2 Days VR | direct APK plus owned European Nintendo DS ROM | Yes | Eligible; untested | Confirm USB transfer and first launch of the experimental APK. |
 | `quake-vr-unleashed` | Quake VR: Unleashed | direct APK plus official companion data and owned PAKs | Yes | Eligible; untested | Check same-release data transfer and owned legacy and remaster game detection. |
 | `redriver-vr-enhanced` | REDRIVER: VR ENHANCED | direct APK plus owned PlayStation disc images | Yes | Eligible; untested | Transfer both US Driver 2 discs, then import them on Quest. |
+| `borderlands-2-vr-standalone` | Borderlands 2 VR Standalone | direct APK plus optional owned Steam VR folder | Yes | Eligible; untested | Test USB transfer and the port’s on-headset Steam download. |
+| `timesplitters-2-vr` | TimeSplitters 2 VR | direct APK plus owned Xbox ISO or extracted folder | Yes | Eligible; untested | Test both transfers and the first build on Quest. |
+| `open-ac` | Open AC | creator source build and Assetto Corsa asset transfer | Creator build guide | Creator build guide | Recheck release availability when the creator publishes an APK. |

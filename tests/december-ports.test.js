@@ -136,3 +136,97 @@ test('REDRIVER is ready after both Driver 2 discs are imported into the same app
   useExternal = true;
   assert.equal((await scan()).dataReady, true);
 });
+
+test('TimeSplitters 2 installs the creator Quest APK from either owned Xbox disc format', () => {
+  const game = catalog.get('timesplitters-2-vr');
+  assert.ok(game);
+  assert.equal(packages[game.id], 'org.ts2vr.timesplitters2');
+  const asset = 'ts2vr-1.1.8.apk';
+  const release = { tag_name: 'v1.1.8', assets: [{ name: asset, browser_download_url: `https://github.com/koolandfresh/TimeSplitters-2-VR/releases/download/v1.1.8/${asset}` }] };
+  assert.equal(selectRelease([release], game.source)?.assetName, asset);
+  const input = { serial: 'Quest', apkPath: '/tmp/ts2.apk' };
+  assert.throws(() => buildInstallPlan(game, input), /Select one of/);
+  const disc = buildInstallPlan(game, { ...input, files: { disc: '/tmp/game.xiso' } });
+  assert.equal(disc.find(({ args }) => args.includes('push')).args.at(-1), '/sdcard/Download/VR4ALL-timesplitters-2-vr-disc.xiso');
+  const folder = buildInstallPlan(game, { ...input, files: { game: '/tmp/game' }, directoryEntries: { game: ['default.xbe', 'data'] } });
+  assert.equal(folder.filter(({ args }) => args.includes('push')).length, 2);
+  assert.equal(folder.find(({ args }) => args.includes('push')).args.at(-1), '/sdcard/Download/VR4ALL-TimeSplitters-2/');
+  assert.equal(buildInstallPlan(game, { ...input, reuseExistingData: true }).length, 1);
+});
+
+test('TimeSplitters 2 recognizes a transferred disc or an extracted game', async () => {
+  const game = catalog.get('timesplitters-2-vr');
+  assert.ok(game);
+  const packageId = 'org.ts2vr.timesplitters2';
+  const paths = new Map([['/sdcard/Download', 'unrelated.iso']]);
+  const adb = { async run(args) {
+    if (args.includes('list')) return `package:${packageId}`;
+    if (args.includes('dumpsys')) return 'versionName=1.1.8';
+    return paths.get(args.at(-1)) || '';
+  } };
+  const scan = async () => (await inspectDevice(adb, 'Quest', [game]))[game.id];
+  assert.equal((await scan()).dataReady, false);
+  paths.set('/sdcard/Download', 'VR4ALL-timesplitters-2-vr-disc.iso');
+  assert.equal((await scan()).dataReady, true);
+  paths.clear();
+  paths.set('/sdcard/Download/VR4ALL-TimeSplitters-2', 'default.xbe\ndata');
+  assert.equal((await scan()).dataReady, true);
+  paths.clear();
+  paths.set(`/sdcard/Android/data/${packageId}/files/game-from-image`, 'default.xbe\ndata');
+  assert.equal((await scan()).dataReady, true);
+});
+
+test('Open AC links the creator’s Quest build guide and requires no unpublished asset', () => {
+  const game = catalog.get('open-ac');
+  assert.ok(game);
+  assert.equal(game.externalInstaller, true);
+  assert.equal(game.developmentPreview, true);
+  assert.equal(game.source, undefined);
+  assert.match(game.projectUrl, /rhythmerc\/open-ac.*android\/README\.md/);
+});
+
+test('Borderlands 2 VR installs the Quest APK with or without an owned Steam folder', () => {
+  const game = catalog.get('borderlands-2-vr-standalone');
+  assert.ok(game);
+  assert.equal(game.art, '/art/borderlands-2-vr-standalone.png');
+  assert.equal(game.video.youtubeId, 'US2YLpywPp8');
+  assert.equal(game.video.originalGame, true);
+  assert.equal(packages[game.id], 'com.bl2vrport.borderlands2vr');
+  const asset = 'Borderlands2VR-Standalone-0.3.apk';
+  const release = { tag_name: 'v0.3', assets: [
+    { name: `${asset}.sha256`, browser_download_url: `https://github.com/example/${asset}.sha256` },
+    { name: asset, browser_download_url: `https://github.com/example/${asset}` },
+  ] };
+  assert.equal(selectRelease([release], game.source)?.assetName, asset);
+  const input = { serial: 'Quest', apkPath: '/tmp/bl2.apk' };
+  assert.deepEqual(buildInstallPlan(game, input).map(({ args }) => args.slice(2)), [['install', '-r', '/tmp/bl2.apk']]);
+  const folder = path.join('steamapps', 'common', 'Borderlands 2 VR');
+  const entries = ['Binaries', 'Engine', 'Gearbox', 'WillowGame', 'DLC', 'unrelated.txt'];
+  const transfers = buildInstallPlan(game, { ...input, files: { game: folder }, directoryEntries: { game: entries } })
+    .filter(({ args }) => args.includes('push'));
+  assert.deepEqual(transfers.map(({ args }) => args.slice(-2)), entries.slice(0, 5)
+    .map(entry => [path.join(folder, entry), '/sdcard/Borderlands2VR/']));
+  assert.deepEqual(game.data[0].requiredPaths, ['Binaries/Win64/Borderlands2VR.exe']);
+});
+
+test('Borderlands 2 VR checks for the game after either installation route', async () => {
+  const game = catalog.get('borderlands-2-vr-standalone');
+  assert.ok(game);
+  const packageId = 'com.bl2vrport.borderlands2vr';
+  const root = '/sdcard/Borderlands2VR';
+  const remote = new Map([
+    [root, 'Binaries\nEngine\nGearbox\nWillowGame'],
+    [`${root}/Binaries/Win64`, 'Borderlands2.exe'],
+  ]);
+  const adb = { async run(args) {
+    if (args.includes('list')) return `package:${packageId}`;
+    if (args.includes('dumpsys')) return 'versionName=0.3';
+    return remote.get(args.at(-1)) || '';
+  } };
+  const scan = async () => (await inspectDevice(adb, 'Quest', [game]))[game.id];
+  assert.equal((await scan()).dataReady, false);
+  remote.set(`${root}/Binaries/Win64`, 'Borderlands2VR.exe');
+  assert.equal((await scan()).dataReady, false);
+  remote.set(`${root}/WillowGame/CookedPCConsole`, 'Audio_Streaming.pck');
+  assert.equal((await scan()).dataReady, true);
+});

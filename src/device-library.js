@@ -3,6 +3,8 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  'timesplitters-2-vr': 'org.ts2vr.timesplitters2',
+  'borderlands-2-vr-standalone': 'com.bl2vrport.borderlands2vr',
   'redriver-vr-enhanced': 'io.github.opendriver2.quest',
   'vdrift-vr': 'com.vdriftvr',
   'speed-dreams-vr': 'com.speeddreamsvr',
@@ -245,6 +247,24 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'timesplitters-2-vr') {
+      const imported = `/sdcard/Android/data/${packages[game.id]}/files/game-from-image`;
+      const stagedFolder = game.data.find((item) => item.id === 'game').destination.replace(/\/$/, '');
+      if ((await list(imported)).includes('default.xbe') || (await list(stagedFolder)).includes('default.xbe')) return true;
+      for (const folder of ['/sdcard/Download', '/sdcard/roms', '/sdcard/games']) {
+        if ((await list(folder)).some((name) => /(?:time[ ._-]*splitters[ ._-]*2|\bts2\b).*\.(?:iso|xiso)$/i.test(name))) return true;
+      }
+      return false;
+    }
+    if (game.id === 'borderlands-2-vr-standalone') {
+      const item = game.data[0];
+      const root = item.destination.replace(/\/$/, '');
+      const directories = await list(root);
+      const executable = path.join(root, item.requiredPaths[0]);
+      return item.requiredDirectories.every((name) => directories.includes(name))
+        && (await list(path.dirname(executable))).includes(path.basename(executable))
+        && (await list(`${root}/WillowGame/CookedPCConsole`)).length > 0;
+    }
     if (game.id === 'redriver-vr-enhanced') {
       const packageId = packages[game.id];
       const privateList = (folder) => adb.run(['-s', serial, 'shell', 'run-as', packageId, 'ls', '-1', folder])

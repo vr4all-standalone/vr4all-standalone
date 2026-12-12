@@ -254,3 +254,6 @@ These images identify the ports and original games. Rights remain with their res
 - Kingdom Hearts 358/2 Days VR uses [Nintendo’s promotional artwork](https://www.nintendo.it/Giochi/Nintendo-DS/KINGDOM-HEARTS-358-2-Days-271232.html).
 - Quake VR: Unleashed uses [Vittorio Romeo’s project banner](https://github.com/vittorioromeo/quakevr/blob/next/docs/images/quakevr-unleashed-wide.webp).
 - REDRIVER: VR ENHANCED uses [zobnin’s Quest banner](https://github.com/zobnin/redriver-vr-enhanced/blob/v0.2.0/quest/app/src/main/res/drawable-nodpi/quest_banner.webp).
+- Borderlands 2 VR Standalone uses [CharlieBear31’s port banner](https://github.com/Charliebear31/borderlands2-vr-standalone/blob/v0.3/docs/banner.png).
+- TimeSplitters 2 VR uses [koolandfresh’s port artwork](https://github.com/koolandfresh/TimeSplitters-2-VR/blob/v1.1.8/release/android/icon.png).
+- Open AC uses [the publisher’s Assetto Corsa Steam header](https://store.steampowered.com/app/244210/Assetto_Corsa/).
