@@ -267,8 +267,11 @@ const newPorts = [
     id: 'wakerquest', title: 'WakerQuest', gameName: 'The Legend of Zelda: The Wind Waker', series: 'Trastorillo', category: 'GameCube', color: '#85bacb',
     description: 'The Wind Waker on standalone Quest 3.', projectUrl: 'https://github.com/Trastorillo/wakerquest',
     source: { repo: 'Trastorillo/wakerquest', assetPattern: '^WakerQuest-[0-9.]+\\.apk$' },
-    data: [{ id: 'disc', label: 'Owned PAL Wind Waker GameCube ISO', kind: 'file', extensions: ['.iso'], destination: download, renameOnHeadset: true, note: 'Current Quest release requires an uncompressed PAL Europe GZLP01 Rev 0 ISO. Choose it in the port on first launch.' }],
-    guidance: 'VR4ALL copies the PAL ISO to Download and installs the Quest APK. The current creator guide specifies the PAL Rev 0 game disc, despite older Android development notes referencing a US build.',
+    verifyApkHash: true,
+    data: [{ id: 'disc', label: 'Owned PAL Wind Waker GameCube disc', kind: 'file', extensions: ['.iso', '.ciso'], destination: download, renameOnHeadset: true,
+      copyRequirement: 'The Legend of Zelda The Wind Waker GameCube Europe PAL GZLP01 Rev 0 ISO, NKit ISO, or CISO',
+      note: 'Use your PAL Europe GZLP01 Rev 0 Dump as ISO, NKit ISO or CISO. Select the disc from Downloads on first launch.' }],
+    guidance: 'VR4ALL installs or updates WakerQuest and copies your owned disc to Downloads. Update in place to keep your save and imported disc.',
   },
 ];
 

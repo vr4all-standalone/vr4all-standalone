@@ -25,8 +25,8 @@ test('creator-backed Quest profiles appear once in the catalog', () => {
     assert.ok(matches[0].console && matches[0].genre, id);
     assert.ok(packages[id], `${id} package identity`);
   }
-  assert.equal(catalog.length, 211);
-  assert.equal(catalog.filter((game) => game.catalogGroup === 'emulator').length, 7);
+  assert.equal(catalog.length, 216);
+  assert.equal(catalog.filter((game) => game.catalogGroup === 'emulator').length, 8);
 });
 
 test('each profile selects its own current Quest APK asset', () => {

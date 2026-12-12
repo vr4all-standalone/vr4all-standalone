@@ -89,6 +89,12 @@ async function verifyGameFile(game, item, file) {
     const buffer = Buffer.alloc(['wii-compiled', 'umbrella-chronicles-vr'].includes(game.id) && extension === '.wbfs' ? 520 : item.romRequirement?.discSha1 ? 124 : 64);
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
     bytes = buffer.subarray(0, bytesRead);
+    if (game.id === 'wakerquest' && (extension === '.ciso' || bytes.toString('ascii', 0, 4) === 'CISO')) {
+      if (bytes.length < 9 || bytes.toString('ascii', 0, 4) !== 'CISO' || bytes.readUInt32LE(4) < 32 || bytes[8] !== 1) throw new Error('Invalid GameCube CISO disc header');
+      const { bytesRead: discBytes } = await handle.read(buffer, 0, 32, 0x8000);
+      if (discBytes !== 32 || buffer.readUInt32BE(0x1c) !== 0xc2339f3d) throw new Error('Invalid GameCube header in CISO disc');
+      bytes = buffer.subarray(0, discBytes);
+    }
   } finally { await handle.close(); }
   if (item.ndsCode) {
     if (extension !== '.nds' || bytes.length < 64 || bytes.toString('ascii', 12, 16) !== item.ndsCode) {
@@ -143,7 +149,14 @@ async function verifyGameFile(game, item, file) {
     if (!pokemonGen1Hashes.has(hash.digest('hex'))) throw new Error('ROM does not match the supported US Pokémon Red or Blue revision');
     return { level: 'hash', message: 'Pokémon Red or Blue US ROM SHA-1 matches the supported release' };
   }
-  if (['.iso', '.gcm'].includes(extension) && ['xelee', 'twilight-vr', 'wii-compiled', 'wakerquest', 'mario-party-4-vr', 'project-honeydew'].includes(game.id)) {
+  if (item.gameCubeCode) {
+    const code = bytes.toString('ascii', 0, 6);
+    if (code !== item.gameCubeCode) throw new Error(`${item.label} requires disc code ${item.gameCubeCode}`);
+    if (item.gameCubeRevision !== undefined && bytes[7] !== item.gameCubeRevision) throw new Error(`${item.label} requires Rev ${item.gameCubeRevision}`);
+    if (bytes.length < 32 || bytes.readUInt32BE(0x1c) !== 0xc2339f3d) throw new Error('Invalid GameCube disc header');
+    return { level: 'title', message: `${item.copyRequirement} disc header matches; the full disc has not been checked` };
+  }
+  if (game.id === 'wakerquest' || ['.iso', '.gcm'].includes(extension) && ['xelee', 'twilight-vr', 'wii-compiled', 'mareshinequest', 'mario-party-4-vr', 'project-honeydew'].includes(game.id)) {
     const code = bytes.toString('ascii', 0, 6);
     if (game.id === 'project-honeydew') {
       if (code !== 'GPIE01') throw new Error('Project Honeydew requires a USA Pikmin disc (GPIE01)');
@@ -153,6 +166,7 @@ async function verifyGameFile(game, item, file) {
     if (game.id === 'wakerquest') {
       if (code !== 'GZLP01') throw new Error('WakerQuest requires a PAL Wind Waker disc (GZLP01)');
       if (bytes[7] !== 0) throw new Error('WakerQuest requires PAL Wind Waker Rev 0');
+      if (bytes.length < 32 || bytes.readUInt32BE(0x1c) !== 0xc2339f3d) throw new Error('Invalid GameCube disc header');
       return { level: 'title', message: 'Wind Waker PAL GZLP01 Rev 0 disc header matches; full ISO identity is not independently verified' };
     }
     if (game.id === 'mario-party-4-vr') {

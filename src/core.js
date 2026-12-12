@@ -79,6 +79,9 @@ function buildInstallPlan(game, input) {
   if (game.id === 'avp-vr' && input.files?.game) {
     steps.push({ label: 'Initialize AvP game folder', args: [...prefix, 'shell', 'monkey', '-p', 'com.bassquake.quest.avpvr', '1'] });
   }
+  if (game.id === 'timesplitters-future-perfect-vr' && (input.files?.disc || input.files?.game)) {
+    steps.push({ label: 'Initialize TimeSplitters: Future Perfect game folder', args: [...prefix, 'shell', 'am', 'start', '-W', '-n', 'org.tsfp.quest/.LauncherActivity'] });
+  }
   if (game.fileAccessPackage) {
     if (!/^[A-Za-z0-9_.]+$/.test(game.fileAccessPackage)) throw new Error('Invalid file access package');
     const scope = game.fileAccessByUid ? ['--uid'] : [];

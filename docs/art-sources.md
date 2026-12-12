@@ -257,3 +257,8 @@ These images identify the ports and original games. Rights remain with their res
 - Borderlands 2 VR Standalone uses [CharlieBear31’s port banner](https://github.com/Charliebear31/borderlands2-vr-standalone/blob/v0.3/docs/banner.png).
 - TimeSplitters 2 VR uses [koolandfresh’s port artwork](https://github.com/koolandfresh/TimeSplitters-2-VR/blob/v1.1.8/release/android/icon.png).
 - Open AC uses [the publisher’s Assetto Corsa Steam header](https://store.steampowered.com/app/244210/Assetto_Corsa/).
+- Mareshine Quest uses [the Mareshine project logo](https://github.com/Trastorillo/mareshinequest/blob/v2.5.1-quest/android/app/src/main/res/drawable-nodpi/mareshine_logo.webp).
+- SplatQuest uses [the creator’s squid VR artwork](https://github.com/cpstest-tech/SplatQuest/blob/v0.1.2/website/assets/squid-vr.webp).
+- OpenGP Quest uses [the OpenGP project artwork](https://opengp.officiallysp.net/assets/img/og.jpg).
+- M64Plus Quest uses [the creator’s VR screenshot](https://github.com/maxnau89/mupen64plus-ae-quest/blob/v1.2-quest/docs/screenshots/vr/controller-in-hands.jpg).
+- TimeSplitters: Future Perfect VR uses [the creator’s Quest gameplay screenshot](https://github.com/Yurgil/timesplitters-future-perfect-quest3/blob/quest-v0.3.110/docs/assets/gameplay-story1.jpg).

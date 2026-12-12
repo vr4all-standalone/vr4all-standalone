@@ -11,6 +11,38 @@ const { platformSupport } = require('../src/platform-support');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
 
+test('December additions use the correct Quest releases and keep creator build requirements visible', () => {
+  const splat = catalog.get('splatquest');
+  assert.equal(splat?.externalInstaller, true);
+  assert.match(splat.guidance, /European.*v16.*288/);
+  const gp = catalog.get('questgp');
+  const input = { serial: 'Quest', apkPath: '/tmp/questgp.apk' };
+  assert.equal(gp.manualBuild, true);
+  assert.throws(() => buildInstallPlan(gp, input), /Mario Kart Arcade GP/);
+  const plan = buildInstallPlan(gp, { ...input, files: { gp1: '/tmp/game.iso', gp2: '/tmp/game.gcm' } });
+  assert.deepEqual(plan.filter(({ args }) => args.includes('push')).map(({ args }) => args.at(-1)),
+    ['/sdcard/Download/GGPE01.iso', '/sdcard/Download/GGPE02.iso']);
+  const emulator = catalog.get('m64plus-quest');
+  assert.equal(emulator.catalogGroup, 'emulator');
+  assert.equal(packages[emulator.id], 'org.mupen64plusae.v3.quest');
+  const release = (tag, asset) => ({ tag_name: tag, assets: [{ name: asset, browser_download_url: `https://github.com/demo/${asset}` }] });
+  assert.equal(selectRelease([release('v1.2.1-test', 'M64PlusQuest-1.2.1-test.apk'), release('v1.2-quest', 'M64PlusQuest-1.2.apk')], emulator.source).tag, 'v1.2-quest');
+});
+
+test('TimeSplitters Future Perfect initializes only for a new ISO or extracted disc transfer', () => {
+  const game = catalog.get('timesplitters-future-perfect-vr');
+  const input = { serial: 'Quest', apkPath: '/tmp/tsfp.apk' };
+  const folder = '/sdcard/Android/data/org.tsfp.quest/files';
+  assert.equal(packages[game.id], 'org.tsfp.quest');
+  const disc = buildInstallPlan(game, { ...input, files: { disc: '/tmp/game.iso' } });
+  assert.deepEqual(disc[1].args, ['-s', 'Quest', 'shell', 'am', 'start', '-W', '-n', 'org.tsfp.quest/.LauncherActivity']);
+  assert.equal(disc.at(-1).args.at(-1), `${folder}/TimeSplitters-Future-Perfect.iso`);
+  const extracted = buildInstallPlan(game, { ...input, files: { game: '/tmp/game' }, directoryEntries: { game: ['default.xbe', 'pak', 'xmv', 'irrelevant'] } });
+  assert.deepEqual(extracted.filter(({ args }) => args.includes('push')).map(({ label }) => label), ['Copy game/default.xbe', 'Copy game/pak', 'Copy game/xmv']);
+  assert.equal(extracted.at(-1).args.at(-1), `${folder}/game/`);
+  assert.equal(buildInstallPlan(game, { ...input, reuseExistingData: true }).length, 1);
+});
+
 test('new standalone profiles select their creator APKs and have artwork and verified package IDs', () => {
   const inputs = [
     ['vdrift-vr', 'v0.2.0', 'VDriftVR-0.2.0.apk', 'com.vdriftvr'],

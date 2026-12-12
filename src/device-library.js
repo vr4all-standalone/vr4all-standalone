@@ -3,6 +3,10 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  mareshinequest: 'io.github.them3dium.mareshine.quest',
+  questgp: 'io.github.opengp.quest',
+  'm64plus-quest': 'org.mupen64plusae.v3.quest',
+  'timesplitters-future-perfect-vr': 'org.tsfp.quest',
   'timesplitters-2-vr': 'org.ts2vr.timesplitters2',
   'borderlands-2-vr-standalone': 'com.bl2vrport.borderlands2vr',
   'redriver-vr-enhanced': 'io.github.opendriver2.quest',
@@ -204,7 +208,7 @@ const downloadPatterns = {
   'sin-and-punishment-vr': /sin.and.punishment.*\.(?:z64|n64|v64)$/i,
   'nfl-blitz-2000-vr': /nfl.blitz.2000.*\.(?:z64|n64|v64)$/i,
   'bomberman-hero-vr': /bomberman.hero.*\.(?:z64|n64|v64)$/i,
-  wakerquest: /(?:wind.waker|gzlp01).*\.iso$/i,
+  wakerquest: /(?:wind.waker|gzlp01).*\.(?:iso|ciso)$/i,
   'sm64-vr': /super mario 64.*\.(z64|n64|v64)$/i,
   'oot-vr': /ocarina of time.*\.(z64|n64|v64)$/i,
   'mm-vr': /majora.?s mask.*\.(z64|n64|v64)$/i,
@@ -247,6 +251,18 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'wakerquest' && (await list('/sdcard/Android/data/io.github.wakerquest/files')).includes('GZLP01.iso')) return true;
+    if (game.id === 'questgp') {
+      const discNames = /^GGPE0[12]\.(?:iso|gcm)$/i;
+      return (await list('/sdcard/Download')).some((name) => discNames.test(name))
+        || (await list('/sdcard/Android/data/io.github.opengp.quest/files/ISO')).some((name) => discNames.test(name));
+    }
+    if (game.id === 'timesplitters-future-perfect-vr') {
+      const root = '/sdcard/Android/data/org.tsfp.quest/files';
+      if ((await list(root)).some((name) => /\.iso$/i.test(name))) return true;
+      const contents = (await list(`${root}/game`)).map((name) => name.toLowerCase());
+      return ['default.xbe', 'pak', 'xmv'].every((name) => contents.includes(name));
+    }
     if (game.id === 'timesplitters-2-vr') {
       const imported = `/sdcard/Android/data/${packages[game.id]}/files/game-from-image`;
       const stagedFolder = game.data.find((item) => item.id === 'game').destination.replace(/\/$/, '');

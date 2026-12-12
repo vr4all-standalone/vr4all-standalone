@@ -217,3 +217,8 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `borderlands-2-vr-standalone` | Borderlands 2 VR Standalone | direct APK plus optional owned Steam VR folder | Yes | Eligible; untested | Test USB transfer and the port’s on-headset Steam download. |
 | `timesplitters-2-vr` | TimeSplitters 2 VR | direct APK plus owned Xbox ISO or extracted folder | Yes | Eligible; untested | Test both transfers and the first build on Quest. |
 | `open-ac` | Open AC | creator source build and Assetto Corsa asset transfer | Creator build guide | Creator build guide | Recheck release availability when the creator publishes an APK. |
+| `mareshinequest` | Mareshine Quest | direct APK plus USA Super Mario Sunshine ISO | Yes | Eligible; untested | Check disc auto-detection on Quest. |
+| `splatquest` | SplatQuest | creator builder plus EU Splatoon base and update | Creator builder | Creator builder | Follow the creator’s supported host and game versions. |
+| `questgp` | OpenGP Quest | creator Windows build, then local APK and USA arcade discs | With prebuilt APK | With prebuilt APK; untested | Test setup for one and both games on Quest. |
+| `m64plus-quest` | M64Plus Quest | direct APK | Yes | Eligible; untested | Check first launch and import of owned cartridges. |
+| `timesplitters-future-perfect-vr` | TimeSplitters: Future Perfect VR | direct APK plus owned Xbox ISO or extracted disc | Yes | Eligible; untested | Test both transfer routes and first launch on Quest 3. |
