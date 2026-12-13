@@ -5,6 +5,8 @@ const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 const packages = {
   mareshinequest: 'io.github.them3dium.mareshine.quest',
   questgp: 'io.github.opengp.quest',
+  'open-ac': 'org.openac.app',
+  splatquest: 'com.cpstest.splatquest',
   'm64plus-quest': 'org.mupen64plusae.v3.quest',
   'timesplitters-future-perfect-vr': 'org.tsfp.quest',
   'timesplitters-2-vr': 'org.ts2vr.timesplitters2',
@@ -252,10 +254,23 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
   }
   async function hasData(game) {
     if (game.id === 'wakerquest' && (await list('/sdcard/Android/data/io.github.wakerquest/files')).includes('GZLP01.iso')) return true;
+    if (game.id === 'splatquest') {
+      const root = '/sdcard/Android/data/com.cpstest.splatquest/files';
+      const staged = await list(`${root}/.install`);
+      return !staged.includes('installing') && ['game.json', 'installed.sha256', 'libGambit.so'].every((name) => staged.includes(name))
+        && (await list(`${root}/meta`)).includes('meta.xml');
+    }
     if (game.id === 'questgp') {
       const discNames = /^GGPE0[12]\.(?:iso|gcm)$/i;
       return (await list('/sdcard/Download')).some((name) => discNames.test(name))
         || (await list('/sdcard/Android/data/io.github.opengp.quest/files/ISO')).some((name) => discNames.test(name));
+    }
+    if (game.id === 'open-ac') {
+      const root = '/sdcard/Android/data/org.openac.app/files/assettocorsa';
+      return (await list(`${root}/system/data`)).includes('surfaces.ini')
+        && (await list(`${root}/content/sfx`)).includes('common.bank')
+        && (await list('/sdcard/Documents/open-ac/cars/abarth500')).length > 0
+        && (await list('/sdcard/Documents/open-ac/tracks/magione')).length > 0;
     }
     if (game.id === 'timesplitters-future-perfect-vr') {
       const root = '/sdcard/Android/data/org.tsfp.quest/files';

@@ -52,6 +52,9 @@ function needsWindows(game) {
 }
 
 function platformSupport(game, platform = process.platform, host = {}) {
+  if (game.id === 'questgp') return { supported: true, localApkOnly: platform !== 'win32' };
+  if (game.id === 'splatquest' && platform !== 'win32') return { supported: false,
+    reason: 'Download the official SplatQuest Builder for Linux or macOS from the release above.' };
   if (platform === 'darwin' && game.id === 'mario64mr') return { supported: true, experimental: true, note: MAC_MARIO_NOTE };
   if (platform === 'darwin' && game.id === 'animal-crossing-vr') return { supported: true, experimental: true, note: MAC_ANIMAL_NOTE };
   if (platform === 'darwin' && game.id === 'descent12-vr') return { supported: true, experimental: true, note: MAC_DESCENT_NOTE };

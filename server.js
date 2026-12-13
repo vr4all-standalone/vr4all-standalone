@@ -39,6 +39,9 @@ const { validateAceInput, prepareAceTools, runAceCombatBuild } = require('./src/
 const { validateVirtuaTennisInput, runVirtuaTennisBuild } = require('./src/virtua-tennis-runner');
 const { validateBSIGame, installBSIQuest } = require('./src/bsi-quest-runner');
 const { validateLibertyInput, installLibertyCity } = require('./src/liberty-city-runner');
+const { buildQuestGp } = require('./src/questgp-runner');
+const { installSplatQuest, validateSplatInput } = require('./src/splatquest-runner');
+const { openAcTransfers, transferOpenAcData } = require('./src/open-ac-data');
 const { checkRdrInternet } = require('./src/rdr-connectivity');
 const { validateViceCityInput, runViceCityBuild } = require('./src/vice-city-runner');
 const { setupBuildTools } = require('./src/android-sdk-setup');
@@ -233,7 +236,7 @@ function createApp(options = {}) {
   function catalog() { return [...getCatalog(), ...(settings.customGames || [])]; }
   function gameById(id) { return catalog().find((game) => game.id === id); }
   function requireSupported(game) { const support = platformSupport(game, options.platform, { arch: options.arch, findWine: options.findWine }); if (!support.supported) throw new Error(support.reason); }
-  function sourceFor(game) { return game.id === 'victory-heat-rally-vr' ? game.source : settings.sources?.[game.id] || game.source; }
+  function sourceFor(game) { return ['victory-heat-rally-vr', 'questgp', 'splatquest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
   function saveSettings() {
     if (!settingsPath) return Promise.resolve();
     const contents = JSON.stringify(settings, null, 2);
@@ -625,6 +628,7 @@ function createApp(options = {}) {
     let resourcePatch = null;
     let zeroAdData = null;
     let quakeUnleashedData = null;
+    let builtApk = null;
     let finalStatus = 'error';
     try {
       let apkPath = input.apkPath;
@@ -634,17 +638,18 @@ function createApp(options = {}) {
         if (!source) throw new Error('No GitHub source configured');
         log(`Checking ${source.repo} for ${game.title}...`);
         const release = await releases.latest(source);
-        if (!release) throw new Error('No matching APK release found');
-        if (release.stale) throw new Error('GitHub could not be refreshed, so the latest APK cannot be confirmed. Try again later or choose a local APK.');
+        if (!release) throw new Error('No matching creator release found');
+        if (release.stale) throw new Error('GitHub could not be refreshed, so the latest creator release cannot be confirmed. Try again later or choose a local APK.');
         job.release = { tag: release.tag, url: release.url, assetName: release.assetName };
         log(`Downloading ${release.assetName}...`);
         let lastPercent = -1;
-        const preparedApk = await prepareReleaseApk(game, releases, release, (done, total) => {
+        if (game.buildApkOnWindows) builtApk = await buildQuestGp({ files: input.files, release, releases, workspaceRoot: buildWorkRoot(), onLog: log, acceptSdkLicenses: input.acceptSdkLicenses });
+        const preparedApk = builtApk || await prepareReleaseApk(game, releases, release, (done, total) => {
           const percent = total ? Math.floor(done / total * 100) : 0;
           if (total && percent >= lastPercent + 10) { lastPercent = percent; log(`Download ${percent}%`); }
         });
         if (preparedApk.directory) { input.tempDirectories.push(preparedApk.directory); conversionDirectories.add(preparedApk.directory); }
-        apkPath = await keepDownloadedApk(game, preparedApk.path);
+        apkPath = builtApk ? builtApk.path : await keepDownloadedApk(game, preparedApk.path);
       }
       if (game.companionSource) {
         log('Checking the official companion launcher release...');
@@ -654,7 +659,7 @@ function createApp(options = {}) {
         job.companionRelease = { tag: companion.tag, url: companion.url, assetName: companion.assetName };
       }
       const installedPackageId = await inspectApk(apkPath, adb.getPath?.() || settings.adbPath);
-      if (packages[game.id] && installedPackageId && installedPackageId !== packages[game.id]) throw new Error(`Downloaded APK belongs to ${installedPackageId}, not ${game.title} (${packages[game.id]})`);
+      if (packages[game.id] && (installedPackageId || game.buildApkOnWindows || game.id === 'open-ac') && installedPackageId !== packages[game.id]) throw new Error(`APK belongs to ${installedPackageId || 'an unverified package'}, not ${game.title} (${packages[game.id]})`);
       if (game.id === '0ad-vr' && !input.reuseExistingData) {
         zeroAdData = await prepareZeroAdData(releases, job.release?.tag, buildWorkRoot(), log);
       }
@@ -665,7 +670,8 @@ function createApp(options = {}) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
       }
-      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr'].includes(game.id) ? { ...game, data: [] } : game;
+      const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
+      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac'].includes(game.id) ? { ...game, data: [] } : game;
       const plan = buildInstallPlan(planGame, { serial: input.serial, apkPath, files: input.files || {}, directoryEntries: input.directoryEntries, reuseExistingData: input.reuseExistingData });
       if (input.reuseExistingData && !Object.values(input.files || {}).some(Boolean)) log('Keeping existing game files on the headset.');
       for (const step of plan) {
@@ -693,6 +699,7 @@ function createApp(options = {}) {
       if (game.id === 'battlefront-1-2-vr' && input.files?.game) {
         await transferBattlefrontData(adb, input.serial, input.files.game, game.data[0], log);
       }
+      if (acTransfers) await transferOpenAcData(adb, input.serial, acTransfers, log);
       if (game.id === 'surgeon-simulator-vr' && input.files?.game) {
         const item = game.data[0];
         await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);
@@ -725,6 +732,8 @@ function createApp(options = {}) {
       await saveSettings();
     } catch (error) { finalStatus = 'error'; job.error = error.message; log(`Error: ${error.message}`); }
     finally {
+      if (builtApk) await builtApk.cleanup().catch((error) => log('Could not remove the temporary compiler files: ' + error.message));
+      if (game.buildApkOnWindows && input.apkMode === 'github') busyBuildGames.delete(game.id);
       if (packagedWipeout) await packagedWipeout.cleanup();
       if (packagedAvp) await packagedAvp.cleanup();
       if (resourcePatch) await resourcePatch.cleanup();
@@ -771,6 +780,9 @@ function createApp(options = {}) {
         : game.id === 'liberty-city-vr'
         ? await libertyInstaller({ ...input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
           workspaceRoot: path.join(buildWorkRoot(), 'liberty-city-vr'), onLog: log, platform: options.platform || process.platform })
+        : game.id === 'splatquest'
+        ? await installSplatQuest({ input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
+          workspaceRoot: path.join(buildWorkRoot(), 'splatquest'), onLog: log })
         : await personalBuilder(game.id, input, input.downloadLocation ? viceCityRoots(input.downloadLocation) : personalRoots(), log, { platform: options.platform });
       if (game.id === 'gta-sa-diorama-mr') {
         const packageId = packages[game.id];
@@ -1548,6 +1560,9 @@ function createApp(options = {}) {
         requireSupported(game);
         if (game.externalInstaller) throw new Error('This port requires its official build-and-install guide');
         if (game.manualRelease && input.apkMode === 'github') throw new Error('The official GitHub release is an installer ZIP. Use its installer to prepare an APK, then select that APK locally.');
+        const buildCompiler = game.buildApkOnWindows && input.apkMode === 'github';
+        if (buildCompiler && (options.platform || process.platform) !== 'win32') throw new Error('The OpenGP Quest compiler requires Windows. Choose a locally built APK.');
+        if (buildCompiler && busyBuildGames.has(game.id)) return json(res, 409, { error: 'OpenGP Quest is already building' });
         if (!canQueueInstall(input.serial)) return json(res, 409, { error: 'Another operation is already running on this device' });
 
         try {
@@ -1572,8 +1587,13 @@ function createApp(options = {}) {
             input.apkPath = extracted.path;
           }
           input.directoryEntries = await checkFiles(game, input.files, input.reuseExistingData, input.tempDirectories);
+          if (buildCompiler && !game.requireOneOf.some((id) => input.files?.[id])) throw new Error('Add an owned Mario Kart Arcade GP disc to build the APK.');
           if (game.id === 'mgs-vr') await validateMgsDiscPairs(input.files);
           buildInstallPlan(game.id === 'wipeout-vr' ? { ...game, data: [] } : game, { serial: input.serial, apkPath: input.apkMode === 'local' ? input.apkPath : 'download.apk', files: input.files || {}, directoryEntries: input.directoryEntries, reuseExistingData: input.reuseExistingData });
+          if (buildCompiler) {
+            if (busyBuildGames.has(game.id)) throw new Error('OpenGP Quest is already building');
+            busyBuildGames.add(game.id);
+          }
           const job = { id: crypto.randomUUID(), gameId: game.id, title: game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
           jobs.set(job.id, job);
           queueInstall(job, () => runJob(job, game, input));
@@ -1880,9 +1900,9 @@ function createApp(options = {}) {
       if (url.pathname === '/api/personal-build' && req.method === 'POST') {
         const requestInput = await body(req);
         const game = gameById(requestInput.gameId);
-        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr'].includes(game.id)) throw new Error('Choose a supported personal build');
+        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest'].includes(game.id)) throw new Error('Choose a supported personal build');
         requireSupported(game);
-        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr'].includes(game.id);
+        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest'].includes(game.id);
         if (serialBuild && busyBuildGames.has(game.id)) return json(res, 409, { error: 'Game tool setup or build is already running' });
         const downloadLocation = buildToolGames.has(game.id) && (game.id === 'vice-city-vr' || buildToolsLocation(game.id))
           ? await validateBuildToolsLocation(buildToolsLocation(game.id)) : null;
@@ -1919,6 +1939,8 @@ function createApp(options = {}) {
           ? await validateAceInput(requestInput)
           : game.id === 'virtua-tennis-3-vr'
           ? await validateVirtuaTennisInput(requestInput)
+          : game.id === 'splatquest'
+          ? await validateSplatInput(requestInput)
           : await validatePersonalBuildInput(game.id, requestInput, { platform: options.platform });
         if (downloadLocation) input.downloadLocation = downloadLocation;
         if (!canQueueInstall(input.serial)) return json(res, 409, { error: 'Another operation is already running on this device' });

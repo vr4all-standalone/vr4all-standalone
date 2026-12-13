@@ -8,16 +8,21 @@ const { buildInstallPlan, selectRelease } = require('../src/core');
 const { inspectDevice, packages } = require('../src/device-library');
 const { verifyGameFile } = require('../src/file-verification');
 const { platformSupport } = require('../src/platform-support');
+const { openAcTransfers } = require('../src/open-ac-data');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
 
 test('December additions use the correct Quest releases and keep creator build requirements visible', () => {
   const splat = catalog.get('splatquest');
-  assert.equal(splat?.externalInstaller, true);
+  assert.equal(splat?.personalBuild.audioOptional, true);
   assert.match(splat.guidance, /European.*v16.*288/);
+  assert.equal(platformSupport(splat, 'win32').supported, true);
+  assert.equal(platformSupport(splat, 'darwin').supported, false);
   const gp = catalog.get('questgp');
   const input = { serial: 'Quest', apkPath: '/tmp/questgp.apk' };
   assert.equal(gp.manualBuild, true);
+  assert.equal(gp.buildApkOnWindows, true);
+  assert.equal(platformSupport(gp, 'linux').localApkOnly, true);
   assert.throws(() => buildInstallPlan(gp, input), /Mario Kart Arcade GP/);
   const plan = buildInstallPlan(gp, { ...input, files: { gp1: '/tmp/game.iso', gp2: '/tmp/game.gcm' } });
   assert.deepEqual(plan.filter(({ args }) => args.includes('push')).map(({ args }) => args.at(-1)),
@@ -26,6 +31,9 @@ test('December additions use the correct Quest releases and keep creator build r
   assert.equal(emulator.catalogGroup, 'emulator');
   assert.equal(packages[emulator.id], 'org.mupen64plusae.v3.quest');
   const release = (tag, asset) => ({ tag_name: tag, assets: [{ name: asset, browser_download_url: `https://github.com/demo/${asset}` }] });
+  for (const [game, tag, name] of [[splat, 'v0.1.2', 'SplatQuest-Builder-Windows-x64.zip'], [gp, 'v1.4', 'OpenGP-Quest-1.4-compilador.zip']]) {
+    assert.equal(selectRelease([release(tag, 'Launcher.apk'), release(tag, name)], game.source).assetName, name);
+  }
   assert.equal(selectRelease([release('v1.2.1-test', 'M64PlusQuest-1.2.1-test.apk'), release('v1.2-quest', 'M64PlusQuest-1.2.apk')], emulator.source).tag, 'v1.2-quest');
 });
 
@@ -208,13 +216,26 @@ test('TimeSplitters 2 recognizes a transferred disc or an extracted game', async
   assert.equal((await scan()).dataReady, true);
 });
 
-test('Open AC links the creator’s Quest build guide and requires no unpublished asset', () => {
+test('Open AC accepts a local APK and selects the creator’s starter data layout', async (t) => {
   const game = catalog.get('open-ac');
-  assert.ok(game);
-  assert.equal(game.externalInstaller, true);
+  assert.equal(game.manualBuild, true);
   assert.equal(game.developmentPreview, true);
   assert.equal(game.source, undefined);
-  assert.match(game.projectUrl, /rhythmerc\/open-ac.*android\/README\.md/);
+  assert.equal(game.projectUrl, 'https://github.com/rhythmerc/open-ac');
+  assert.match(game.setupUrl, /rhythmerc\/open-ac.*android\/README\.md/);
+  assert.equal(packages[game.id], 'org.openac.app');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-openac-'));
+  t.after(() => fs.rm(root, { force: true, recursive: true }));
+  await assert.rejects(openAcTransfers(root), /surfaces\.ini/);
+  for (const file of [...game.data[0].requiredPaths, 'content/fonts/font', 'content/weather/weather', 'content/cars/abarth500/car', 'content/tracks/magione/track']) {
+    const local = path.join(root, file);
+    await fs.mkdir(path.dirname(local), { recursive: true });
+    await fs.writeFile(local, 'fixture');
+  }
+  const destinations = (await openAcTransfers(root)).map(({ destination }) => destination);
+  assert.ok(destinations.includes('/sdcard/Documents/open-ac/cars/abarth500'));
+  assert.ok(destinations.includes('/sdcard/Documents/open-ac/tracks/magione'));
+  assert.ok(destinations.includes('/sdcard/Android/data/org.openac.app/files/assettocorsa/content/sfx/common.bank'));
 });
 
 test('Borderlands 2 VR installs the Quest APK with or without an owned Steam folder', () => {

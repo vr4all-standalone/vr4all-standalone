@@ -736,6 +736,30 @@ test('settings previews material and palette, then restores both when cancelled'
   assert.equal(context.document.body.dataset.palette, 'blue');
 });
 
+test('creator build cards link directly to GitHub and expose the verified install route', () => {
+  const { context } = appHarness();
+  const games = new Map(getCatalog().map((game) => [game.id, game]));
+  const render = (id, support = { supported: true }) => {
+    context.previewGame = { ...games.get(id), support };
+    return vm.runInContext('detailHtml(previewGame)', context);
+  };
+  const splat = render('splatquest');
+  assert.match(splat, /github\.com\/cpstest-tech\/SplatQuest\/releases\/latest/);
+  assert.match(splat, /id="personalBuildButton"/);
+  assert.match(splat, /id="buildAudioPath"/);
+  const gp = render('questgp');
+  assert.match(gp, /github\.com\/Trastorillo\/QuestGP\/releases/);
+  assert.match(gp, /Build from GitHub/);
+  assert.match(gp, /id="questGpSdkConsent"/);
+  const gpLocal = render('questgp', { supported: true, localApkOnly: true });
+  assert.match(gpLocal, /id="apkPath"/);
+  assert.doesNotMatch(gpLocal, /id="questGpSdkConsent"/);
+  const openAc = render('open-ac');
+  assert.match(openAc, /github\.com\/rhythmerc\/open-ac\/blob\/main\/android\/README\.md/);
+  assert.match(openAc, /id="apkPath"/);
+  assert.match(openAc, /id="data-game"/);
+});
+
 test('Newest sorts the full catalog by recorded addition date while Most downloaded uses release counts', () => {
   const { context, elements } = appHarness();
   const games = getCatalog();
