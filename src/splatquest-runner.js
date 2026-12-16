@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { questModel } = require('./core');
 const { extractZipSafely } = require('./harry-potter-runner');
 const { runLogged } = require('./run-logged');
 const { missingLocalRequiredPaths } = require('./required-paths');
@@ -44,8 +45,9 @@ async function installSplatQuest({ input, release, releases, adb, workspaceRoot,
   }
   const { gamePackage, audioSource, serial } = await validateSplatInput(input);
   const prefix = ['-s', serial];
-  const model = String(await adb.run([...prefix, 'shell', 'getprop', 'ro.product.model'])).trim();
-  if (!/^Quest 3S?$/i.test(model)) throw new Error('SplatQuest requires Quest 3 or Quest 3S.');
+  const model = questModel(await adb.run([...prefix, 'shell', 'getprop', 'ro.product.model']));
+  if (!model) throw new Error('Select a Quest 2, 3 or 3S for SplatQuest.');
+  if (model === 'Quest 2') onLog('Experimental Quest 2 install. The SplatQuest builder accepts Quest headsets, but the game targets Quest 3 and 3S. It may not launch.');
   const requested = path.resolve(workspaceRoot);
   const outsideDumps = (target) => [gamePackage, audioSource].filter(Boolean).every((origin) => {
     const relative = path.relative(origin, target);

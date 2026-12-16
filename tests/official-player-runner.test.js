@@ -5,14 +5,20 @@ const os = require('node:os');
 const path = require('node:path');
 const { sevenZipBinary } = require('./helpers/seven-zip');
 const { spawnSync } = require('node:child_process');
-const { requireSingleQuest3Family, allowQuest3SInInstaller, installOfficialPlayer } = require('../src/official-player-runner');
+const { requireSinglePlayerQuest, adaptAnimalCrossingInstaller, installOfficialPlayer } = require('../src/official-player-runner');
+
+test('Animal Crossing recognizes a Quest_3s model from adb regardless of S capitalization', async () => {
+  const { parseDevices } = require('../src/core');
+  const adb = { listDevices: async () => parseDevices('List of devices attached\nSERIAL device model:Quest_3s transport_id:1\n') };
+  assert.equal((await requireSinglePlayerQuest(adb, 'SERIAL')).model, 'Quest 3S');
+});
 
 test('Animal Crossing allows one selected Quest 3 even when an Android phone is connected', async () => {
   const adb = { listDevices: async () => [
     { serial: 'QUEST', state: 'device', model: 'Quest 3' },
     { serial: 'PHONE', state: 'device', model: 'SM S911W' },
   ] };
-  assert.equal((await requireSingleQuest3Family(adb, 'QUEST')).model, 'Quest 3');
+  assert.equal((await requireSinglePlayerQuest(adb, 'QUEST')).model, 'Quest 3');
 });
 
 test('Animal Crossing accepts one selected Quest 3S alongside an Android phone', async () => {
@@ -20,7 +26,7 @@ test('Animal Crossing accepts one selected Quest 3S alongside an Android phone',
     { serial: 'QUEST3S', state: 'device', model: 'Quest 3S' },
     { serial: 'PHONE', state: 'device', model: 'SM S911W' },
   ] };
-  assert.equal((await requireSingleQuest3Family(adb, 'QUEST3S')).model, 'Quest 3S');
+  assert.equal((await requireSinglePlayerQuest(adb, 'QUEST3S')).model, 'Quest 3S');
 });
 
 test('Animal Crossing still rejects multiple supported Quests or a different target', async () => {
@@ -28,16 +34,18 @@ test('Animal Crossing still rejects multiple supported Quests or a different tar
     { serial: 'QUEST', state: 'device', model: 'Quest 3' },
     { serial: 'OTHER', state: 'device', model: 'Quest 3S' },
   ] };
-  await assert.rejects(requireSingleQuest3Family(adb, 'QUEST'), /exactly one connected Quest 3 or 3S/);
-  await assert.rejects(requireSingleQuest3Family({ listDevices: async () => [{ serial: 'QUEST', state: 'device', model: 'Quest 3' }] }, 'OTHER'), /exactly one connected Quest 3 or 3S/);
+  await assert.rejects(requireSinglePlayerQuest(adb, 'QUEST'), /exactly one connected Quest 2, 3 or 3S/);
+  await assert.rejects(requireSinglePlayerQuest({ listDevices: async () => [{ serial: 'QUEST', state: 'device', model: 'Quest 3' }] }, 'OTHER'), /exactly one connected Quest 2, 3 or 3S/);
 });
 
 test('Quest 3S adaptation changes only the released installer model check', () => {
   const original = "if ($model.Text.Trim() -eq 'Quest 3') { $quests += $serial }\nWrite-Host 'Installing Animal Crossing on Quest 3'";
-  const adapted = allowQuest3SInInstaller(original);
-  assert.match(adapted, /if \(\$model\.Text\.Trim\(\) -in @\('Quest 3', 'Quest 3S'\)\) \{ \$quests \+= \$serial \}/);
+  const adapted = adaptAnimalCrossingInstaller(original, 'TEST3S', 'Quest 3S');
+  assert.match(adapted, /\$serial -ceq 'TEST3S'.*\$model\.Text\.Trim\(\) -eq 'Quest 3S'/);
+  assert.match(adaptAnimalCrossingInstaller(original, 'QUEST2', 'Quest 2'), /\$serial -ceq 'QUEST2'.*-eq 'Quest 2'/);
+  assert.throws(() => adaptAnimalCrossingInstaller(original, "a'b", 'Quest 2'), /serial/);
   assert.match(adapted, /Write-Host 'Installing Animal Crossing on Quest 3'/);
-  assert.throws(() => allowQuest3SInInstaller('unexpected author script'), /model check has changed/);
+  assert.throws(() => adaptAnimalCrossingInstaller('unexpected author script', 'TEST3S', 'Quest 3S'), /model check has changed/);
 });
 
 test('Animal Crossing adapts only its extracted installer for Quest 3S before running it', { skip: process.platform !== 'win32' }, async () => {
@@ -68,6 +76,7 @@ test('Animal Crossing adapts only its extracted installer for Quest 3S before ru
     });
     assert.match(executedScript, /'Quest 3S'/);
     assert.doesNotMatch(executedScript, /-eq 'Quest 3'/);
+    assert.match(executedScript, /-ceq 'QUEST3S'/);
     assert.equal(await fs.readFile(path.join(bundle, 'AnimalCrossing-Quest', 'Install-Quest.ps1'), 'utf8'), original);
     assert.ok(messages.some((message) => /Quest 3S is unverified/.test(message)));
   } finally {

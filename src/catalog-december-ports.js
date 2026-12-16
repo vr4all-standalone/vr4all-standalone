@@ -5,9 +5,19 @@ const flatoutImport = '/sdcard/Android/media/io.github.flatout2.quest/Import';
 
 const decemberPorts = [
   {
+    id: 'mitaxr', title: 'MiSide VR (MitaXR)', gameName: 'MiSide',
+    series: 'alferiko', category: 'PC', color: '#e05192',
+    description: 'Explore Mita’s world in standalone VR with Touch controls. Requires your own Steam copy of MiSide.',
+    projectUrl: 'https://github.com/alferiko/mitaxr-releases',
+    source: { repo: 'alferiko/mitaxr-releases', assetPattern: '^MitaXR-\\d+\\.\\d+\\.\\d+\\.apk$' },
+    verifyApkHash: true, data: [],
+    guidance: 'VR4ALL installs and updates the MitaXR launcher. No PC game folder is needed. The creator targets Quest 3 and offers an experimental OpenXR profile for Quest 2, Pro and 3S.',
+    afterInstall: 'Open MitaXR on the headset, allow file access and sign in there with the Steam account that owns MiSide. Wait for the download and verification, then choose Play MitaXR.',
+  },
+  {
     id: 'splatquest', title: 'SplatQuest', gameName: 'Splatoon',
     series: 'cpstest-tech', category: 'Wii U', color: '#fa64bc',
-    description: 'Experimental standalone port of the original Wii U Splatoon for Quest 3 and 3S.',
+    description: 'Standalone Wii U Splatoon port for Quest 3 and 3S. Quest 2 installation is experimental. The game may not launch on Quest 2.',
     projectUrl: 'https://github.com/cpstest-tech/SplatQuest/releases/latest',
     source: { repo: 'cpstest-tech/SplatQuest', assetPattern: '^SplatQuest-Builder-Windows-x64\\.zip$' },
     releaseKind: 'installer',
@@ -272,6 +282,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  mitaxr: ['PC', 'Horror'],
   splatquest: ['Wii U', 'Shooter'],
   questgp: ['Arcade', 'Racing'],
   'm64plus-quest': ['Nintendo 64', 'Emulator'],

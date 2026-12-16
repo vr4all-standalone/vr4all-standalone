@@ -228,3 +228,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `flatout-2-vr` | FlatOut 2 VR | direct APK plus owned Steam or GOG files | Yes | Eligible; untested | Check on-headset import and detect readiness after import. |
 | `cod4-vrports` | Call of Duty 4: Modern Warfare VR | creator setup | No | Creator setup | Verify APK feed and data requirements before enabling an integrated route. |
 | `paper-mario-online-vr` | Paper Mario 64 Online VR | creator setup | No | Creator setup | Identify a verified APK feed for the online build. |
+| `mitaxr` | MiSide VR (MitaXR) | direct APK | Yes | Eligible, untested | Verify Steam download and startup on the headset. |

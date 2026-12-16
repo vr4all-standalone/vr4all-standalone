@@ -4,6 +4,8 @@ const os = require('node:os');
 const { extractZipSafely } = require('./harry-potter-runner');
 const { inspectDevice } = require('./device-library');
 const { runLogged } = require('./run-logged');
+const { prepareQuestManager } = require('./liberty-headset');
+const { questModel } = require('./core');
 const { inspectDirectoryArchive, extractDirectoryArchive, removeConversionDirectory } = require('./archive-conversion');
 
 const packageId = 'com.libertyvr.quest';
@@ -80,7 +82,7 @@ async function invokeCreatorManager(exe, args, onLog, settingsDir) {
 }
 
 async function installLibertyCity({ gamePackage, serial, acceptSdkLicenses = false, release, releases, adb, workspaceRoot,
-  onLog = () => {}, platform = process.platform, extract = extractZipSafely, invoke = invokeCreatorManager,
+  onLog = () => {}, platform = process.platform, extract = extractZipSafely, invoke = invokeCreatorManager, prepareManager = prepareQuestManager,
   inspect = (adapter, deviceSerial) => inspectDevice(adapter, deviceSerial, [{ id: 'liberty-city-vr', data: [] }]) }) {
   if (platform !== 'win32') throw new Error('Liberty City VR installation currently requires Windows in VR4ALL');
   const input = await validateLibertyInput({ gamePackage, serial, acceptSdkLicenses });
@@ -88,8 +90,13 @@ async function installLibertyCity({ gamePackage, serial, acceptSdkLicenses = fal
   if (!releases?.downloadPackage || !adb?.listDevices || !adb?.run || !adb?.getPath) throw new Error('Liberty City VR installation tools are unavailable');
   const devices = (await adb.listDevices()).filter((device) => device.state === 'device');
   if (devices.length !== 1 || devices[0].serial !== serial) throw new Error('The creator installer needs exactly one authorized Quest connected. Disconnect other headsets and retry.');
-  const model = String(await adb.run(['-s', serial, 'shell', 'getprop', 'ro.product.model'])).trim();
-  if (!/^Quest 3$/i.test(model)) throw new Error('The creator currently supports Quest 3 only. Quest 3S is not documented as supported.');
+  const rawModel = String(await adb.run(['-s', serial, 'shell', 'getprop', 'ro.product.model'])).trim();
+  const model = questModel(rawModel);
+  if (!model) throw new Error('Select a Quest 2, 3 or 3S for Liberty City VR.');
+  const adapt = !/^Quest 3$/i.test(rawModel);
+  if (adapt && release.digest.toLowerCase() !== 'sha256:4e6e60991f193eada6eb77681f35d67ff022b8d89103b6600b7f9da04c68766b') {
+    throw new Error('This Liberty City VR setup kit has not been checked for this headset adapter.');
+  }
   const adbPath = adb.getPath();
   if (!adbPath || !path.isAbsolute(adbPath)) throw new Error('ADB executable path is unavailable');
   const root = path.resolve(workspaceRoot || path.join(os.tmpdir(), 'vr4all-liberty-city-vr'));
@@ -112,20 +119,24 @@ async function installLibertyCity({ gamePackage, serial, acceptSdkLicenses = fal
       const entry = await fs.lstat(path.join(kit, ...filename.split('/'))).catch(() => null);
       if (!entry?.isFile() || entry.isSymbolicLink() || !entry.size) throw new Error(`Official Liberty City VR kit is missing ${filename}`);
     }
+    if (adapt) await prepareManager({ kit, serial, model, rawModel, staging, root, onLog });
     const workplace = path.join(root, 'build');
     const settingsDir = path.join(root, 'settings');
     await fs.mkdir(workplace, { recursive: true });
     await fs.mkdir(settingsDir, { recursive: true });
     const requestPath = path.join(staging, 'manager-request.json');
     await fs.writeFile(requestPath, JSON.stringify(buildManagerRequest(input, kit, workplace, adbPath)), { flag: 'wx' });
-    onLog('Building and installing your personal Quest 3 APK with the creator’s manager. This may download several GB of build tools.');
-    await invoke(path.join(kit, 'Setup', 'LibertyManager.exe'), ['--run', 'BuildAndInstall', requestPath], onLog, settingsDir);
+    onLog(`Building and installing your personal ${model} APK. This may download several GB of build tools.`);
+    const result = await invoke(path.join(kit, 'Setup', 'LibertyManager.exe'), ['--run', 'BuildAndInstall', requestPath], onLog, settingsDir);
+    if (result?.tail?.some((line) => /device deployment skipped/i.test(line))) {
+      throw new Error('Device deployment skipped. Reconnect the selected headset and approve USB debugging, then retry.');
+    }
     const device = (await inspect(adb, serial))['liberty-city-vr'];
     if (device?.packageId !== packageId || !device.dataReady) throw new Error('The creator manager finished, but the Quest APK or complete game variant was not found. Check the activity log before retrying.');
     return { tag: release.tag, packageId };
   } finally {
     if (converted) await removeConversionDirectory(converted.directory, root);
-    await fs.rm(staging, { recursive: true, force: true });
+    await fs.rm(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
 

@@ -10,6 +10,7 @@ const { buildEnvironment } = require('./build-environment');
 const { withSharedBuildTools, findSharedJavaHome, buildToolsDir } = require('./shared-build-tools');
 const { convertArchiveToZip, removeConversionDirectory } = require('./archive-conversion');
 const { withRdrGameData } = require('./rdr-game-data');
+const { withRdrInstaller } = require('./rdr-headset');
 const { findOnPath } = require('./find-tool');
 const { runLogged } = require('./run-logged');
 const { checkHostTools, assertLinuxToolsReady, buildShellArgs, isCurlMeterLine } = require('./linux-build-tools');
@@ -178,8 +179,15 @@ async function acquireSourceKit(gameId, cacheRoot, log = () => {}, options = {})
 }
 
 async function runAuthorScript(gameId, input, kitDir, workDir, log = () => {}, options = {}) {
-  profileFor(gameId, options.platform || process.platform);
-  return (options.withBuildPath || withShortBuildPath)(workDir, (shortPath) => runAuthorScriptAtPath(gameId, input, kitDir, shortPath, log, options), log, options);
+  const platform = options.platform || process.platform;
+  profileFor(gameId, platform);
+  const run = (script) => (options.withBuildPath || withShortBuildPath)(workDir,
+    (shortPath) => runAuthorScriptAtPath(gameId, input, kitDir, shortPath, log, { ...options, script }), log, options);
+  if (gameId === 'rdr1-vr' && input.approvedQuest2 === true) {
+    log('Experimental Quest 2 installation confirmed for the selected headset.');
+    return withRdrInstaller(kitDir, input.serial, platform, run);
+  }
+  return run();
 }
 
 // Linux: the creator's own build-and-install.sh, on the tools VR4ALL installed in <workRoot>/shared.
@@ -190,6 +198,7 @@ async function runShellScriptAtPath(gameId, input, kitDir, workDir, log, options
   await (options.checkHostTools || checkHostTools)(gameId, { findTool, needsXz });
   const { javaHome, sdkRoot } = await (options.resolveLinuxTools || assertLinuxToolsReady)(kitDir, toolsDir);
   const args = buildShellArgs(gameId, input, kitDir, { toolsDir, javaHome, sdkRoot });
+  if (options.script) args[0] = options.script;
   let authorError = '';
   const result = await runLogged(findTool(['bash']), args, {
     cwd: kitDir, env: buildEnvironment(toolsDir, options), spawnImpl: options.spawnImpl,
@@ -209,6 +218,7 @@ async function runAuthorScriptAtPath(gameId, input, kitDir, workDir, log, option
   if ((options.platform || process.platform) !== 'win32') return runShellScriptAtPath(gameId, input, kitDir, workDir, log, options);
   const spawnImpl = options.spawnImpl || spawn;
   const args = buildPowerShellArgs(gameId, input, kitDir, workDir);
+  if (options.script) args[args.indexOf('-File') + 1] = options.script;
   const javaHome = await findSharedJavaHome(workDir, options);
   // Explicit tool locations keep every author build on the same installed SDK.
   args.splice(6, 0, '-AndroidSdk', path.join(workDir, '.android-sdk'), ...(javaHome ? ['-JavaHome', javaHome] : []));

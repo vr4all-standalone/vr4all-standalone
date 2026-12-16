@@ -13,6 +13,29 @@ const { fixWindowsClangDriver } = require('../src/open-ac-build');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
 
+test('MitaXR installs the standalone MiSide launcher on the selected Quest and excludes cache tools from updates', async () => {
+  const game = catalog.get('mitaxr');
+  assert.equal(game.gameName, 'MiSide');
+  assert.equal(game.source.repo, 'alferiko/mitaxr-releases');
+  assert.equal(packages[game.id], 'com.miside.quest');
+  assert.equal(game.verifyApkHash, true);
+  assert.deepEqual(game.data, []);
+  assert.match(game.afterInstall, /Steam.*MiSide/);
+  assert.equal(game.video.originalGame, true);
+  for (const os of ['win32', 'linux', 'darwin']) assert.equal(platformSupport(game, os).supported, true);
+  const release = (tag_name, name) => ({ tag_name, assets: [{ name, browser_download_url: 'https://github.com/alferiko/mitaxr-releases/releases/download/' + tag_name + '/' + name }] });
+  assert.equal(selectRelease([release('cache-builder-0.6.2', 'MitaXR-CacheBuilder-windows-x64.zip'),
+    release('v0.6.5', 'MitaXR-0.6.5.apk')], game.source).tag, 'v0.6.5');
+  for (const serial of ['TEST2', 'TEST3', 'TEST3S']) {
+    const steps = buildInstallPlan(game, { serial, apkPath: 'MitaXR-0.6.4.apk', files: {} });
+    assert.deepEqual(steps.map((step) => step.args), [['-s', serial, 'install', '-r', 'MitaXR-0.6.4.apk']]);
+    const adb = { run: async (args) => args.includes('dumpsys') ? 'versionName=0.6.4' : 'package:com.miside.quest' };
+    const info = (await inspectDevice(adb, serial, [game]))[game.id];
+    assert.equal(info.versionName, '0.6.4');
+    assert.equal(info.versionComparable, true);
+  }
+});
+
 test('all five Galatea projects have their own MR cards and the two Mario versions use distinct Quest packages', () => {
   const ids = ['jedi-academy-diorama-mr', 'gta-sa-diorama-mr', 'simpsons-hit-run-diorama-mr', 'sm64-diorama-mr', 'galaxy-diorama-mr'];
   for (const id of ids) {

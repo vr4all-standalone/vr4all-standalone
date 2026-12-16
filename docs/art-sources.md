@@ -266,3 +266,4 @@ These images identify the ports and original games. Rights remain with their res
 - FlatOut 2 VR uses [the creator's Quest banner](https://github.com/zobnin/flatout2-vr/blob/main/quest/app/src/main/res/drawable-nodpi/quest_banner.webp).
 - Call of Duty 4: Modern Warfare uses [Activision's Steam store header](https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/).
 - Paper Mario 64 Online VR uses [Nintendo's Paper Mario trailer artwork](https://www.youtube.com/watch?v=mZU9sbtU0mc).
+- MiSide VR uses [alferiko’s official MitaXR icon](https://github.com/alferiko/mitaxr-releases/blob/main/docs/images/mitavr.png). The preview shows [AIHASTO’s original MiSide trailer](https://www.youtube.com/watch?v=r-bgCU8a5CM).

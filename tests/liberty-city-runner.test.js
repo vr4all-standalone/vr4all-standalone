@@ -106,18 +106,59 @@ test('Liberty City runs the creator manager for one selected Quest 3 and checks 
   assert.equal(result.tag, release.tag);
 });
 
-test('Liberty City rejects Quest 3S before downloading or building', async (t) => {
+test('Liberty City rejects unsupported headsets before downloading or building', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-liberty-test-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const gamePackage = await ownedPcFolder(root);
   const release = { tag: 'v0.9.5-setup.2', assetName: 'Liberty-City-VR-0.9.5-setup.2-Windows-PCVR-x64.zip',
     downloadUrl: 'https://github.com/kornacious/liberty-city-vr/releases/download/v0.9.5-setup.2/Liberty-City-VR-0.9.5-setup.2-Windows-PCVR-x64.zip', digest: `sha256:${'a'.repeat(64)}` };
   let downloads = 0;
-  await assert.rejects(installLibertyCity({ gamePackage, serial: 'QUEST3S', release,
+  await assert.rejects(installLibertyCity({ gamePackage, serial: 'OTHER', release,
     releases: { downloadPackage: async () => { downloads++; } },
-    adb: { listDevices: async () => [{ serial: 'QUEST3S', state: 'device' }], run: async () => 'Quest 3S', getPath: () => 'C:\\adb.exe' },
-    workspaceRoot: path.join(root, 'work'), platform: 'win32' }), /Quest 3 only/);
+    adb: { listDevices: async () => [{ serial: 'OTHER', state: 'device' }], run: async () => 'Android Phone', getPath: () => 'C:\\adb.exe' },
+    workspaceRoot: path.join(root, 'work'), platform: 'win32' }), /Quest 2, 3 or 3S/);
   assert.equal(downloads, 0);
+});
+
+test('Liberty City prepares the 3S manager for the selected serial and fails if the install was skipped', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-liberty-3s-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const tag = 'v0.9.5-setup.2';
+  const assetName = 'Liberty-City-VR-0.9.5-setup.2-Windows-PCVR-x64.zip';
+  const digest = 'sha256:4e6e60991f193eada6eb77681f35d67ff022b8d89103b6600b7f9da04c68766b';
+  const serial = 'QUEST3S';
+  const steps = [];
+  const options = {
+    gamePackage: await ownedPcFolder(root), serial, platform: 'win32', workspaceRoot: path.join(root, 'work'),
+    release: { tag, assetName, digest, downloadUrl: `https://github.com/kornacious/liberty-city-vr/releases/download/${tag}/${assetName}` },
+    releases: { downloadPackage: async () => 'verified.zip' },
+    adb: { listDevices: async () => [{ serial, state: 'device' }], getPath: () => path.join(root, 'adb.exe'),
+      run: async () => 'Quest 3S\r\n' },
+    extract: async (_, dest) => {
+      const kit = path.join(dest, 'Liberty City VR Setup');
+      for (const name of ['Setup/LibertyManager.exe', 'overlay/android/app/build.gradle.kts']) {
+        await fs.mkdir(path.dirname(path.join(kit, name)), { recursive: true });
+        await fs.writeFile(path.join(kit, name), 'fixture');
+      }
+    },
+    prepareManager: async ({ serial, model }) => steps.push(['prepare', serial, model]),
+    invoke: async (_, args) => {
+      const { Options } = JSON.parse(await fs.readFile(args[2], 'utf8'));
+      steps.push([args[1], Options.InstallPcVariant, Options.BuildOnly]);
+      return { code: 0, tail: ['No authorized, responsive Quest 3 found. Device deployment skipped.'] };
+    },
+    inspect: async () => ({ 'liberty-city-vr': { packageId: 'com.libertyvr.quest', dataReady: true } }),
+  };
+  await assert.rejects(installLibertyCity(options), /deployment skipped/i);
+  assert.deepEqual(steps, [['prepare', serial, 'Quest 3S'], ['BuildAndInstall', true, false]]);
+  options.invoke = async () => ({ code: 0, tail: ['Complete'] });
+  assert.equal((await installLibertyCity(options)).packageId, 'com.libertyvr.quest');
+  options.adb.run = async () => 'Quest 2';
+  await installLibertyCity(options);
+  assert.deepEqual(steps.at(-1), ['prepare', serial, 'Quest 2']);
+  await assert.rejects(installLibertyCity({ ...options, release: { ...options.release, digest: 'sha256:' + '0'.repeat(64) } }), /not been checked/);
+  options.adb.listDevices = async () => [{ serial, state: 'device' }, { serial: 'OTHER', state: 'device' }];
+  await assert.rejects(installLibertyCity(options), /exactly one authorized/);
 });
 
 test('Liberty City card queues its own installer and records the official build tag', async (t) => {

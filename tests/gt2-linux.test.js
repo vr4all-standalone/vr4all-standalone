@@ -117,6 +117,6 @@ test('GT2 on Linux rejects a manifest without the APK it names and a release wit
     await assert.rejects(installGt2Linux(args, { findTool, runner: fakeRunner([]) }), /release manifest is missing or invalid/);
   }, { manifestText: manifest({ version: '0.9' }) });
   await fixture(async ({ args }) => {
-    await assert.rejects(installGt2Linux(args, { findTool, runner: fakeRunner([]) }), /missing its expected Quest player file: native\/scripts\/install-linux\.py/);
+    await assert.rejects(installGt2Linux(args, { findTool, runner: fakeRunner([]) }), /missing its expected Quest player file: scripts\/install-linux\.py/);
   }, { script: false });
 });

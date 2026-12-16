@@ -47,6 +47,37 @@ function appHarness() {
   return { context, game, elements, listeners, requests };
 }
 
+test('Quest 2 RDR confirmation stays local to the displayed headset and does not carry to another device', async () => {
+  const { context, elements, requests } = appHarness();
+  context.port = getCatalog().find((item) => item.id === 'rdr1-vr');
+  vm.runInContext("state.games=[port];state.selectedId=port.id;state.selectedSerial='Q2';state.devices=[{model:'Quest 2',serial:'Q2',state:'device'}];state.inputs[port.id]={gamePackage:'game.apk'}; rememberInputs=()=>{};updateInstallEnabled=()=>{};setActivity=()=>{}", context);
+  assert.equal(vm.runInContext('needsRdrConfirmation(port)', context), true);
+  await vm.runInContext('buildPersonalGame()', context);
+  assert.equal(requests.length, 0);
+  assert.match(elements.get('#toast').textContent, /INSTALL/);
+  vm.runInContext("state.selectedSerial='Q3';state.devices.push({serial:'Q3',model:'Quest 3',state:'device'})", context);
+  assert.equal(vm.runInContext('needsRdrConfirmation(port)', context), false);
+});
+
+test('Battlefront startup log is opt-in, shown as plain text and scoped to the connected Quest', async () => {
+  const { context, elements, listeners, requests } = appHarness();
+  context.port = getCatalog().find((item) => item.id === 'battlefront-1-2-vr');
+  vm.runInContext("state.games = [port]; state.selectedId = port.id; state.selectedSerial = 'TEST3S'", context);
+  assert.doesNotMatch(vm.runInContext('uninstallActionHtml(port)', context), /View startup log/);
+  vm.runInContext("state.deviceLibrary.TEST3S = { [port.id]: { packageId: 'com.bilko.openbfvr' } }", context);
+  assert.match(vm.runInContext('uninstallActionHtml(port)', context), /View startup log/);
+  assert.equal(requests.length, 0);
+  context.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, json: async () => ({ log: 'openbf quest: error <example>' }) };
+  };
+  await listeners.get('document:click')({ target: { closest: (selector) => selector === '#battlefrontLogButton' ? {} : null } });
+  assert.equal(requests[0].url, '/api/battlefront-log');
+  assert.deepEqual(JSON.parse(requests[0].options.body), { serial: 'TEST3S' });
+  assert.equal(elements.get('#battlefrontLog').value, 'openbf quest: error <example>');
+  assert.equal(elements.get('#battlefrontLog').innerHTML, '');
+});
+
 test('installed port offers a confirmed headset uninstall and clears shared cards after success', async () => {
   const { context, elements, listeners, requests } = appHarness();
   context.port = getCatalog().find((item) => item.id === 'hotd2-dreamcast-vr');
@@ -809,7 +840,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 10), ['flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 11), ['mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

@@ -3,6 +3,7 @@ const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
 
 const packages = {
+  mitaxr: 'com.miside.quest',
   mareshinequest: 'io.github.them3dium.mareshine.quest',
   questgp: 'io.github.opengp.quest',
   'open-ac': 'org.openac.app',

@@ -24,7 +24,7 @@ function fakeInstaller({ selectedGame, selectedSerial = 'QUEST3S', status = 'ins
   const replies = [];
   child.stdin.on('data', (chunk) => {
     const reply = String(chunk).trim(); replies.push(reply);
-    if (replies.length === 1) child.stdout.write('   1. Meta Quest 3  [OTHER]\n   2. Meta Quest 3S  [QUEST3S]\nDevice number; R — refresh: ');
+    if (replies.length === 1) child.stdout.write('   1. Meta Quest 3  [OTHER]\n   2. Meta Quest 3S  [QUEST3S]\n   3. Quest 2  [QUEST2]\nDevice number; R — refresh: ');
     else if (replies.length === 2) child.stdout.write(`Game: ${selectedGame}\n`);
   });
   queueMicrotask(() => child.stdout.write('Headset number [1]: '));
@@ -45,6 +45,15 @@ test('BioShock driver chooses the specified Quest 3S and rejects a different gam
   assert.deepEqual(good.replies, ['2', '2']);
   const wrong = fakeInstaller({ selectedGame: path.join(f.root, 'Different') });
   await assert.rejects(driveBioShockInstaller('BioShockVR-Setup.exe', f.game, 'QUEST3S', 'Quest 3S', f.root, { spawnImpl: () => wrong.child }), /different BioShock folder/i);
+});
+
+test('BioShock uses the shared payload and exact USB serial for the original game on Quest 2', async (t) => {
+  const f = await gameFixture(); t.after(() => fs.rm(f.root, { recursive: true, force: true }));
+  const good = fakeInstaller({ selectedGame: f.game });
+  setTimeout(() => good.child.emit('close', 0), 30);
+  await driveBioShockInstaller('BioShockVR-Setup.exe', f.game, 'QUEST2', 'Quest 2', f.root, { spawnImpl: () => good.child });
+  assert.deepEqual(good.replies, ['1', '3']);
+  await assert.rejects(installBioShock({ gamePath: f.game, serial: 'QUEST2', model: 'Quest 2', release: {} }), /official|SHA-256/i);
 });
 
 test('BioShock install checks the official digest and author receipt before success', async (t) => {

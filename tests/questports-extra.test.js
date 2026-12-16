@@ -7,7 +7,6 @@ const { getCatalog } = require('../src/catalog');
 const { selectRelease, buildInstallPlan } = require('../src/core');
 const { inspectDevice, packages } = require('../src/device-library');
 const { transferBattlefrontData, transferQuestDataDirectories } = require('../src/battlefront-data');
-const { verifyRequiredRemoteFiles } = require('../src/transfer-verification');
 
 const ids = [
   'fate-of-the-galaxy-vr', 'wing-commander-saga-vr', 'wipeout-pure-vr',
@@ -26,7 +25,7 @@ test('creator-backed Quest profiles appear once in the catalog', () => {
     assert.ok(matches[0].console && matches[0].genre, id);
     assert.ok(packages[id], `${id} package identity`);
   }
-  assert.equal(catalog.length, 222);
+  assert.equal(catalog.length, 223);
   assert.equal(catalog.filter((game) => game.catalogGroup === 'emulator').length, 8);
 });
 
@@ -131,21 +130,28 @@ test('Battlefront creates its nested directories before copying and verifies mis
     await fs.writeFile(file, 'data');
   }
   await fs.writeFile(path.join(root, 'Cargo.toml'), '');
+  const menu = 'assets_baked/common_bf2/hud/hudtransforms.ron';
+  await fs.writeFile(path.join(root, menu), 'menu');
   const calls = [];
   const adb = { async run(args) {
     calls.push(args);
-    return args.includes('stat') ? '4\n4\n4' : '';
+    // All three old readiness probes pass, but the nested menu file was lost.
+    if (args.includes('find')) return item.requiredPaths.map((name) => '4 ' + item.destination + name).join('\n');
+    return args.includes('stat') ? '4' : '';
   } };
   await transferBattlefrontData(adb, 'Quest', root, item);
   const firstPush = calls.findIndex((args) => args.includes('push'));
   assert.ok(firstPush > 0);
   assert.ok(calls[0].includes("'/sdcard/Android/data/com.bilko.openbfvr/files/assets_baked/common_bf2/hud'"));
   assert.deepEqual(calls[firstPush].slice(0, 4), ['-s', 'Quest', 'push', '--sync']);
-  assert.equal(calls.filter((args) => args.includes('push')).length, 3);
+  assert.equal(calls.filter((args) => args.includes('--sync')).length, 3);
+  assert.deepEqual(calls.filter((args) => args.includes('push') && !args.includes('--sync')),
+    [['-s', 'Quest', 'push', path.join(root, menu), item.destination + menu]]);
   assert.equal(calls.some((args) => args.some((arg) => arg.includes('Cargo.toml'))), false);
-  assert.ok(calls.at(-2).includes('chmod'));
-  adb.run = async (args) => args.includes('stat') ? '4\n4\n2' : '';
-  await assert.rejects(transferBattlefrontData(adb, 'Quest', root, item), /transfer is incomplete.*bf2_cor1_con/);
+  assert.ok(calls.some((args) => args.includes('chmod')));
+  adb.run = async (args) => args.includes('find') ? item.requiredPaths.map((name) => '4 ' + item.destination + name).join('\n')
+    : args.includes('stat') ? '2' : '';
+  await assert.rejects(transferBattlefrontData(adb, 'Quest', root, item), /transfer is incomplete.*hudtransforms/);
 });
 
 test('Allied Assault creates directories for loose sounds and detects a partial WAV transfer', async (t) => {
@@ -157,12 +163,31 @@ test('Allied Assault creates directories for loose sounds and detects a partial 
   await fs.writeFile(local, 'wave');
   const remote = '/sdcard/Android/data/org.openmoh.openmohaa/files/main/';
   const calls = [];
-  const adb = { run: async (args) => { calls.push(args); return args.includes('stat') ? '2' : ''; } };
+  const adb = { run: async (args) => {
+    calls.push(args);
+    if (args.includes('--sync')) throw new Error('failed to copy dialog.wav');
+    if (args.includes('find')) return '2 ' + remote + relative;
+    return args.includes('stat') ? '4' : '';
+  } };
   const files = await transferQuestDataDirectories(adb, 'Quest', root, remote, ['sound'], () => {});
   assert.deepEqual(files, [relative]);
   assert.ok(calls[0].includes("'" + remote + "sound/voice set'"));
-  await assert.rejects(verifyRequiredRemoteFiles(adb, 'Quest', root, remote, files), /transfer is incomplete.*dialog\.wav/);
-  assert.equal(calls.at(-1).at(-1), "'" + remote + relative + "'");
+  assert.ok(calls.some((args) => args[2] === 'push' && args[3] === local && args[4] === remote + relative));
+  assert.ok(calls.some((args) => !args.includes('find') && args.includes('stat') && args.at(-1) === "'" + remote + relative + "'"));
+});
+
+test('Battlefront and Allied Assault never re-copy matching files or unrelated files from the headset', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-verified-tree-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'sound'));
+  await fs.writeFile(path.join(root, 'sound', 'voice.wav'), 'wave');
+  const remote = '/sdcard/Android/data/org.openmoh.openmohaa/files/main/';
+  const adb = { run: async (args) => {
+    if (args.includes('find')) return '4 ' + remote + 'sound/voice.wav\n1024 ' + remote + 'sound/unrelated.wav';
+    if (args.includes('push') && !args.includes('--sync')) throw new Error('unnecessary push');
+    return '';
+  } };
+  assert.deepEqual(await transferQuestDataDirectories(adb, 'Quest', root, remote, ['sound']), ['sound/voice.wav']);
 });
 
 test('owned game data goes to creator-specified headset paths', () => {

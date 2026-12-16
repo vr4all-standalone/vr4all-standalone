@@ -21,7 +21,7 @@ const novemberPorts = [
   },
   {
     id: 'liberty-city-vr', title: 'GTA III: Liberty City VR', gameName: 'Grand Theft Auto III', series: 'kornacious', category: 'PC', color: '#d5a35a',
-    description: 'Grand Theft Auto III in native standalone VR on Quest 3, built from your own PC game or original US Xbox disc.',
+    description: 'Grand Theft Auto III in standalone VR on Quest 2, 3 or 3S, built from your own PC game or original US Xbox disc.',
     projectUrl: 'https://github.com/kornacious/liberty-city-vr',
     // Later releases split the standalone launcher from their PCVR ZIP.
     source: { repo: 'kornacious/liberty-city-vr', releasePattern: ' v0\\.9\\.5-setup\\.2$', assetPattern: '^Liberty-City-VR-0\\.9\\.5-setup\\.2-Windows-PCVR-x64\\.zip$' },
@@ -31,10 +31,10 @@ const novemberPorts = [
       gameHint: 'Choose the complete GTA III PC game with data, models, anim, text and audio files, or a ZIP/7z/RAR of that folder. The original US Xbox 1.0 disc ISO is also supported. The creator verifies the exact game files.',
       copyRequirement: 'Grand Theft Auto III complete PC game folder (including Audio/sfx.RAW and Audio/sfx.SDT), or original US Xbox 1.0 ISO',
       inputStep: 'Add your GTA III game files', actionLabel: 'Build and install',
-      processDescription: 'VR4ALL downloads the creator’s verified Windows kit, builds a personal Quest APK from your game files, and installs the APK and game data to your selected Quest 3. First build downloads several GB of tools; keep the PC build folder for future updates.',
+      processDescription: 'VR4ALL downloads the verified Windows kit, builds your personal APK and installs it with the game data. The first build downloads several GB of tools. Keep the PC build folder for updates.',
     },
     data: [],
-    guidance: 'VR4ALL uses the creator’s v0.9.5 setup kit for Quest 3. Connect one authorized Quest 3 and add your owned files. For newer standalone releases, use the creator’s Universal Launcher from the project page.',
+    guidance: 'Connect one authorized Quest 2, 3 or 3S. VR4ALL uses the creator’s v0.9.5 setup kit. Quest 2 and 3S installs are experimental. VR4ALL downloads a portable Microsoft .NET SDK to adapt the temporary installer. Quest 2 performance is unverified.',
     afterInstall: 'Launch Liberty City VR under Unknown Sources. Your saved game and other installed variant remain managed by the creator’s installer.',
   },
   {

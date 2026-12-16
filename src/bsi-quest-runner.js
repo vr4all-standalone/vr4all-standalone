@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { questModel } = require('./core');
 const os = require('node:os');
 const { extractZipSafely } = require('./harry-potter-runner');
 const { inspectDevice } = require('./device-library');
@@ -50,8 +51,8 @@ async function installBSIQuest({ gamePath, serial, release, releases, adb, works
   if (!releases?.downloadPackage || !adb?.listDevices || !adb?.run || !adb?.getPath) throw new Error('BioShock Infinite installation tools are unavailable');
   const devices = (await adb.listDevices()).filter((device) => device.state === 'device');
   if (devices.length !== 1 || devices[0].serial !== serial) throw new Error('The creator installer needs exactly one authorized Quest connected. Disconnect the other headset and retry.');
-  const model = String(await adb.run(['-s', serial, 'shell', 'getprop', 'ro.product.model'])).trim();
-  if (!/^Quest 3S?$/i.test(model)) throw new Error('BioShock Infinite Quest currently supports Quest 3; Quest 3S is untested. Quest 2 and Pro are unsupported.');
+  const model = questModel(await adb.run(['-s', serial, 'shell', 'getprop', 'ro.product.model']));
+  if (!['Quest 3', 'Quest 3S'].includes(model)) throw new Error('BioShock Infinite requires the Adreno 740 GPU in Quest 3 or 3S. The creator does not support Quest 2 or Pro.');
   const adbPath = adb.getPath();
   if (!adbPath || !path.isAbsolute(adbPath)) throw new Error('ADB executable path is unavailable');
   onLog('Downloading the official BioShock Infinite Quest installer ZIP...');

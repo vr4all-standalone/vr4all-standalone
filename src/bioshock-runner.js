@@ -43,7 +43,12 @@ function driveBioShockInstaller(exePath, gamePath, serial, model, workspace, { s
           return;
         }
       }
-      if (/Headset number \[1\]:\s*$/.test(transcript)) reply('headset', model === 'Quest 3S' ? '2' : '1');
+      // The initial release has two labels but one shared payload. Its author
+      // verified a clean Quest 2 installation. Always select the real serial.
+      if (/Headset number \[1\]:\s*$/.test(transcript)) {
+        const choice = transcript.match(new RegExp('^\\s*(\\d+)\\.\\s+(?:Meta )?' + model + '\\s*$', 'im'));
+        reply('headset', choice?.[1] || (model === 'Quest 3S' ? '2' : '1'));
+      }
       const devicePrompt = /Device number(?: \[1\])?; R [—-] refresh:\s*$/;
       if (devicePrompt.test(transcript) && !answered.has('device')) {
         const devices = [...transcript.matchAll(/(?:^|\n)\s*(\d+)\.\s+[^\r\n]*\[([A-Za-z0-9._:-]+)\]\r?(?=\n|$)/g)];
@@ -82,8 +87,9 @@ async function installBioShock({ gamePath, serial, model, release, releases, wor
   onLog = () => {}, runInstaller = driveBioShockInstaller }) {
   const game = await validateBioShockGame(gamePath);
   if (!/^[A-Za-z0-9._:-]+$/.test(serial || '')) throw new Error('Choose a connected Quest headset');
-  if (!['Quest 3', 'Quest 3S'].includes(model)) throw new Error('The official BioShock VR installer supports Quest 3 and Quest 3S');
+  if (!['Quest 2', 'Quest 3', 'Quest 3S'].includes(model)) throw new Error('Select a Quest 2, 3 or 3S for BioShock.');
   checkedRelease(release);
+  if (model === 'Quest 2') onLog('Using the creator’s shared BioShock package on Quest 2. Performance is experimental.');
   if (!releases?.downloadTool || !adb?.run) throw new Error('BioShock installation tools are unavailable');
   let shown = -1;
   onLog('Downloading the official BioShock VR installer (about 1 GB)...');

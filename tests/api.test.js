@@ -27,6 +27,25 @@ function request(app, method, url, payload, authorized = true, headers = {}) {
   });
 }
 
+test('Battlefront diagnostics read only the selected Quest game log with explicit local authorization', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-bf-log-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const calls = [];
+  const adb = { listDevices: async () => [{ serial: '3S-DEVICE', model: 'Quest 3S', state: 'device' }],
+    run: async (args) => { calls.push(args); return '3S-DEVICE\nopenbf quest: error: missing data'; } };
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'), adb });
+  t.after(() => app.server.close());
+  const route = '/api/battlefront-log';
+  assert.equal((await request(app, 'POST', route, { serial: '3S-DEVICE' }, false)).status, 403);
+  assert.equal((await request(app, 'POST', route, { serial: 'OTHER' })).status, 400);
+  assert.deepEqual(calls, []);
+  const response = await request(app, 'POST', route, { serial: '3S-DEVICE', path: '/unexpected' });
+  assert.equal(response.status, 200);
+  assert.match(response.body.log, /missing data/);
+  assert.doesNotMatch(response.body.log, /3S-DEVICE/);
+  assert.deepEqual(calls, [['-s', '3S-DEVICE', 'shell', 'tail', '-c', '16384', '/sdcard/Android/data/com.bilko.openbfvr/files/openbf_data/logs/quest.log']]);
+});
+
 test('saving a Jurassic Park dump discovers its nested PhysX folder without a second drop', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-jp-path-'));
   const app = createApp({ settingsPath: path.join(root, 'settings.json') });

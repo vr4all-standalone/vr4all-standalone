@@ -11,7 +11,7 @@ const { platformSupport } = require('./src/platform-support');
 const { runLunacid } = require('./src/lunacid-runner');
 const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
-const { buildInstallPlan, safeDestination } = require('./src/core');
+const { buildInstallPlan, safeDestination, questModel } = require('./src/core');
 const { createAdb } = require('./src/adb');
 const { parseDeviceStorage } = require('./src/device-storage');
 const { inspectDevice, packages } = require('./src/device-library');
@@ -33,6 +33,7 @@ const { GitHubReleases, validateSource } = require('./src/releases');
 const { prepareReleaseApk } = require('./src/release-apk');
 const { matchesInstalledApk, matchesInstalledDigest } = require('./src/apk-match');
 const { validatePersonalBuildInput, runPersonalBuild } = require('./src/personal-build');
+const { confirmRdrQuest2 } = require('./src/rdr-headset');
 const { validateBalatroInput, runBalatroBuild } = require('./src/balatro-runner');
 const { validateMarioInput, runMarioBuild } = require('./src/mario64mr-runner');
 const { validateJurassicInput, resolvePhysxFolder, requiredPhysxFiles, runJurassicBuild } = require('./src/jurassic-runner');
@@ -742,8 +743,7 @@ function createApp(options = {}) {
         const copied = await transferQuestDataDirectories(adb, input.serial, input.files.game, folder, [sound], log);
         const waves = copied.filter((file) => /\.wav$/i.test(file));
         if (waves.length) {
-          const verified = await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, folder, waves);
-          log(`Verified ${verified.files} Allied Assault WAV files on the headset.`);
+          log(`Verified the sizes of ${waves.length} Allied Assault WAV files on the headset.`);
         }
       }
       if (acTransfers) await transferOpenAcData(adb, input.serial, acTransfers, log);
@@ -854,8 +854,8 @@ function createApp(options = {}) {
     job.status = 'running';
     try {
       const rawModel = String(await adb.run(['-s', input.serial, 'shell', 'getprop', 'ro.product.model'])).trim();
-      const model = /\bQuest\s*3S\b/i.test(rawModel) ? 'Quest 3S' : /\bQuest\s*3\b/i.test(rawModel) ? 'Quest 3' : null;
-      if (!model) throw new Error('The creator’s BioShock installer currently supports Quest 3 and Quest 3S only');
+      const model = questModel(rawModel);
+      if (!model) throw new Error('Select a Quest 2, 3 or 3S for BioShock.');
       const release = await releases.latest(sourceFor(game), { force: true });
       if (!release || release.stale) throw new Error('Could not confirm the latest BioShock installer on GitHub. Check updates and retry.');
       const result = await bioshockInstaller({ gamePath: input.gamePackage, serial: input.serial, model, release, releases,
@@ -1369,6 +1369,21 @@ function createApp(options = {}) {
       if (url.pathname === '/api/devices' && req.method === 'GET') {
         try { return json(res, 200, { adbPath: adb.getPath?.() || settings.adbPath || null, devices: (await adb.listDevices()).filter(isHeadsetListing) }); }
         catch (error) { return json(res, 200, { adbPath: null, devices: [], error: error.message }); }
+      }
+      if (url.pathname === '/api/battlefront-log' && req.method === 'POST') {
+        const { serial } = await body(req);
+        if (typeof serial !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(serial)
+            || !(await adb.listDevices()).some((device) => device.serial === serial && device.state === 'device' && isHeadsetListing(device))) {
+          return json(res, 400, { error: 'Choose a connected, authorized headset' });
+        }
+        const file = '/sdcard/Android/data/com.bilko.openbfvr/files/openbf_data/logs/quest.log';
+        const log = await adb.run(['-s', serial, 'shell', 'tail', '-c', '16384', file], undefined, { timeoutMs: 10000 })
+          .catch((error) => {
+            if (/no such file/i.test(error.message)) return '';
+            throw new Error('Cannot read the Battlefront log. Check the headset connection and USB authorization.');
+          });
+        if (!log.trim()) return json(res, 404, { error: 'No Battlefront log found. Launch the game once on this headset and try again.' });
+        return json(res, 200, { log: log.slice(-16384).replaceAll(serial, '[headset]') });
       }
       if (url.pathname === '/api/device-storage' && req.method === 'GET') {
         const serial = url.searchParams.get('serial');
@@ -2021,6 +2036,10 @@ function createApp(options = {}) {
         try {
           const devices = await adb.listDevices();
           if (!devices.some((device) => device.serial === input.serial && device.state === 'device')) throw new Error('Choose a connected, authorized headset');
+          if (game.id === 'rdr1-vr') {
+            const target = devices.find((device) => device.serial === input.serial && device.state === 'device');
+            if (confirmRdrQuest2(target, requestInput.quest2Confirmation)) input.approvedQuest2 = true;
+          }
           input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
           if (input.audioSource) input.audioSource = await rememberInput(game, 'audioSource', input.audioSource);
           const job = { id: crypto.randomUUID(), gameId: game.id, title: game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };

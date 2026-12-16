@@ -5,7 +5,7 @@ const path = require('node:path');
 
 // Node port of the creator's Install-Quest.ps1 (Animal Crossing Quest, tag quest-v0.1.0-build14). The creator's
 // device_data.py is not used: it bounds the on-device hash of the ~1.4 GB image at 60 s and does not install the APK.
-// The Quest model check (step 1) is already done by requireSingleQuest3Family.
+// The Quest model check (step 1) is already done by requireSinglePlayerQuest.
 const PKG = 'com.liquidazir.animalcrossingquest';
 const MARKER = '__ACQUEST_INSTALL_OK__';
 const ROM_EXTENSIONS = ['.iso', '.gcm', '.ciso'];

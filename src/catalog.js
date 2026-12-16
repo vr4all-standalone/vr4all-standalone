@@ -366,7 +366,7 @@ const games = [
   },
   {
     id: 'rdr1-vr', title: 'Red Dead Redemption VR', gameName: 'Red Dead Redemption', series: 'Android', category: 'Android', icon: '◆', color: '#cf987b',
-    description: 'Standalone Quest 3/3S VR mod of the Android game.',
+    description: 'Standalone VR mod of the Android game for Quest 3 and 3S. Quest 2 installs require confirmation on this card.',
     source: null, manualBuild: true, projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/rdr1-quest', data: [],
     personalBuild: { gameLabel: 'Complete Android RDR 1.58.63226194 export', gameHint: 'Finish downloading your owned ARM64 Android game on the phone first. Keep one complete export together: base.apk, every split_*.apk, asset-packs and external folders. A small APK or incomplete XAPK can omit world and audio data. The current creator builder supports engine variant 1; it stops on unsupported engines.',
       audioLabel: 'Additional RDR game data (if export is incomplete)', audioOptional: true, audioStep: 'Add matching world, cutscene and audio files if needed',

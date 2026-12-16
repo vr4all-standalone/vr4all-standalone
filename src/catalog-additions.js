@@ -93,9 +93,9 @@ const additions = [
     source: { repo: 'terx1232/BioShock-Quest-VR', assetPattern: '^BioShockVR-Setup\\.exe$' }, releaseKind: 'installer',
     personalBuild: { specialInstaller: true, gameLabel: 'Owned original BioShock 2007 PC folder',
       gameHint: 'Choose the installed original game folder containing Builds/Release/Bioshock.exe and Content. The Remastered edition is not supported.',
-      actionLabel: 'Prepare and install', processDescription: 'VR4ALL downloads the creator’s checksum-verified Windows installer (about 1 GB), gives it your selected game folder and Quest 3 or 3S, then confirms the creator’s installation receipt. Allow about 7 GB of free PC space and 14 GB on the headset.' },
+      actionLabel: 'Prepare and install', processDescription: 'VR4ALL downloads the creator’s checksum-verified Windows installer (about 1 GB), uses your game folder and the selected Quest 2, 3 or 3S, then confirms the creator’s installation receipt. Allow about 10 GB of free PC space and 14 GB on the headset.' },
     data: [],
-    guidance: 'Experimental. The creator has not yet confirmed gameplay on Quest 3/3S hardware. The installer uses the com.winlator.cmod package and may replace an existing app with that package ID. VR4ALL uses temporary build files and removes them after success.',
+    guidance: 'The creator tested installation on Quest 2. Quest 3 and 3S gameplay remains unverified. The installer uses the com.winlator.cmod package and may replace an existing app with that package ID. VR4ALL uses temporary build files and removes them after success.',
     afterInstall: 'On first launch, wait for the Windows environment to finish setting up. Test gameplay on your headset.',
   },
   {
@@ -244,7 +244,7 @@ const additions = [
     source: { repo: 'LiquidAzir/animal-crossing-vr', assetPattern: '^AnimalCrossing-Quest-.*\\.zip$' },
     playerInstall: 'official-zip', releaseKind: 'installer',
     data: [{ id: 'gamePath', label: 'Animal Crossing USA Rev 0 disc', kind: 'file', extensions: ['.iso', '.gcm', '.ciso'], destination: download, note: 'Own GAFE01_00 USA Rev 0. The author installer checks the disc header and transfers it privately.' }],
-    guidance: 'VR4ALL runs the packaged Quest installer for one selected Quest 3. Quest 3S installation is experimental: VR4ALL adjusts the extracted installer model check, but the creator has tested gameplay only on Quest 3. Disconnect other Quest headsets during setup; other Android devices can stay connected.',
+    guidance: 'Connect one Quest 2, 3 or 3S. The creator targets Quest 3. Quest 2 and 3S installs are experimental. VR4ALL adapts the Windows installer for the selected headset and leaves the original APK intact.',
   },
   {
     id: 'strikers-charged-vr', title: 'Strikers CHARGED VR', gameName: 'Mario Strikers Charged', series: 'LanceSweatpants', category: 'Wii', color: '#e18c72',
@@ -257,7 +257,7 @@ const additions = [
   {
     id: 'gt2-vr', title: 'GT2 VR', gameName: 'Gran Turismo 2', series: 'dubrovskiy', category: 'PlayStation', color: '#9ab1c0',
     description: 'A standalone Quest adaptation of Gran Turismo 2.', projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/gt-2-pc/releases',
-    source: { repo: 'dubrovskiy-yevhen-stakelogic/gt-2-pc', assetPattern: '^GT2-[0-9.]+\\.zip$' },
+    source: { repo: 'dubrovskiy-yevhen-stakelogic/gt-2-pc', assetPattern: '^GT2-(?:VR-)?[0-9.]+\\.zip$' },
     playerInstall: 'official-zip', releaseKind: 'installer',
     data: [{ id: 'gamePath', label: 'Owned GT2 Arcade or Simulation disc', kind: 'file', extensions: ['.bin', '.zip'], destination: download, note: 'Use a complete 2352-byte-sector BIN/CUE disc image from a supported revision. A plain 2048-byte ISO lacks required audio and video sectors. Select a BIN, or ZIP the BIN and its referencing CUE together.' }],
     guidance: 'VR4All runs the precompiled author disc converter and Quest installer; no compiler is needed on your PC. A second disc can be added in a later pass.',

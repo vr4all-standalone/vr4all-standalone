@@ -4,6 +4,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { inspectListing, sevenZipPath, runSevenZip } = require('./archive-conversion');
 const { inspectApkPackage } = require('./apk-verification');
+const { questModel } = require('./core');
 
 const recipes = Object.freeze({
   'forsaken-gameordie': {
@@ -34,8 +35,8 @@ const recipes = Object.freeze({
     args: ({ gamePath, serial, adbPath }) => ['-GameDir', gamePath, '-Serial', serial, '-SdkRoot', path.dirname(path.dirname(adbPath))],
   },
   'gt2-vr': {
-    script: 'native/scripts/install-player.ps1',
-    apk: /(^|\/)native\/GT2-VR-[0-9.]+\.apk$/i,
+    script: 'scripts/install-player.ps1',
+    apk: /(^|\/)GT2-VR-[0-9.]+\.apk$/i,
     input: 'file',
     extensions: ['.bin', '.zip'],
     args: ({ gamePath, serial, adbPath, work }) => ['-DiscImage', gamePath, '-Target', 'Quest', '-Adb', adbPath, '-Serial', serial, '-NoBios', '-InstallDir', path.join(work, 'runtime')],
@@ -126,20 +127,21 @@ async function removeWork(work, parent) {
   await fs.rm(resolved, { recursive: true, force: true });
 }
 
-async function requireSingleQuest3Family(adb, serial) {
-  const quests = (await adb.listDevices()).filter((device) => device.state === 'device' && ['Quest 3', 'Quest 3S'].includes(device.model));
+async function requireSinglePlayerQuest(adb, serial) {
+  const quests = (await adb.listDevices()).filter((device) => device.state === 'device' && questModel(device.model));
   if (quests.length !== 1 || quests[0].serial !== serial) {
-    throw new Error('This author installer requires exactly one connected Quest 3 or 3S. Disconnect other Quest headsets and select the one to install on.');
+    throw new Error('This author installer requires exactly one connected Quest 2, 3 or 3S. Disconnect other Quest headsets and select the one to install on.');
   }
-  return quests[0];
+  return { ...quests[0], model: questModel(quests[0].model) };
 }
 
-function allowQuest3SInInstaller(source) {
+function adaptAnimalCrossingInstaller(source, serial, model) {
+  if (!/^[A-Za-z0-9._:-]+$/.test(serial || '') || !['Quest 2', 'Quest 3S'].includes(model)) throw new Error('Invalid Quest serial or model');
   const originalCheck = "if ($model.Text.Trim() -eq 'Quest 3') { $quests += $serial }";
   if (source.split(originalCheck).length !== 2) {
-    throw new Error('The creator installer model check has changed; cannot safely enable Quest 3S support for this release.');
+    throw new Error('The creator installer model check has changed. VR4ALL cannot adapt this release.');
   }
-  return source.replace(originalCheck, "if ($model.Text.Trim() -in @('Quest 3', 'Quest 3S')) { $quests += $serial }");
+  return source.replace(originalCheck, "if ($serial -ceq '" + serial + "' -and $model.Text.Trim() -eq '" + model + "') { $quests += $serial }");
 }
 
 // Ports whose creator installer is PowerShell on Windows and has a Linux path here; loaded lazily (they require this module).
@@ -160,7 +162,7 @@ async function installOfficialPlayer(input) {
   if (!adbPath || !(await fs.stat(adbPath).catch(() => null))?.isFile()) throw new Error('ADB executable is unavailable');
   if (!zipPath || path.extname(zipPath).toLowerCase() !== '.zip' || !(await fs.stat(zipPath).catch(() => null))?.isFile()) throw new Error('Official Quest installer ZIP is unavailable');
   await validateOwnedInput(gameId, gamePath, !gamePath);
-  const selectedQuest = recipe.singleHeadset ? await requireSingleQuest3Family(adb, serial) : null;
+  const selectedQuest = recipe.singleHeadset ? await requireSinglePlayerQuest(adb, serial) : null;
   const workParent = input.workRoot || os.tmpdir();
   await fs.mkdir(workParent, { recursive: true });
   const work = await fs.mkdtemp(path.join(workParent, 'vr4all-player-'));
@@ -184,10 +186,10 @@ async function installOfficialPlayer(input) {
     }
     if (platform !== 'win32') throw new Error('This port has no Linux installer yet');
     const script = await findRecipeFile(path.join(work, 'release'), recipe.script);
-    if (gameId === 'animal-crossing-vr' && selectedQuest?.model === 'Quest 3S') {
+    if (gameId === 'animal-crossing-vr' && selectedQuest.model !== 'Quest 3') {
       const original = await fs.readFile(script, 'utf8');
-      await fs.writeFile(script, allowQuest3SInInstaller(original), 'utf8');
-      onLog('Quest 3S is unverified by the port creator. VR4ALL adjusted the temporary installer model check; game compatibility still needs testing.');
+      await fs.writeFile(script, adaptAnimalCrossingInstaller(original, serial, selectedQuest.model), 'utf8');
+      onLog(selectedQuest.model + ' is unverified by the port creator. VR4ALL adjusted the temporary installer for the selected headset only.');
     }
     onLog(recipe.prepareWithoutInput ? 'Running the creator’s setup to prepare game data and preserve existing saves...' : 'Preparing your owned game data with the author’s packaged installer...');
     await runScript(script, recipe.args({ gamePath, serial, adbPath, work }), onLog);
@@ -197,4 +199,4 @@ async function installOfficialPlayer(input) {
   }
 }
 
-module.exports = { recipes, validateOwnedInput, extractPlayerZip, findRecipeFile, installOfficialPlayer, removeWork, requireSingleQuest3Family, allowQuest3SInInstaller };
+module.exports = { recipes, validateOwnedInput, extractPlayerZip, findRecipeFile, installOfficialPlayer, removeWork, requireSinglePlayerQuest, adaptAnimalCrossingInstaller };

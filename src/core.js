@@ -1,12 +1,18 @@
 const path = require('node:path');
 
+// ADB device lists use underscores, while getprop returns spaces. Don't infer
+// a headset generation from partial matches, serials or a user's device name.
+function questModel(value) {
+  const match = /^(?:(?:Meta|Oculus)[ _]+)?Quest[ _]*(2|3(?:[ _]*S)?)$/i.exec(String(value || '').trim());
+  return match ? 'Quest ' + match[1].replace(/[ _]/g, '').toUpperCase() : null;
+}
+
 function parseDevices(output) {
   return String(output).split(/\r?\n/).slice(1).map((line) => {
     const match = line.trim().match(/^(\S+)\s+(device|unauthorized|offline|recovery|sideload|no permissions);?(?:\s+(.*))?$/);
     if (!match) return null;
     const rawModel = match[3]?.match(/\bmodel:(\S+)/)?.[1];
-    let model = rawModel ? rawModel.replaceAll('_', ' ') : 'Quest headset';
-    if (/^Quest 3S?$/i.test(model)) model = model.replace(/^quest/i, 'Quest');
+    const model = questModel(rawModel) || rawModel?.replaceAll('_', ' ') || 'Quest headset';
     return { serial: match[1], state: match[2].replace(' ', '-'), model };
   }).filter(Boolean);
 }
@@ -126,4 +132,4 @@ function buildInstallPlan(game, input) {
   return steps;
 }
 
-module.exports = { parseDevices, selectRelease, safeDestination, buildInstallPlan };
+module.exports = { parseDevices, questModel, selectRelease, safeDestination, buildInstallPlan };

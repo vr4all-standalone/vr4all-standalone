@@ -57,7 +57,7 @@ async function discImage(gamePath, work) {
 async function installGt2Linux({ release, apk, gamePath, serial, adbPath, work, onLog = () => {} }, { findTool = findOnPath, runner = runLogged } = {}) {
   const nativeRoot = path.dirname(apk);
   await readManifest(nativeRoot);
-  await findRecipeFile(release, 'native/scripts/install-linux.py');
+  await findRecipeFile(nativeRoot, 'scripts/install-linux.py');
   const bin = await discImage(gamePath, work);
   const python = findTool(['python3', 'python']);
   const probe = python && await runner(python, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'], { timeoutMs: 60000 });

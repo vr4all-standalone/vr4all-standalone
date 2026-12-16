@@ -85,7 +85,34 @@ function selectedGame() { return state.games.find((game) => game.id === state.se
 function uninstallActionHtml(game) {
   const installed = state.deviceLibrary[state.selectedSerial]?.[game.id];
   if (!installed?.packageId) return '';
-  return `<section class="uninstall-section"><div class="detail-divider"></div><div class="detail-step">Installed on this headset</div><p class="field-help">Remove the Quest app if you no longer want this port installed. Your saved PC file paths remain available for a later reinstall.</p><button id="uninstallButton" type="button" class="outline-button uninstall-button" ${state.uninstallSubmitting ? 'disabled' : ''}>Uninstall from headset</button></section>`;
+  const diagnostics = game.id === 'battlefront-1-2-vr' && installed.packageId === 'com.bilko.openbfvr'
+    ? `<section class="battlefront-diagnostics">
+        <div class="detail-divider"></div>
+        <div class="detail-step">Stuck on the loading screen?</div>
+        <p class="field-help">Read the end of Battlefront’s latest log on this headset. Review it before sharing. Nothing is sent automatically.</p>
+        <button id="battlefrontLogButton" type="button" class="outline-button">View startup log</button>
+        <textarea id="battlefrontLog" aria-label="Battlefront startup log" rows="9" readonly hidden></textarea>
+      </section>` : '';
+  return diagnostics + `<section class="uninstall-section"><div class="detail-divider"></div><div class="detail-step">Installed on this headset</div><p class="field-help">Remove the Quest app if you no longer want this port installed. Your saved PC file paths remain available for a later reinstall.</p><button id="uninstallButton" type="button" class="outline-button uninstall-button" ${state.uninstallSubmitting ? 'disabled' : ''}>Uninstall from headset</button></section>`;
+}
+async function showBattlefrontLog() {
+  const serial = state.selectedSerial;
+  const button = $('#battlefrontLogButton');
+  const output = $('#battlefrontLog');
+  if (!serial || state.selectedId !== 'battlefront-1-2-vr' || !button || !output) return;
+  button.disabled = true;
+  output.hidden = false;
+  output.value = 'Reading Battlefront log…';
+  try {
+    const { log } = await api('/api/battlefront-log', { method: 'POST', body: JSON.stringify({ serial }) });
+    if (state.selectedSerial !== serial || output !== $('#battlefrontLog')) return;
+    output.value = log;
+    output.scrollTop = output.scrollHeight;
+  } catch (error) {
+    output.value = error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 function renderUninstallAction() {
   const game = selectedGame();
@@ -720,6 +747,11 @@ function renderExistingFilesNote() {
   note.classList.toggle('reuse', Boolean(installed));
 }
 
+function needsRdrConfirmation(game) {
+  return game.id === 'rdr1-vr' && state.devices.some((device) =>
+    device.serial === state.selectedSerial && device.state === 'device' && device.model === 'Quest 2');
+}
+
 function renderReadinessNote() {
   const game = selectedGame();
   const detail = $('#detailBody');
@@ -731,6 +763,16 @@ function renderReadinessNote() {
   note.className = `readiness-note ${headsetDisplayStatus(game) || 'status-unscanned'}`;
   note.textContent = statusExplanation(game);
   description.after(note);
+  const previous = detail.querySelector('#rdrQuest2Consent');
+  const needsConfirmation = needsRdrConfirmation(game);
+  if (previous && (!needsConfirmation || previous.dataset.serial !== state.selectedSerial)) previous.remove();
+  if (needsConfirmation && !detail.querySelector('#rdrQuest2Consent')) {
+    note.insertAdjacentHTML('afterend', `<label class="guide-note" id="rdrQuest2Consent" data-serial="${escapeHtml(state.selectedSerial)}">
+      Red Dead Redemption targets Quest 3 and 3S. Quest 2 may run slowly or fail to launch.
+      Type <strong>INSTALL</strong> to try it on this Quest 2.
+      <input type="text" autocomplete="off" spellcheck="false" placeholder="INSTALL" maxlength="7">
+    </label>`);
+  }
 }
 
 function rememberInputs() {
@@ -1633,6 +1675,17 @@ async function buildPersonalGame() {
   if (!values.gamePackage) return toast(`Choose your ${game.personalBuild.gameLabel}.`, true);
   if (game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !values.audioSource) return toast(`Choose ${game.personalBuild.audioLabel}.`, true);
   if (game.id === 'liberty-city-vr' && !$('#libertySdkConsent')?.checked) return toast('Accept the Android SDK licenses for the creator’s build tools before starting.', true);
+  const targetSerial = state.selectedSerial;
+  let quest2Confirmation;
+  if (needsRdrConfirmation(game)) {
+    const consent = $('#rdrQuest2Consent');
+    const field = consent?.querySelector('input');
+    if (consent?.dataset?.serial !== targetSerial || field?.value !== 'INSTALL') {
+      return toast('Type INSTALL on this card to try Red Dead Redemption on Quest 2.', true);
+    }
+    quest2Confirmation = { serial: targetSerial, text: field.value };
+    field.value = '';
+  }
   state.installSubmitting = true;
   setActivity('submit', `Preparing ${game.title} build…`);
   updateInstallEnabled();
@@ -1641,7 +1694,8 @@ async function buildPersonalGame() {
       const location = await api('/api/build-tools/location', { method: 'POST', body: JSON.stringify({ gameId: game.id, gamePackage: values.gamePackage }) });
       if (!location.configured) { await startBuildTools(); return; }
     }
-    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, gamePackage: values.gamePackage, audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
+    if (targetSerial !== state.selectedSerial) throw new Error('The selected headset changed. Review the target and try again.');
+    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: targetSerial, quest2Confirmation, gamePackage: values.gamePackage, audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
     state.jobs.unshift(result.job);
     state.activeJobId = result.job.id;
     renderJob();
@@ -2076,6 +2130,7 @@ document.addEventListener('click', async (event) => {
   const buildBrowse = event.target.closest('.build-browse-btn');
   if (buildBrowse) { browse(buildBrowse.dataset.buildKind, buildBrowse.dataset.buildTarget === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'); return; }
   if (event.target.closest('#installButton')) { install(); return; }
+  if (event.target.closest('#battlefrontLogButton')) { await showBattlefrontLog(); return; }
   if (event.target.closest('#uninstallButton')) { openUninstallDialog(); return; }
   if (event.target.closest('#confirmUninstallButton')) { confirmUninstall(); return; }
   if (event.target.closest('#cancelUninstallButton') || event.target.closest('#cancelUninstallAction')) { $('#uninstallDialog').close(); state.uninstallTarget = null; return; }
