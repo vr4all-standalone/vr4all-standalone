@@ -572,12 +572,26 @@ test('all released catalog choices have in-app install controls, including the f
       assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
     }
   }
-  context.port = context.ports.find((port) => port.id === 'lunacid-vr');
-  context.port.support = { supported: true };
-  assert.match(vm.runInContext('detailHtml(port)', context), /buildToolsConsent/);
-  assert.match(vm.runInContext("state.mode[port.id] = 'local'; detailHtml(port)", context), /Lunacid_Quest.main.obb/);
   context.port = context.ports.find((port) => port.id === 'cod4-vrports');
   assert.match(vm.runInContext('detailHtml(port)', context), /Verified VRPorts build/);
+});
+
+test('Lunacid defaults to a personal build on Windows and Mac and local APK + OBB on Linux', () => {
+  const { platformSupport } = require('../src/platform-support');
+  const lunacid = getCatalog().find((port) => port.id === 'lunacid-vr');
+  for (const platform of ['linux', 'darwin', 'win32']) {
+    // Each app instance remembers the last selected mode for a port.
+    const { context } = appHarness();
+    context.port = { ...lunacid, support: platformSupport(lunacid, platform) };
+    const html = vm.runInContext('state.games = [port]; detailHtml(port)', context);
+    if (platform === 'linux') {
+      assert.doesNotMatch(html, /buildToolsConsent|data-mode="interactive"/);
+      assert.match(html, /Lunacid_Quest.main.obb/);
+    } else {
+      assert.match(html, /buildToolsConsent/);
+      assert.match(vm.runInContext("state.mode[port.id] = 'local'; detailHtml(port)", context), /Lunacid_Quest.main.obb/);
+    }
+  }
 });
 
 test('install-type views filter actual ports without a connected headset and include alternate port choices', () => {
