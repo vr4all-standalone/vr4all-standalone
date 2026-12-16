@@ -133,7 +133,7 @@ const newPorts = [
   {
     id: 'deus-ex-quest-vr', title: 'Deus Ex Quest VR', gameName: 'Deus Ex', series: 'MarekDedio', category: 'PC', color: '#7797bc',
     description: 'In-development Quest 3 port of Deus Ex (2000); the full campaign is not yet playable.',
-    projectUrl: 'https://github.com/MarekDedio/Deus-Ex-2000-Meta-Quest-3-Standalone', externalInstaller: true, developmentPreview: true,
+    projectUrl: 'https://github.com/MarekDedio/Deus-Ex-2000-Meta-Quest-3-Standalone', developmentPreview: true,
     data: [], guidance: 'Development preview only. The author has a source-built Quest smoke test for a limited Training route, but no public playable APK release or completed campaign. Follow the project for progress; VR4ALL will enable installation when the author publishes a playable Quest build.',
   },
   {

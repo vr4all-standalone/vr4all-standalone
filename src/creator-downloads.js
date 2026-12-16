@@ -1,0 +1,67 @@
+const builds = new Map([
+  ['lsd-vr-beta', {
+    id: 'oxc8xpqkqdv7av5', assetName: 'lsd-vr-beta.apk', title: 'LSD VR · community beta', tag: 'community-beta',
+    size: 7623670, digest: 'sha256:3701df94b7b9602dd4ffd3f1c685873d93c2bac00894eeb7a586da988ec6ef9a',
+    url: 'https://www.mediafire.com/file/oxc8xpqkqdv7av5/lsd-vr-beta.apk/file',
+  }],
+  ['ut99-quest', {
+    assetName: 'ut99quest.apk', title: 'UT99 Quest v1.1.1', tag: 'v1.1.1', size: 5884209,
+    digest: 'sha256:62242e9672d08c82fd1387ca4eb79a38ab923cc97edfc380450c637614373bd2',
+    url: 'https://ut99vr.pages.dev/', downloadUrl: 'https://ut99vr.pages.dev/ut99quest.apk',
+  }],
+  ['ppsspp-vr', {
+    assetName: 'ppsspp_vr.apk', title: 'PPSSPP VR 2.0', tag: 'v2.0', size: 25655347,
+    digest: 'sha256:3f1fb97942911d122e6b2c745189d32fb77fa316f4943fa9db0d3dec1e9276d9',
+    url: 'https://www.ppsspp.org/download/', downloadUrl: 'https://www.ppsspp.org/files/2_0/ppsspp_vr.apk',
+  }],
+  ['cod4-xr', {
+    id: 'wol2bg1wc8v43dd', assetName: 'COD4XR_0.5.9-r6-xr227.apk.zip',
+    title: 'CoD 4 XR · Quest build 227', tag: 'xr227', size: 38619957,
+    digest: 'sha256:4f370db74a59c755ec48656218f36dc92db5a46eacbaf012f7488b98a4daf991',
+    url: 'https://www.vrports.org/post/cod-4-android-phonetablet-handheld-and-meta-quest-port',
+  }],
+  ['paperboat-online', {
+    id: 'rio67qf2rp87aj9', assetName: 'PaperBoat-Android-OpenXR-6DoF-build21.apk.zip',
+    title: 'PaperBoat Online · OpenXR build 21', tag: 'build21', size: 151436481,
+    digest: 'sha256:fb13d5be48ae5d5a954c7ccd29fd5d726c072970e8456577d2b56a5256511a17',
+    url: 'https://www.vrports.org/post/papermario-64-onlinemmovr',
+  }],
+]);
+
+// VRPorts publishes fixed ZIP links, not a release feed. Never persist the expiring CDN URL.
+function creatorRelease(key) {
+  const build = builds.get(key);
+  if (!build) throw new Error('Unknown creator build');
+  return { ...build, creatorKey: key, stale: false, checkedAt: new Date().toISOString(),
+    downloadUrl: build.downloadUrl || 'https://www.mediafire.com/file/' + build.id + '/' + build.assetName + '/file' };
+}
+
+function validateCreatorRelease(release) {
+  const build = creatorRelease(release.creatorKey);
+  for (const field of ['downloadUrl', 'assetName', 'size', 'digest']) {
+    if (release[field] !== build[field]) throw new Error('Creator asset does not match the verified build');
+  }
+  return build;
+}
+
+async function openCreatorAsset(release, request = fetch) {
+  const build = validateCreatorRelease(release);
+  if (!build.id) return request(build.downloadUrl, { redirect: 'error', signal: AbortSignal.timeout(600000) });
+  const page = await request(build.downloadUrl, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+  if (!page.ok) throw new Error('MediaFire download page unavailable. Drop the Quest APK or ZIP under Local APK.');
+  const html = await page.text();
+  const button = html.match(/<a\b[^>]*\bid=["']downloadButton["'][^>]*>/i)?.[0];
+  const href = button?.match(/\bhref=["'](https:\/\/[^"']+)["']/i)?.[1];
+  const link = href && new URL(href);
+  if (!link || !/^download\d+\.mediafire\.com$/.test(link.hostname) || link.username || link.password || link.port
+    || !link.pathname.endsWith('/' + build.id + '/' + build.assetName)) {
+    throw new Error('MediaFire did not return the verified Quest file. Use Local APK with the APK or ZIP.');
+  }
+  const response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
+  if (!response.ok || Number(response.headers.get('content-length')) !== build.size) {
+    throw new Error('Unexpected MediaFire response. Use Local APK with the APK or ZIP.');
+  }
+  return response;
+}
+
+module.exports = { creatorRelease, validateCreatorRelease, openCreatorAsset };

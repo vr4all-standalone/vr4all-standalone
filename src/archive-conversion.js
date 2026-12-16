@@ -164,7 +164,9 @@ async function inspectSingleFileArchive(item, source) {
   const { entries, summary } = parseListing(stdout);
   const extensions = (item.extensions || []).map((extension) => extension.toLowerCase()).filter((extension) => item.includeArchiveMembers || !folderArchiveExtensions.has(extension));
   const expected = item.archiveMember?.toLowerCase();
-  let matches = entries.filter((entry) => !entry.directory && (expected
+  // Finder can add a second “._name.apk” inside __MACOSX for each real APK.
+  let matches = entries.filter((entry) => !entry.directory && !entry.name.split('/').includes('__MACOSX')
+    && !path.posix.basename(entry.name).startsWith('._') && (expected
     ? path.posix.basename(entry.name).toLowerCase() === expected
     : extensions.includes(path.posix.extname(entry.name).toLowerCase())));
   if (!expected && !String(item.destination || '').endsWith('/')) {

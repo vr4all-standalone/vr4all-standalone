@@ -42,13 +42,14 @@ const additions = [
   {
     id: 'max-payne-nightmare-vr', title: 'Max Payne VR: Nightmare Edition', gameName: 'Max Payne', portLabel: 'Nightmare Edition', series: 'HaveliSkywalker', category: 'Android', color: '#b43130',
     description: 'Standalone first-person Quest VR port of the original Max Payne, using your own Max Payne Mobile game files.',
-    projectUrl: 'https://drive.google.com/file/d/1_o_Q7EUyWM0OMrTU4itctTIkYyrapCnr/view',
+    projectUrl: 'https://github.com/HavelisCZ/max-payne-vr/releases',
+    source: { repo: 'HavelisCZ/max-payne-vr', assetPattern: '^MP_N_HaveliSkywalker_[0-9.]+\\.apk$' },
     data: [
-      { id: 'mobileApk', label: 'Owned Max Payne Mobile 1.7 APK (64-bit)', kind: 'file', extensions: ['.apk'], destination: '/sdcard/Android/data/com.MPQ.HaveliSkywalker/files/', note: 'Use your original Rockstar Max Payne Mobile 1.7 (64-bit) APK. The port checks the APK during its first-launch import.' },
-      { id: 'obb', label: 'Matching Max Payne Mobile OBB', kind: 'file', extensions: ['.obb'], destination: '/sdcard/Android/data/com.MPQ.HaveliSkywalker/files/', note: 'Use main.<number>.com.rockstar.maxpayne.obb from the same Max Payne Mobile installation.' },
+      { id: 'mobileApk', label: 'Owned Max Payne Mobile 1.7 APK (64-bit)', kind: 'file', extensions: ['.apk'], destination: '/sdcard/Download/maxpayne-1.7.apk', note: 'Use your original Rockstar Max Payne Mobile 1.7 (64-bit) APK. The port checks the APK during its first-launch import.' },
+      { id: 'obb', label: 'Matching Max Payne Mobile OBB', kind: 'file', extensions: ['.obb'], destination: '/sdcard/Download/', note: 'Use main.<number>.com.rockstar.maxpayne.obb from the same Max Payne Mobile installation.' },
     ],
-    guidance: 'Download the creator’s Quest APK from the linked Google Drive page and drop it as a Local APK. VR4ALL cannot check that Drive file for updates automatically. Add your own matching Max Payne Mobile 1.7 APK and OBB; the Quest port imports them on first launch.',
-    afterInstall: 'Open MP VR under Unknown Sources. Let it check and unpack your mobile game data, then restart the Quest app when prompted. VR4ALL has not yet verified the import on a headset.',
+    guidance: 'VR4ALL installs MP:N from the creator’s GitHub release and copies your Max Payne Mobile 1.7 APK and matching OBB to the headset’s Download folder.',
+    afterInstall: 'Open MP:N, choose Install selected for the detected mobile game files, then select Play.',
   },
   {
     id: 'max-payne-mpvr', variantOf: 'max-payne-nightmare-vr', portLabel: 'Gandork (mpvr)',
@@ -61,7 +62,7 @@ const additions = [
       { id: 'obb', label: 'Matching Max Payne Mobile OBB', kind: 'file', extensions: ['.obb'], destination: '/sdcard/Android/data/io.gitlab.gandork.mpvr/files/', note: 'Use main.<number>.com.rockstar.maxpayne.obb from the same mobile installation.' },
     ],
     guidance: 'VR4ALL downloads the creator’s current GitLab Quest APK and transfers your owned Max Payne Mobile 1.7 APK and matching OBB. mpvr checks the exact game-library version and unpacks the files on first launch. Quest 3 is tested; other Quest models are untested.',
-    afterInstall: 'Open MP VR under Unknown Sources. Leave the headset on during its first-run import. Later APK updates keep the imported game data and settings.',
+    afterInstall: 'Open MP:N, choose Install selected for the detected mobile game files, then select Play.',
   },
   {
     id: 'project06-vr', title: 'Project 06 VR', gameName: 'Sonic Project 06', series: 'moistman42069', category: 'PC', color: '#5779d8',
@@ -159,10 +160,10 @@ const additions = [
   },
   {
     id: 'sclerosis-vr', title: 'Sclerosis', gameName: 'Amnesia: The Dark Descent', series: 'CreaTeam', category: 'PC', color: '#766d76',
-    description: 'Standalone VR remake of Amnesia: The Dark Descent.', projectUrl: 'https://createam.itch.io/sclerosis-an-amnesia-vr-remake',
+    description: 'Standalone VR remake of Amnesia: The Dark Descent.',
     localPlayerInstall: 'sclerosis',
     data: [{ id: 'gamePath', label: 'Installed Amnesia: The Dark Descent folder', kind: 'directory', destination: '/sdcard/Amnesia The Dark Descent/', requiredDirectories: ['config', 'maps', 'entities'], note: 'Drop your owned installed game folder or a ZIP, 7z, or RAR containing config, maps, and entities. An installer archive alone is not game data.' }],
-    guidance: 'VR4All saves the creator-hosted APK after you drop it, checks its package ID, and copies your original game folder to the Quest root.',
+    guidance: 'The creator’s old download page is unavailable. If you have the Sclerosis Quest APK, add it here with your Amnesia folder. VR4ALL checks the app ID and transfers your files.',
   },
   {
     id: 'wing-commander-1-vr', title: 'Wing Commander VR', gameName: 'Wing Commander I', series: 'PortRoyale', category: 'PC', color: '#9fb8ce',

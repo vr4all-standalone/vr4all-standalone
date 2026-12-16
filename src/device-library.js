@@ -168,6 +168,11 @@ const packages = {
   'ut99-quest': 'com.ghwstvr.ut99quest',
   'perfect-dark-vr': 'com.perfectdark.port',
   'simpsons-hit-run-vr': 'com.simpsonsHitAndRun.vr',
+  'simpsons-hit-run-diorama-mr': 'com.galateainteractive.simpsonshitrun.mr',
+  'cod4-vrports': 'com.cod4.firstmission.xr',
+  'paper-mario-online-vr': 'dev.net64.paperboat.debug',
+  'ppsspp-vr': 'org.ppsspp.ppssppvr',
+  'lsd-vr-beta': 'org.lsdvr.diagnostic',
   'vice-city-vr': 'com.miamivr.quest',
   'gta-sa-vr': 'com.rockstargames.gtasa',
   'rdr1-vr': 'com.rockstargames.rdr',
@@ -240,7 +245,7 @@ const downloadPatterns = {
 
 // Some upstream release tags use unrelated build numbering. Leave these neutral
 // until the project exposes a reliable installed-to-release version mapping.
-const incomparableVersions = new Set(['unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
+const incomparableVersions = new Set(['cod4-vrports', 'paper-mario-online-vr', 'unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
 
 async function inspectDevice(adb, serial, games, knownPackages = {}) {
   const result = {};
@@ -440,6 +445,9 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
         && root.includes('Unofficial_Patch') && scripts.includes('liblist.gam');
     }
     if (game.id === 'max-payne-nightmare-vr') {
+      const downloads = await list('/sdcard/Download');
+      if (downloads.includes('maxpayne-1.7.apk')
+        && downloads.some((name) => /^main\.\d+\.com\.rockstar\.maxpayne\.obb$/i.test(name))) return true;
       const base = '/sdcard/Android/data/com.MPQ.HaveliSkywalker/files';
       const staged = await list(base);
       if (staged.some((name) => /\.apk$/i.test(name))
@@ -559,9 +567,14 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
       const names = await list('/sdcard/ReVoltVR/');
       return ['cars', 'gfx', 'levels', 'models', 'strings', 'wavs'].every((name) => names.includes(name));
     }
-    if (game.id === 'simpsons-hit-run-vr') {
+    if (game.id === 'cod4-vrports') {
+      const root = game.data[0].destination;
+      return (await list(root + 'main')).includes('iw_00.iwd') && (await list(root + 'zone')).length > 0;
+    }
+    if (game.id === 'simpsons-hit-run-vr' || game.id === 'simpsons-hit-run-diorama-mr') {
       const root = '/sdcard/SimpsonsHitRun/';
       const names = await list(root);
+      if (!game.data[0].requiredEntries.every((name) => names.includes(name))) return false;
       if (!['ambience.rcf', 'carsound.rcf', 'music00.rcf', 'scripts.rcf', 'soundfx.rcf', 'art', 'scripts', 'movies']
         .every((name) => names.includes(name))) return false;
       const [art, scripts, movies] = await Promise.all(['art', 'scripts', 'movies'].map((name) => list(`${root}${name}`)));

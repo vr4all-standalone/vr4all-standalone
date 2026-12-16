@@ -57,19 +57,19 @@ test('Rage Racer selects the Quest APK and needs one complete owned disc format'
   assert.equal((await inspectDevice(adb, 'Q3', [game]))[game.id].dataReady, false);
 });
 
-test('Wario Land 4 is a source-only personal Quest build, distinct from WarioWare', () => {
+test('Wario Land 4 has a direct Quest APK and checked GBA input, distinct from WarioWare', () => {
   const games = getCatalog();
   const game = games.find((entry) => entry.id === 'wario-land-4-vr');
   assert.ok(game);
   assert.equal(game.projectUrl, 'https://github.com/mrchrisster/wario-land-4-vr');
-  assert.equal(game.source, undefined);
-  assert.equal(game.manualBuild, true);
-  assert.equal(game.data.length, 0);
+  assert.equal(game.source.repo, 'mrchrisster/wario-land-4-vr');
+  assert.equal(game.manualBuild, undefined);
+  assert.equal(game.data.length, 1);
   assert.equal(game.console, 'Game Boy Advance');
   assert.equal(game.genre, 'Platformer');
   assert.equal(packages[game.id], 'com.wl4recomp.quest');
-  assert.match(game.guidance, /macOS/);
-  assert.match(game.guidance, /b9fe05a8080e124b67bce6a623234ee3b518a2c1/);
+  assert.equal(game.data[0].destination, '/sdcard/Download/Wario-Land-4.gba');
+  assert.match(game.data[0].sha1, /b9fe05a8080e124b67bce6a623234ee3b518a2c1/);
   assert.ok(games.find((entry) => entry.id === 'warioware-twisted-vr').source);
 });
 
@@ -155,14 +155,14 @@ test('Futurama selects the Quest APK and requires the owned Xbox ISO at its docu
   assert.ok(plan.some((step) => step.args.includes('/sdcard/Android/data/com.futuramarecomp.app/files/futurama.iso')));
 });
 
-test('Virtua Tennis 3 builds in app while Lunacid explains its account-dependent creator build', () => {
+test('Virtua Tennis 3 and Lunacid have in-app builds', () => {
   const catalog = getCatalog();
   const vt3 = catalog.find((entry) => entry.id === 'virtua-tennis-3-vr');
   const lunacid = catalog.find((entry) => entry.id === 'lunacid-vr');
   assert.ok(vt3.personalBuild);
   assert.equal(vt3.manualBuild, undefined);
   assert.equal(vt3.data.length, 0);
-  assert.equal(lunacid.externalInstaller, true);
+  assert.equal(lunacid.interactiveBuild, true);
   assert.ok(lunacid.guidance.includes('40 GB'));
 });
 

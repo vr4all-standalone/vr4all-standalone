@@ -21,7 +21,7 @@ test('new Quest ports have distinct cards and actionable source information', ()
     assert.ok(game, id);
     assert.ok(game.projectUrl, id);
     assert.ok(game.console && game.genre, id);
-    assert.ok(game.source || game.externalInstaller || game.personalBuild || id === 'iron-lung-vr', id);
+    assert.ok(game.source || game.developmentPreview || game.personalBuild || id === 'iron-lung-vr', id);
   }
   assert.equal(new Set(catalog.map((entry) => entry.id)).size, catalog.length);
   assert.equal(catalog.length, 222);

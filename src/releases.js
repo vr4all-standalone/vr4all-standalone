@@ -5,8 +5,10 @@ const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { selectRelease } = require('./core');
+const { creatorRelease, validateCreatorRelease, openCreatorAsset } = require('./creator-downloads');
 
 function validateSource(source) {
+  if (source?.provider === 'pinned') { creatorRelease(source.key); return source; }
   if (['project-honeydew', 'project-honeydew-2'].includes(source?.provider)) return source;
   if (!source || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(source.repo || '')) throw new Error('Enter a release owner/repository');
   if (source.provider && source.provider !== 'gitlab') throw new Error('Unsupported release provider');
@@ -134,6 +136,7 @@ class GitHubReleases {
 
   async cachedLatest(source) {
     validateSource(source);
+    if (source.provider === 'pinned') return creatorRelease(source.key);
     if (['project-honeydew', 'project-honeydew-2'].includes(source.provider)) return this.siteResolved.get(source.provider)?.release || null;
     if (source.provider === 'gitlab') {
       const key = `gitlab:${source.repo}:${source.assetPattern}`;
@@ -233,6 +236,7 @@ class GitHubReleases {
 
   async latest(source, { force = false } = {}) {
     validateSource(source);
+    if (source.provider === 'pinned') return creatorRelease(source.key);
     if (source.provider === 'gitlab') {
       const key = `gitlab:${source.repo}:${source.assetPattern}`;
       const indexPath = path.join(this.cacheDir, 'release-index', `${crypto.createHash('sha256').update(key).digest('hex').slice(0, 20)}.json`);
@@ -359,13 +363,15 @@ class GitHubReleases {
   }
 
   targetFor(release, allowZip = false, allowExe = false) {
+    const pinnedCreator = release?.creatorKey && validateCreatorRelease(release);
     const websiteApk = /^https:\/\/projecthoneydew\.com\/downloads\/ProjectHoneydew2?-\d+\.\d+\.\d+-quest\.apk$/i.test(release?.downloadUrl || '');
     const gitLabApk = /^https:\/\/gitlab\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/-\/releases\/[A-Za-z0-9_.-]+\/downloads\/[A-Za-z0-9_.() -]+\.apk$/i.test(release?.downloadUrl || '');
-    if (!/^https:\/\/github\.com\//i.test(release?.downloadUrl || '') && !websiteApk && !gitLabApk) throw new Error('Untrusted release URL');
+    if (!/^https:\/\/github\.com\//i.test(release?.downloadUrl || '') && !websiteApk && !gitLabApk && !pinnedCreator) throw new Error('Untrusted release URL');
     if (websiteApk && !/^sha256:[a-f0-9]{64}$/i.test(release.digest || '')) throw new Error('Honeydew APK needs the creator SHA-256');
     const filename = path.basename(release.assetName || '');
-    if (!/^[A-Za-z0-9_.() -]+\.(?:apk|zip|exe)$/i.test(filename)
-      || !/\.apk$/i.test(filename) && !(allowZip && /\.zip$/i.test(filename)) && !(allowExe && /\.exe$/i.test(filename))) throw new Error('Invalid release asset name');
+    const verified7z = allowZip && /\.7z$/i.test(filename) && /^sha256:[a-f0-9]{64}$/i.test(release.digest || '');
+    if (!/^[A-Za-z0-9_.() -]+\.(?:apk|zip|exe|7z)$/i.test(filename)
+      || !/\.apk$/i.test(filename) && !(allowZip && /\.zip$/i.test(filename)) && !verified7z && !(allowExe && /\.exe$/i.test(filename))) throw new Error('Invalid release asset name');
     const identity = crypto.createHash('sha256').update(release.downloadUrl).digest('hex').slice(0, 16);
     return path.join(this.cacheDir, `${identity}-${filename}`);
   }
@@ -380,7 +386,8 @@ class GitHubReleases {
   async downloadTo(release, target, onProgress, allowZip = false, allowExe = false) {
     await fsp.mkdir(this.cacheDir, { recursive: true });
     if (await this.cachedFile(release, allowZip, allowExe)) return target;
-    const response = await fetch(release.downloadUrl, { headers: { 'User-Agent': 'vr4all/0.2' }, signal: AbortSignal.timeout((allowExe ? 45 : 10) * 60 * 1000) });
+    const response = release.creatorKey ? await openCreatorAsset(release)
+      : await fetch(release.downloadUrl, { headers: { 'User-Agent': 'vr4all/0.2' }, signal: AbortSignal.timeout((allowExe ? 45 : 10) * 60 * 1000) });
     if (!response.ok || !response.body) throw new Error(`GitHub asset download failed (${response.status})`);
     const expected = Number(response.headers.get('content-length') || release.size || 0);
     if (expected > 2 * 1024 ** 3) throw new Error('GitHub asset is unexpectedly large');

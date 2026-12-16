@@ -82,7 +82,8 @@ const questports = [
     id: 'ppsspp-vr', catalogGroup: 'emulator', title: 'PPSSPP VR', gameName: 'PlayStation Portable', series: 'PPSSPP', category: 'PlayStation Portable', color: '#7fa3c1',
     description: 'The official PSP emulator’s experimental VR build for Quest.',
     projectUrl: 'https://www.ppsspp.org/download/',
-    data: [], guidance: 'Download the Quest/VR APK from the official PPSSPP site and drop it in Local APK once. VR4ALL remembers the file path. Add your own PSP backups inside PPSSPP; no games are included.',
+    source: { provider: 'pinned', key: 'ppsspp-vr' },
+    data: [], guidance: 'VR4ALL installs the official VR build of PPSSPP. Add your own PSP backups inside the emulator.',
   },
   {
     id: 'winlatorxr', catalogGroup: 'emulator', title: 'WinlatorXR', gameName: 'Windows games on Quest', series: 'WinlatorXR', category: 'PC', color: '#8c9bb9',

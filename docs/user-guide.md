@@ -51,7 +51,19 @@ Reports are welcome for both working and failing installs. Include your Mac chip
 
 ## How profiles work
 
-The built-in catalog has **168 game cards, 7 emulator and runtime cards, and 187 port profiles**. Alternate developer ports for Time Crisis I and II, Pokémon, Halo, and Virtua Cop share their respective game cards. Virtua Cop selects the VR4ALL port by default; Port0r's Cop VR remains a separate choice with its own APK, game-file rules, and installed status. Browse by console or genre. Each card shows the original game title with real local artwork sourced in [docs/art-sources.md](art-sources.md). Some ports read ZIPs from `/sdcard/Download/`; others read extracted folders at fixed paths. Each card shows the expected format, destination, and first-launch step. Complex ports link to their official preparation guide when VR4ALL cannot perform the complete setup. Project Honeydew uses its creator website as a verified update source; the Deus Ex card tracks an in-development Quest smoke test and has no install action yet.
+The catalog includes **199 game cards, 8 emulator and runtime cards, and 222 port choices**. Some titles offer more than one developer’s version.
+
+**Call of Duty 4 XR, Paper Mario 64 Online and Wario Land 4** download and install directly from their cards. Add your PC data folder for CoD 4 or your original cartridge dump for the other games. On first launch, choose the transferred files from Download inside the game. VR4ALL checks both cartridge revisions before copying them.
+
+**The Simpsons Hit & Run MR** installs from your PC game folder and shares the headset data folder with the VR version. Windows also runs Galatea’s passthrough correction on the copied assets.
+
+**Lunacid** can build from your Steam copy on Windows and macOS. Review the tool requirements on the card, then choose **Build and install**. Complete the Steam and Unity prompts in the creator’s window. Keep the Quest connected. Linux users can install their own matching APK and OBB.
+
+**Max Payne Nightmare Edition** gets the Quest app from the creator’s GitHub releases. Add the Max Payne Mobile 1.7 APK and matching OBB. Open MP:N and choose **Install selected** for the copied files.
+
+**Tomb Raider** uses the Beef Raider XR card. Install and launch the demo once to grant file access. On Windows, select the extraction option and use Team Beef’s tool to select your original PC files, extract them and download audio. Close the tool to continue the transfer. You can also add your already extracted folder.
+
+**Local APKs** are still needed for Rave Racer, Hexen II, Sclerosis and Iron Lung. Drop the Quest APK and any requested game files on the card to install. Sclerosis needs an existing copy because the old download page is offline. The LSD VR community APK requires confirmation on its own card. Deus Ex remains a development preview.
 
 **Ratchet & Clank Quest VR** installs the creator's experimental Quest APK and transfers your owned original PS2 ISO to Download. The creator accepts PAL SCES-50916 v2.00 or NTSC-U SCUS-97199 v1.00 only. Choose the ISO in the headset launcher; the creator's first-run conversion can take up to half an hour. Quest 3 and 3S are recommended by the creator. VR4ALL does not perform or verify the launcher conversion.
 

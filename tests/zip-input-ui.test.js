@@ -556,13 +556,38 @@ test('library views keep popularity in Sort and add headset choices only while c
   assert.equal(vm.runInContext('state.libraryScope', context), 'all');
 });
 
+test('all released catalog choices have in-app install controls, including the former guide cards', () => {
+  const { context } = appHarness();
+  context.ports = getCatalog();
+  vm.runInContext('state.games = ports', context);
+  for (const game of context.ports) {
+    context.port = game;
+    const html = vm.runInContext('detailHtml(port)', context);
+    assert.doesNotMatch(html, /Open official setup|setup guide|build \/ patch guide|guided setup/i, game.id);
+    if (game.id === 'deus-ex-quest-vr') {
+      assert.equal(game.developmentPreview, true);
+      assert.match(html, /Follow development/);
+      assert.doesNotMatch(html, /id="installButton"/);
+    } else {
+      assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
+    }
+  }
+  context.port = context.ports.find((port) => port.id === 'lunacid-vr');
+  context.port.support = { supported: true };
+  assert.match(vm.runInContext('detailHtml(port)', context), /buildToolsConsent/);
+  assert.match(vm.runInContext("state.mode[port.id] = 'local'; detailHtml(port)", context), /Lunacid_Quest.main.obb/);
+  context.port = context.ports.find((port) => port.id === 'cod4-vrports');
+  assert.match(vm.runInContext('detailHtml(port)', context), /Verified VRPorts build/);
+});
+
 test('install-type views filter actual ports without a connected headset and include alternate port choices', () => {
   const { context, elements } = appHarness();
   context.catalogGames = getCatalog();
   vm.runInContext('state.games = catalogGames; renderLibraryScopeOptions()', context);
   const options = elements.get('#libraryScope').innerHTML;
   assert.match(options, /<optgroup label="Install type">/);
-  for (const label of ['APK + game files', 'APK includes game files', 'Build or patch', 'Special installer', 'Manual APK download', 'Guided game-data setup']) {
+  assert.doesNotMatch(options, /guided/i);
+  for (const label of ['APK + game files', 'APK includes game files', 'Build or patch', 'Special installer', 'Manual APK download']) {
     assert.ok(options.includes(label), label);
   }
   const visibleIds = (scope) => {
@@ -1131,12 +1156,12 @@ test('bulk install lists only absent games while bulk update lists only installe
   assert.doesNotMatch(elements.get('#bulkMatches').innerHTML, /Wave Race/);
 });
 
-test('bulk install offers all self-contained Quest APKs without a local file match', () => {
+test('bulk install offers self-contained Quest APKs but excludes downloads requiring explicit consent', () => {
   const { context, elements } = appHarness();
   const catalog = getCatalog();
-  const included = catalog.filter((game) => !game.data.length && game.source && !game.manualDataSetup && !game.personalBuild && !game.playerInstall);
+  const included = catalog.filter((game) => !game.data.length && game.source && !game.communityDownload && !game.personalBuild && !game.playerInstall);
   assert.ok(included.length >= 19);
-  context.bulkGames = [...included, catalog.find((game) => game.id === 'mgs-vr'), catalog.find((game) => game.id === 'time-crisis-vr')];
+  context.bulkGames = [...included, catalog.find((game) => game.id === 'mgs-vr'), catalog.find((game) => game.id === 'time-crisis-vr'), catalog.find((game) => game.id === 'lsd-vr-beta')];
   vm.runInContext("state.games = bulkGames; state.selectedSerial = 'QUEST'; state.deviceLibrary.QUEST = {}; state.bulkMatches = []; state.bulkMode = 'new'; renderBulkMatches()", context);
   const html = elements.get('#bulkMatches').innerHTML;
   for (const game of included) {
@@ -1144,7 +1169,7 @@ test('bulk install offers all self-contained Quest APKs without a local file mat
     assert.ok(html.includes(game.title), game.title);
   }
   assert.equal((html.match(/class="bulk-select"/g) || []).length, included.length);
-  assert.doesNotMatch(html, /Metal Gear Solid VR|Time Crisis VR<\/strong>/);
+  assert.doesNotMatch(html, /Metal Gear Solid VR|Time Crisis VR<\/strong>|value="lsd-vr-beta"/);
   vm.runInContext("state.deviceLibrary.QUEST['time-crisis-vr'] = { dataReady: true }; renderBulkMatches()", context);
   assert.ok(elements.get('#bulkMatches').innerHTML.includes('value="dr89-time-crisis"'), 'the separate DR-89 port remains installable');
   vm.runInContext(`state.deviceLibrary.QUEST['${included[0].id}'] = { dataReady: true }; renderBulkMatches()`, context);

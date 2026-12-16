@@ -63,10 +63,19 @@ if (window.vr4allDesktop?.onAppUpdateProgress) {
   });
 }
 
-function sourceFor(game) { return game.support?.localApkOnly ? null : ['victory-heat-rally-vr', 'questgp', 'splatquest'].includes(game.id) ? game.source : state.sources[game.id] || game.source; }
+function sourceFor(game) {
+  if (game.support?.localApkOnly) return null;
+  if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest'].includes(game.id)) return game.source;
+  return state.sources[game.id] || game.source;
+}
 function honeydewSource(source) { return ['project-honeydew', 'project-honeydew-2'].includes(source?.provider); }
-function releaseProviderName(source) { return source?.provider === 'gitlab' ? 'GitLab' : honeydewSource(source) ? 'creator' : 'GitHub'; }
-function releasePageUrl(source, game) { return honeydewSource(source) ? game.projectUrl : source?.provider === 'gitlab' ? `https://gitlab.com/${source.repo}/-/releases` : `https://github.com/${source.repo}/releases`; }
+function releaseProviderName(source) {
+  if (source?.key === 'lsd-vr-beta') return 'Community';
+  if (source?.provider === 'pinned') return ['cod4-xr', 'paperboat-online'].includes(source.key) ? 'VRPorts' : 'creator';
+  if (source?.provider === 'gitlab') return 'GitLab';
+  return honeydewSource(source) ? 'creator' : 'GitHub';
+}
+function releasePageUrl(source, game) { return source?.provider === 'pinned' || honeydewSource(source) ? game.projectUrl : source?.provider === 'gitlab' ? `https://gitlab.com/${source.repo}/-/releases` : `https://github.com/${source.repo}/releases`; }
 function acceptedGameExtensions(item) {
   const extensions = item.extensions || [];
   return item.kind === 'file' && extensions.length
@@ -244,6 +253,7 @@ function hasPendingGameFiles(game) {
   return hasRequiredLocalGameFiles(game) && game.data.some((item) => stagedGameFileReady(game, item));
 }
 function hasLocalInstallFile(game) {
+  if (game.communityDownload || isPreviewOnly(game)) return false;
   if (game.personalBuild) return false;
   const localApk = state.bulkApks[game.id] || (state.pathAvailability[game.id]?.apkPath ? state.savedPaths[game.id]?.apkPath : '');
   const onHeadset = state.deviceLibrary[state.selectedSerial]?.[game.id];
@@ -325,7 +335,7 @@ function statusExplanation(game) {
   if (!device) return state.selectedSerial ? 'This port APK was not found on the selected headset.' : 'Connect and scan a Quest to check this game.';
   if (!device.dataReady && game.id === 'redriver-vr-enhanced') return 'REDRIVER is installed. Import both Driver 2 discs in REDRIVER’s disc library on the headset, then rescan your Quest.';
   if (!device.dataReady && game.id === 'borderlands-2-vr-standalone') return 'The Borderlands 2 VR launcher is installed. Transfer your owned Steam VR game folder or choose Download from Steam in the headset launcher, then rescan your Quest.';
-  if (!device.dataReady) return game.id === 'lunacid-vr' ? 'Lunacid VR is installed, but its game-data OBB is missing. Rerun the creator’s personal installer with your original work folder and signing key.' : game.id === 'beef-raider-xr' ? 'Beef Raider XR demo is installed. Extract your owned Tomb Raider files with the author’s tool, then transfer its mod folder for the full game.' : game.id === 'halo-ce' ? 'OpenCE is installed, but no complete imported Halo game version is selected. Add your owned Xbox disc image, then import it under Game files & versions in the headset.' : honeydewSource(game.source) && versionStatus(game) === 'status-update' ? 'A newer Honeydew APK is available. Your imported disc data is private to the game, so VR4ALL cannot verify it over USB; updating the APK preserves it.' : game.reuseInstalledData ? 'Port APK found. This port imports its ROM privately, so VR4ALL cannot check the ROM over USB.' : 'Port APK found, but the required game files were not found at the expected location on the headset.';
+  if (!device.dataReady) return game.id === 'lunacid-vr' ? 'Lunacid VR is installed, but its game-data OBB is missing. Choose Build and install again or add your matching local OBB.' : game.id === 'beef-raider-xr' ? 'Beef Raider XR demo is installed. Extract your owned Tomb Raider files with the author’s tool, then transfer its mod folder for the full game.' : game.id === 'halo-ce' ? 'OpenCE is installed, but no complete imported Halo game version is selected. Add your owned Xbox disc image, then import it under Game files & versions in the headset.' : honeydewSource(game.source) && versionStatus(game) === 'status-update' ? 'A newer Honeydew APK is available. Your imported disc data is private to the game, so VR4ALL cannot verify it over USB; updating the APK preserves it.' : game.reuseInstalledData ? 'Port APK found. This port imports its ROM privately, so VR4ALL cannot check the ROM over USB.' : 'Port APK found, but the required game files were not found at the expected location on the headset.';
   const status = versionStatus(game);
   if (game.localPlayerInstall === 'sclerosis' && status === 'status-current') return 'Sclerosis APK and required Amnesia game folders found on this Quest. Creator APK updates require a manual download.';
   if (game.id === 'fzero-x-virtuavr' && status === 'status-current') return 'Quest APK and all three prepared F-Zero files found. Ready to play; creator releases are downloaded manually.';
@@ -363,26 +373,27 @@ function githubDownloads(game) {
   return totals.some((count) => Number.isSafeInteger(count) && count >= 0)
     ? totals.reduce((sum, count) => sum + (Number.isSafeInteger(count) && count >= 0 ? count : 0), 0) : null;
 }
+function isPreviewOnly(game) { return game.developmentPreview && !game.buildFromSource; }
 function installType(game) {
-  if (game.buildFromSource) return 'build';
+  if (isPreviewOnly(game)) return 'development';
+  if (game.buildFromSource || game.interactiveBuild) return 'build';
   if (game.personalBuild) return game.personalBuild.specialInstaller ? 'special' : 'build';
-  if (game.playerInstall) return 'special';
+  if (game.playerInstall || game.communityDownload) return 'special';
   if (!game.source) return 'manual-apk';
-  if (game.manualDataSetup) return 'guided';
   return game.data.length ? 'apk-files' : 'apk-included';
 }
 function isAvailableForInstall(game) {
   if (state.deviceLibrary[state.selectedSerial]?.[game.id]) return false;
   if (game.support?.supported === false) return false;
   if (game.personalBuild) return hasBuildInputs(game);
-  if (game.externalInstaller || game.manualDataSetup) return false;
+  if (game.communityDownload || isPreviewOnly(game)) return false;
   return canPrepareWithoutLocalFiles(game) || installType(game) === 'apk-included' && !game.manualRelease || hasLocalInstallFile(game);
 }
 function matchesScope(game) {
   if (state.libraryScope === 'all') return true;
   if (state.libraryScope === 'available') return portFamily(game).some(isAvailableForInstall);
   if (state.libraryScope === 'emulators') return game.catalogGroup === 'emulator';
-  if (['apk-files', 'apk-included', 'build', 'special', 'manual-apk', 'guided'].includes(state.libraryScope)) {
+  if (['apk-files', 'apk-included', 'build', 'special', 'manual-apk'].includes(state.libraryScope)) {
     return portFamily(game).some((entry) => installType(entry) === state.libraryScope);
   }
   if (!state.selectedSerial || !(state.selectedSerial in state.deviceLibrary)) return false;
@@ -393,10 +404,10 @@ function matchesScope(game) {
 }
 function renderLibraryScopeOptions() {
   const headset = state.devices.find((device) => device.serial === state.selectedSerial && device.state === 'device');
-  if (state.libraryScope === 'new' || !headset && ['installed', 'updates'].includes(state.libraryScope)) state.libraryScope = 'all';
+  if (['new', 'guided'].includes(state.libraryScope) || !headset && ['installed', 'updates'].includes(state.libraryScope)) state.libraryScope = 'all';
   const select = $('#libraryScope');
   select.innerHTML = '<option value="all">All games</option><option value="emulators">Emulators</option><option value="available">Ready to install</option>'
-    + '<optgroup label="Install type"><option value="apk-files">APK + game files</option><option value="apk-included">APK includes game files</option><option value="build">Build or patch</option><option value="special">Special installer</option><option value="manual-apk">Manual APK download</option><option value="guided">Guided game-data setup</option></optgroup>'
+    + '<optgroup label="Install type"><option value="apk-files">APK + game files</option><option value="apk-included">APK includes game files</option><option value="build">Build or patch</option><option value="special">Special installer</option><option value="manual-apk">Manual APK download</option></optgroup>'
     + (headset ? `<optgroup label="${escapeHtml(headset.model || 'Headset')}"><option value="installed">Installed games</option><option value="updates">Update available</option></optgroup>` : '');
   select.value = state.libraryScope;
 }
@@ -417,9 +428,10 @@ function releaseLabel(game, status = cardStatus(game)) {
   }
   if (status === 'status-ready-unverified') return '<span class="status-pill ready-unverified">READY · VERSION UNVERIFIED</span>';
   if (status === 'status-current') return '<span class="status-pill current">READY</span>';
-  if (game.developmentPreview) return '<span class="status-pill local">IN DEVELOPMENT</span>';
+  if (isPreviewOnly(game)) return '<span class="status-pill local">IN DEVELOPMENT</span>';
+  if (game.interactiveBuild && game.support?.localApkOnly) return '<span class="status-pill local">LOCAL APK + OBB</span>';
   if (game.manualRelease) return `<span class="status-pill local">${onHeadset ? 'INSTALLED · ' : ''}GITHUB ZIP</span>`;
-  if (!source) return `<span class="status-pill ${onHeadset ? 'installed' : 'local'}">${onHeadset ? 'VERSION UNVERIFIED' : game.buildFromSource ? 'BUILD FROM GAME' : game.manualBuild ? 'BUILD / PATCH GUIDE' : game.externalInstaller ? 'SETUP GUIDE' : game.projectUrl ? 'CREATOR DOWNLOAD' : 'LOCAL APK'}</span>`;
+  if (!source) return `<span class="status-pill ${onHeadset ? 'installed' : 'local'}">${onHeadset ? 'VERSION UNVERIFIED' : game.buildFromSource || game.interactiveBuild || game.manualBuild ? 'BUILD FROM GAME' : game.projectUrl ? 'CREATOR DOWNLOAD' : 'LOCAL APK'}</span>`;
   const release = state.releases[game.id];
   if (status === 'status-update') return '<span class="status-pill update">UPDATE READY</span>';
   if (onHeadset && release?.stale && release.installedApkMatchesRelease === true) return '<span class="status-pill installed">CACHED BUILD MATCH</span>';
@@ -427,7 +439,8 @@ function releaseLabel(game, status = cardStatus(game)) {
   if (state.releaseErrors[game.id]) return '<span class="status-pill local">CHECK FAILED</span>';
   if (release?.stale) return '<span class="status-pill local">CACHED RELEASE</span>';
   if (installType(game) === 'apk-included') return '<span class="status-pill staged">INSTALL AVAILABLE</span>';
-  if (honeydewSource(source)) return `<span class="status-pill">${release ? 'CREATOR RELEASE' : 'CREATOR LINKED'}</span>`;
+  if (game.communityDownload) return '<span class="status-pill local">COMMUNITY BETA</span>';
+  if (honeydewSource(source) || source.provider === 'pinned') return `<span class="status-pill">${release ? 'CREATOR RELEASE' : 'CREATOR LINKED'}</span>`;
   if (source.provider === 'gitlab') return `<span class="status-pill">${release ? 'GITLAB RELEASE' : 'GITLAB LINKED'}</span>`;
   return `<span class="status-pill">${release ? 'GITHUB RELEASE' : 'GITHUB LINKED'}</span>`;
 }
@@ -492,7 +505,7 @@ function renderGrid() {
     const profile = cardProfile(game);
     const presentation = cardPresentation(game);
     const requiredFiles = profile.data.filter((item) => !item.optional).length + (profile.requireOneOf?.length ? 1 : 0);
-    const contents = profile.manualBuild ? 'Build or patch required' : profile.externalInstaller ? 'Guided setup' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
+    const contents = profile.manualBuild ? 'Build or patch required' : isPreviewOnly(profile) ? 'In development' : profile.interactiveBuild && profile.support?.localApkOnly ? 'Personal build' : profile.interactiveBuild ? 'Build and install' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
     const variants = portFamily(game).length > 1 ? ` · ${portFamily(game).length} ports` : '';
     const count = state.sortMode === 'downloads' ? githubDownloads(game) : null;
     const downloads = count === null ? '' : `<div class="card-downloads">${count.toLocaleString()} GitHub downloads</div>`;
@@ -529,7 +542,7 @@ function playCardVideo(art, game) {
 function confirmedBulkUpdates() {
   if (!state.selectedSerial || !(state.selectedSerial in state.deviceLibrary)) return [];
   return state.games.filter((game) => state.deviceLibrary[state.selectedSerial]?.[game.id]
-    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr') && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !game.externalInstaller && game.support?.supported !== false
+    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr') && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !isPreviewOnly(game) && game.support?.supported !== false
     && versionStatus(game) === 'status-update');
 }
 function updateBulkUpdateButton() {
@@ -782,7 +795,8 @@ function buildRequirementCopyText(game) {
 function detailHtml(game) {
   const source = sourceFor(game);
   const values = state.inputs[game.id] || {};
-  const mode = game.buildFromSource ? state.mode[game.id] || 'source' : !source ? 'local' : state.mode[game.id] || (!game.manualRelease || game.playerInstall ? 'github' : 'local');
+  const interactive = game.interactiveBuild && !game.support?.localApkOnly;
+  const mode = interactive ? state.mode[game.id] || 'interactive' : game.buildFromSource ? state.mode[game.id] || 'source' : !source ? 'local' : state.mode[game.id] || (!game.manualRelease || game.playerInstall ? 'github' : 'local');
   state.mode[game.id] = mode;
   if (game.personalBuild) {
     const unsupported = game.support?.supported === false;
@@ -793,22 +807,29 @@ function detailHtml(game) {
     const setup = `<div class="sdk-setup-card"><strong>Build tools</strong><p class="field-help">${game.id === 'ace-combat-zero-vr' ? 'VR4ALL prepares the creator’s setup in your selected PC build folder. If Android NDK r29 is missing, review Google’s license before the first build.' : 'Vice City, RDR and both San Andreas editions reuse tools from the same download folder. Setup checks what is already installed and downloads only missing versions.'}</p><button id="setupBuildToolsButton" type="button" class="small-button"${unsupported ? ' disabled' : ''}>Set up build tools</button></div>`;
     return gated.replace('<button type="button" id="personalBuildButton"', `${setup}<button type="button" id="personalBuildButton"`);
   }
-  if (game.externalInstaller) return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="guide-note">${escapeHtml(game.guidance)}</div><a class="primary-button install-button" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.developmentPreview ? 'Follow development ↗' : 'Open official setup ↗'}</a>`;
+  if (isPreviewOnly(game)) return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="guide-note">${escapeHtml(game.guidance)}</div><a class="inline-link" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Follow development ↗</a>`;
   return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console || 'Other')} · ${escapeHtml(game.genre || 'Other')} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div>
-    <div class="detail-step"><span class="step-number">1</span> ${game.playerInstall ? 'Use the official player release' : 'Choose the port APK'}</div>
-    ${game.buildApkOnWindows ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Open QuestGP on GitHub ↗</a></p>${source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">Build from GitHub</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : '<p class="guide-note">Build the APK with the creator’s Windows compiler, then select it below.</p>'}` : game.buildFromSource ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'source' ? 'active' : ''}" data-mode="source">Build in VR4ALL</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div><p class="field-help"><a href="${escapeHtml(game.setupUrl)}" target="_blank" rel="noopener noreferrer">Creator’s Quest project ↗</a></p>` : game.playerInstall ? `<p class="guide-note">${escapeHtml(game.playerInstallDescription) || (game.playerInstall === 'beef-raider' ? 'VR4ALL installs the official Quest APK for the demo. For the full game, use the author’s extractor on your owned files, then VR4ALL transfers its output after you launch the app once.' : `VR4ALL downloads ${['road-rash', 'harry-potter'].includes(game.playerInstall) ? 'the official player installer ZIP' : game.playerInstall === 'jkxr' ? 'both official Quest APKs' : game.playerInstall === 'official-zip' ? 'the official Quest player ZIP' : 'the official Quest APK'} and prepares your owned game files.`)}</p>` : game.manualRelease ? '<p class="guide-note">The official GitHub release is an installer ZIP, not a directly installable APK. Follow its installer instructions to prepare the game, then select a local APK here.</p>' : source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">${honeydewSource(source) ? 'Latest from creator' : `Latest on ${releaseProviderName(source)}`}</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : `<div class="guide-note"><strong>Manual creator APK.</strong> This mod does not publish a verified Quest APK through a GitHub release that VR4ALL can auto-update. Download the APK from the creator, then drop it below. VR4ALL remembers its path for later installs.</div>`}
+    ${interactive ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'interactive' ? 'active' : ''}" data-mode="interactive">Build in VR4ALL</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK + OBB</button></div>` : ''}
+    ${mode === 'interactive' ? `<div class="guide-note">${escapeHtml(game.guidance)}</div>
+      <label class="field-help"><input id="buildToolsConsent" type="checkbox"> Allow the creator’s builder to install missing tools including Unity Hub, Git, Python and SteamCMD. I accept the <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK licenses</a> for this build.</label>
+      <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button><div id="jobContainer"></div>` : standardInstallHtml(game, source, mode, values)}`;
+}
+
+function standardInstallHtml(game, source, mode, values) {
+  return `<div class="detail-step"><span class="step-number">1</span> ${game.playerInstall ? 'Use the official player release' : 'Choose the port APK'}</div>
+    ${game.interactiveBuild ? '<p class="field-help">Choose your personal Lunacid APK and OBB from the same build. Building from Steam is available on Windows and Mac.</p>' : game.buildApkOnWindows ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Open QuestGP on GitHub ↗</a></p>${source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">Build from GitHub</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : '<p class="guide-note">Build the APK with the creator’s Windows compiler, then select it below.</p>'}` : game.buildFromSource ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'source' ? 'active' : ''}" data-mode="source">Build in VR4ALL</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div><p class="field-help"><a href="${escapeHtml(game.setupUrl)}" target="_blank" rel="noopener noreferrer">Creator’s Quest project ↗</a></p>` : game.playerInstall ? `<p class="guide-note">${escapeHtml(game.playerInstallDescription) || (game.playerInstall === 'beef-raider' ? 'VR4ALL installs the official Quest APK for the demo. For the full game, use the Beef Raider Extraction Tool on Windows or provide the extracted folder. Launch the app once before transferring game data.' : `VR4ALL downloads ${['road-rash', 'harry-potter'].includes(game.playerInstall) ? 'the official player installer ZIP' : game.playerInstall === 'jkxr' ? 'both official Quest APKs' : game.playerInstall === 'official-zip' ? 'the official Quest player ZIP' : 'the official Quest APK'} and prepares your owned game files.`)}</p>` : source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">${game.communityDownload ? 'Community APK' : source.provider === 'pinned' ? `Verified ${releaseProviderName(source)} build` : honeydewSource(source) ? 'Latest from creator' : `Latest on ${releaseProviderName(source)}`}</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : `<div class="guide-note"><strong>Manual creator APK.</strong> Drop the creator’s Quest APK below. VR4ALL saves the file location and installs it with your game files.</div>`}
     <div id="releaseCard" class="release-card" ${!source || mode === 'local' && !game.manualRelease ? 'hidden' : ''}></div>
-    ${game.playerInstall ? '' : `<div id="localApkGroup" ${mode !== 'local' ? 'hidden' : ''}><label class="field-label" for="apkPath">Quest APK or archive on your computer</label><div class="input-row"><input id="apkPath" class="text-input" value="${escapeHtml(values.apkPath || '')}" placeholder="${escapeHtml(typeof navigator !== 'undefined' && !/Win/i.test(navigator.platform) ? '/home/you/Games/Port.apk' : 'C:\\Games\\Port.apk')}"><button type="button" class="small-button browse-btn" data-picker="file" data-target="apkPath">Browse</button></div><div class="drop-zone apk-drop-zone" data-apk="true">Drop APK, ZIP, 7z, or RAR for ${escapeHtml(game.title)} here</div><p id="apkCheck" class="file-check ${state.apkChecks[game.id]?.startsWith('Rejected:') ? 'error' : ''}">${escapeHtml(state.apkChecks[game.id] || '')}</p>${game.projectUrl ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.manualBuild ? game.buildApkOnWindows ? 'Open the official compiler release' : 'Open the project on GitHub' : source ? 'Open the official project release' : 'Open creator download'} ↗</a> — ${game.manualBuild ? 'prepare your own APK with the developer’s steps before selecting it here.' : source ? 'follow its installer instructions to obtain the APK.' : 'download the creator APK once, then VR4ALL remembers its path for future installs.'}</p>` : ''}</div>`}
+    ${game.playerInstall ? '' : `<div id="localApkGroup" ${mode !== 'local' ? 'hidden' : ''}><label class="field-label" for="apkPath">Quest APK or archive on your computer</label><div class="input-row"><input id="apkPath" class="text-input" value="${escapeHtml(values.apkPath || '')}" placeholder="${escapeHtml(typeof navigator !== 'undefined' && !/Win/i.test(navigator.platform) ? '/home/you/Games/Port.apk' : 'C:\\Games\\Port.apk')}"><button type="button" class="small-button browse-btn" data-picker="file" data-target="apkPath">Browse</button></div><div class="drop-zone apk-drop-zone" data-apk="true">Drop APK, ZIP, 7z, or RAR for ${escapeHtml(game.title)} here</div><p id="apkCheck" class="file-check ${state.apkChecks[game.id]?.startsWith('Rejected:') ? 'error' : ''}">${escapeHtml(state.apkChecks[game.id] || '')}</p>${game.projectUrl && !game.interactiveBuild ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.manualBuild ? game.buildApkOnWindows ? 'Open the official compiler release' : 'Open the project on GitHub' : source ? 'Open the official project release' : 'Open creator download'} ↗</a> — ${source || game.manualBuild ? 'use a local copy if you already have the APK.' : 'download the creator APK once, then VR4ALL remembers its path for future installs.'}</p>` : ''}</div>`}
     ${source && !source.provider && !game.buildApkOnWindows ? '<div style="margin-top:11px"><button type="button" id="editSourceButton" class="inline-link">Edit GitHub source</button></div>' : ''}
     <div class="detail-divider"></div><div class="detail-step"><span class="step-number">2</span> ${game.data.length ? 'Add your game files' : 'Review game data'}</div>
     ${game.data.length ? '<p id="existingFilesNote" class="existing-files-note"></p>' : ''}
     ${game.playerInstall === 'jkxr' ? `<label class="field-label" for="jediGameSelect">Your Jedi game</label><select id="jediGameSelect" class="text-input"><option value="jk2" ${values.jediGame === 'jk3' ? '' : 'selected'}>Jedi Outcast</option><option value="jk3" ${values.jediGame === 'jk3' ? 'selected' : ''}>Jedi Academy</option></select>` : ''}
     ${game.data.map((item) => `<div class="requirement"><div class="requirement-top"><span class="requirement-name">${escapeHtml(item.label)}${item.optional ? ' · optional' : ''}</span><span class="format-chip">${escapeHtml(item.discImages ? 'BIN / CUE / CHD / FOLDER / ARCHIVE' : item.kind === 'directory' ? 'FOLDER / ZIP / 7Z / RAR' : acceptedGameExtensions(item).join(' / '))}</span></div><p class="field-help">${escapeHtml(item.note || '')}${item.sharedInput ? ' · This choice fills the same file field in other ports.' : ''}</p>${romRequirementHelp(game, item)}<div class="input-row" style="margin-top:10px"><input id="data-${escapeHtml(item.id)}" class="text-input" value="${escapeHtml(values[item.id] || '')}" placeholder="${item.discImages ? 'Choose your BIN, CUE, CHD, or prepared game files' : item.kind === 'directory' ? 'Choose a game folder or archive' : item.archiveMember ? 'Choose the BIOS file or archive' : item.extensions?.includes('.zip') ? 'Choose a ZIP, archive, or folder' : 'Choose a file'}"><button type="button" class="small-button browse-btn" data-picker="${item.kind}" data-target="data-${escapeHtml(item.id)}">Browse ${item.kind === 'directory' ? 'folder' : 'file'}</button>${item.kind === 'directory' || item.kind === 'file' && item.extensions?.includes('.zip') ? `<button type="button" class="small-button browse-btn" data-picker="${item.kind === 'directory' ? 'file' : 'directory'}" data-target="data-${escapeHtml(item.id)}">Browse ${item.kind === 'directory' ? item.discImages ? 'disc / archive' : 'archive' : 'folder'}</button>` : ''}</div><div class="drop-zone" data-item-id="${escapeHtml(item.id)}">Drop your ${escapeHtml(item.label)} here${item.discImages ? ' · BIN, CUE, CHD, folder, ZIP, 7z, or RAR' : item.kind === 'directory' ? ' · folder, ZIP, 7z, or RAR' : ' · plain file, ZIP, 7z, or RAR'}</div><p id="check-${escapeHtml(item.id)}" class="file-check ${state.fileChecks[game.id]?.[item.id]?.startsWith('Rejected:') ? 'error' : ''}">${escapeHtml(state.fileChecks[game.id]?.[item.id] || '')}</p><p class="field-help">→ ${escapeHtml(item.destination)}</p></div>`).join('')}
-    ${game.guidance ? `<div class="guide-note">${escapeHtml(game.guidance)}</div>` : '<p class="field-help">Use game files from a copy you own. VR4ALL checks the selected format before transfer.</p>'}
-    ${game.preparationUrl ? `<p class="field-help"><a href="${escapeHtml(game.preparationUrl)}" target="_blank" rel="noopener noreferrer">Open the creator’s data preparation guide ↗</a></p>` : ''}
-    ${game.playerInstall === 'beef-raider' ? '<p class="field-help"><a href="https://github.com/DrBeef/BeefRaiderXR/releases/download/1.0.0/BeefRaiderXR-1.0.0.7z" target="_blank" rel="noopener noreferrer">Download the official Beef Raider Extraction Tool ↗</a></p>' : ''}
+    ${game.interactiveBuild ? '' : game.guidance ? `<div class="guide-note">${escapeHtml(game.guidance)}</div>` : '<p class="field-help">Use game files from a copy you own. VR4ALL checks the selected format before transfer.</p>'}
+    ${game.playerInstall === 'beef-raider' && typeof navigator !== 'undefined' && /Win/i.test(navigator.platform) ? '<label class="field-help"><input id="extractBeefRaider" type="checkbox"> Run the official Beef Raider Extraction Tool for my PC game. Select the game, extract files and audio, then close the tool to let VR4ALL transfer them.</label>' : ''}
     <div class="detail-divider"></div><div class="detail-step"><span class="step-number">3</span> Install to your Quest</div><p class="after-note">${escapeHtml(game.afterInstall || 'Open the game under Unknown Sources after installing.')}</p>
     ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>` : game.support?.experimental ? `<div class="guide-note">${escapeHtml(game.support.note)}</div>` : ''}
+    ${game.communityDownload && mode === 'github' ? '<label class="field-help"><input id="communityConsent" type="checkbox"> I trust this community APK and want to install it.</label>' : ''}
     ${game.buildApkOnWindows && mode === 'github' ? '<label class="field-help"><input id="questGpSdkConsent" type="checkbox"> I accept the <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK licenses</a> if the compiler needs to install build tools.</label>' : ''}
     <button type="button" id="installButton" class="primary-button install-button" ${game.support?.supported === false ? 'disabled' : ''}>${game.playerInstall ? 'Prepare & install' : mode === 'source' || mode === 'github' && game.buildApkOnWindows ? 'Build and install' : mode === 'github' ? 'Download & install' : 'Install port'} <span>→</span></button><div id="jobContainer"></div>`;
 }
@@ -826,7 +847,7 @@ function renderReleaseCard() {
   if (!release) { card.textContent = `Checking ${releaseProviderName(source)} releases…`; return; }
   const checked = release.checkedAt ? new Date(release.checkedAt).toLocaleString() : 'this session';
   const published = release.publishedAt ? new Date(release.publishedAt).toLocaleDateString() : 'date unknown';
-  card.innerHTML = `<strong>${escapeHtml(release.title || release.tag)}</strong>${escapeHtml(release.assetName)}<br>${release.stale ? 'Cached release; source could not be refreshed' : game.releaseKind === 'patch' ? 'Verified supported xdelta patch' : game.id === 'bioshock-vr' ? 'Official Windows Quest installer EXE' : game.sourceArchive === 'single-apk' ? 'Official Quest ZIP containing one APK' : game.manualRelease || game.releaseKind === 'installer' ? game.buildApkOnWindows ? 'Official Quest compiler ZIP' : 'Latest official Quest installer ZIP' : 'Latest matching Quest APK'} from ${escapeHtml(honeydewSource(source) ? 'projecthoneydew.com (SHA-256 verified)' : source.repo)}${release.prerelease ? ' · prerelease' : ''}<br>Published ${escapeHtml(published)} · checked ${escapeHtml(checked)}<br><a href="${escapeHtml(release.url)}" target="_blank" rel="noopener noreferrer">View release ↗</a>`;
+  card.innerHTML = `<strong>${escapeHtml(release.title || release.tag)}</strong>${escapeHtml(release.assetName)}<br>${release.stale ? 'Cached release; source could not be refreshed' : game.releaseKind === 'patch' ? 'Verified supported xdelta patch' : game.id === 'bioshock-vr' ? 'Official Windows Quest installer EXE' : game.sourceArchive === 'single-apk' ? 'Official Quest ZIP containing one APK' : game.manualRelease || game.releaseKind === 'installer' ? game.buildApkOnWindows ? 'Official Quest compiler ZIP' : 'Latest official Quest installer ZIP' : source.provider === 'pinned' ? 'Quest APK' : 'Latest matching Quest APK'} from ${escapeHtml(source.provider === 'pinned' ? `${releaseProviderName(source)} (SHA-256 verified)` : honeydewSource(source) ? 'projecthoneydew.com (SHA-256 verified)' : source.repo)}${release.prerelease ? ' · prerelease' : ''}<br>${release.publishedAt ? `Published ${escapeHtml(published)} · ` : ''}Checked ${escapeHtml(checked)}<br><a href="${escapeHtml(release.url)}" target="_blank" rel="noopener noreferrer">View release ↗</a>`;
 }
 
 function renderJob() {
@@ -900,7 +921,7 @@ async function checkAllReleases() {
   try {
     for (const game of games) {
       setActivity('updates', `Checking ${checked + 1} of ${games.length}: ${game.title}…`);
-      const repo = sourceFor(game).repo || sourceFor(game).provider;
+      const repo = sourceFor(game).repo || sourceFor(game).key || sourceFor(game).provider;
       const installed = Boolean(state.deviceLibrary[state.selectedSerial]?.[game.id]);
       const error = await checkRelease(game, installed && !checkedRepos.has(repo), 'manual');
       checked++;
@@ -1020,7 +1041,9 @@ function bulkCandidate(match) {
     return { game, reason: '' };
   }
   if (game.localPlayerInstall === 'sclerosis') return { game, reason: match.apkPath && (match.files?.gamePath || device?.dataReady) ? '' : 'Add the creator APK and owned Amnesia folder' };
-  if (game.externalInstaller) return { game, reason: 'Official build guide required' };
+  if (game.communityDownload) return { game, reason: 'Confirm the community APK on its card' };
+  if (isPreviewOnly(game)) return { game, reason: 'In development' };
+  if (game.interactiveBuild && !bulkUseLocalApk(game, match)) return { game, reason: 'Open the game to sign in and build' };
   if (game.buildApkOnWindows && !bulkUseLocalApk(game, match)) return { game, reason: 'Open the card to run the creator’s build' };
   if (!device && game.requireOneOf?.length && !game.requireOneOf.some((id) => match.files?.[id])) return { game, reason: 'Add one of the supported game-file options' };
   if (!device?.dataReady && !(game.reuseInstalledData && device) && missing.length) return { game, reason: `Missing ${missing.map((item) => item.label).join(', ')}` };
@@ -1540,6 +1563,8 @@ async function install() {
   rememberInputs();
   const values = state.inputs[game.id] || {};
   const mode = state.mode[game.id];
+  if (game.communityDownload && mode === 'github' && !$('#communityConsent')?.checked) return toast('Confirm that you trust this community APK first.', true);
+  if (mode === 'interactive' && !$('#buildToolsConsent')?.checked) return toast('Review the build tools and Android SDK terms before starting.', true);
   if (!state.selectedSerial) return toast('Connect and select an authorized Quest first.', true);
   if (game.playerInstall) {
     const localInput = game.playerInstall === 'road-rash' ? values.discImage : values.gamePath;
@@ -1549,7 +1574,7 @@ async function install() {
     updateInstallEnabled();
     try {
       const route = { 'road-rash': '/api/road-rash-install', 'harry-potter': '/api/harry-potter-install', descent3: '/api/descent3-install', jkxr: '/api/jkxr-install', 'beef-raider': '/api/beef-raider-install', 'official-zip': '/api/official-player-install', 'magic-carpet': '/api/magic-carpet-install', astroquest: '/api/astroquest-install', galaxyquest: '/api/galaxyquest-install' }[game.playerInstall];
-      const result = await api(route, { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, discImage: values.discImage, gamePath: values.gamePath, jediGame: values.jediGame || 'jk2' }) });
+      const result = await api(route, { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, discImage: values.discImage, gamePath: values.gamePath, extractGame: game.playerInstall === 'beef-raider' && $('#extractBeefRaider')?.checked === true, jediGame: values.jediGame || 'jk2' }) });
       state.jobs.unshift(result.job);
       state.activeJobId = result.job.id;
       renderJob();
@@ -1586,7 +1611,7 @@ async function install() {
   setActivity('submit', `Preparing ${game.title} installation…`);
   updateInstallEnabled();
   try {
-    const result = await api('/api/install', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, apkMode: mode, apkPath: values.apkPath, files, acceptSdkLicenses: game.buildApkOnWindows && $('#questGpSdkConsent')?.checked === true }) });
+    const result = await api('/api/install', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, apkMode: mode, apkPath: values.apkPath, files, acceptCommunityDownload: game.communityDownload && $('#communityConsent')?.checked === true, acceptBuildTools: mode === 'interactive' && $('#buildToolsConsent')?.checked === true, acceptSdkLicenses: game.buildApkOnWindows && $('#questGpSdkConsent')?.checked === true }) });
     state.jobs.unshift(result.job);
     state.jobFiles[result.job.id] = { ...files };
     if (state.bulkApks[game.id] === values.apkPath) state.jobApks[result.job.id] = values.apkPath;
@@ -1886,6 +1911,18 @@ async function pollJob(id) {
     }
     if (['queued', 'running'].includes(job.status)) setTimeout(() => pollJob(id), 900);
     else {
+      if (job.gameId === 'beef-raider-xr' && job.extractedGamePath) {
+        for (const map of [state.inputs, state.savedPaths, state.staged]) {
+          map[job.gameId] ||= {};
+          map[job.gameId].gamePath = job.extractedGamePath;
+        }
+        state.pathAvailability[job.gameId] ||= {};
+        state.pathAvailability[job.gameId].gamePath = true;
+        if (state.selectedId === job.gameId) {
+          if ($('#data-gamePath')) $('#data-gamePath').value = job.extractedGamePath;
+          if ($('#extractBeefRaider')) $('#extractBeefRaider').checked = false;
+        }
+      }
       if (job.status === 'success') {
         const outcome = job.gameId === 'beef-raider-xr'
           ? job.stage === 'full-game' ? 'full-game data transferred to your Quest' : 'demo APK installed; launch it once, then return to transfer full-game data'

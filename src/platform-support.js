@@ -52,6 +52,7 @@ function needsWindows(game) {
 }
 
 function platformSupport(game, platform = process.platform, host = {}) {
+  if (game.interactiveBuild) return { supported: true, localApkOnly: !['win32', 'darwin'].includes(platform) };
   if (game.id === 'galaxy-diorama-mr') return { supported: true, experimental: true,
     note: 'Install Python 3.8 or newer and DolphinTool for disc images. This VR4ALL route still needs a headset test.' };
   if (game.id === 'questgp') return { supported: true, localApkOnly: platform !== 'win32' };

@@ -297,9 +297,9 @@ const games = [
   {
     id: 'ut99-quest', title: 'UT99 Quest', gameName: 'Unreal Tournament 1999', series: 'GHWST VR', category: 'PC', icon: '✶', color: '#d5a477',
     description: 'Unreal Tournament 1999 on Quest with bots and online play.',
-    source: null, projectUrl: 'https://ut99vr.pages.dev/',
+    source: { provider: 'pinned', key: 'ut99-quest' }, projectUrl: 'https://ut99vr.pages.dev/',
     data: [{ id: 'game', label: 'Unreal Tournament 1999 PC game folder', kind: 'directory', destination: '/sdcard/Android/data/com.ghwstvr.ut99quest/files/UT99/', requiredDirectories: ['System', 'Maps', 'Textures', 'Sounds', 'Music'], copyEntries: ['System', 'Maps', 'Textures', 'Sounds', 'Music'], requiredNestedEntries: { System: ['Core.u', 'Engine.u', 'Botpack.u'] }, note: 'Drop the owned full UT99 install folder or a ZIP, 7z, or RAR containing these five folders. VR4ALL copies them to the Quest app directory.' }],
-    guidance: 'Download ut99quest.apk from the creator site and drop it here with your owned full UT99 PC game folder. First launch downloads and applies the OldUnreal 469 patch; allow several GB free.',
+    guidance: 'VR4ALL downloads UT99 Quest and transfers your original PC game folder. Allow several GB free for the automatic OldUnreal 469 patch on first launch.',
     afterInstall: 'Open UT99 Quest and let its first-launch OldUnreal patch finish.',
   },
   {
@@ -354,7 +354,7 @@ const games = [
   {
     id: 'gta-sa-vr', title: 'GTA: San Andreas VR', gameName: 'Grand Theft Auto: San Andreas', series: 'Android', category: 'Android', icon: '◆', color: '#b9c58b',
     description: 'Standalone Quest 3/3S VR mod built from your own Android game export.',
-    source: null, manualBuild: true, externalInstaller: true, projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/gta-sa-vr-quest', data: [],
+    source: null, manualBuild: true, projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/gta-sa-vr-quest', data: [],
     personalBuild: {
       gameLabel: 'Google Play GTA SA export', audioLabel: 'PS2-style audio pack',
       gameHint: 'Drop the complete 2.11.311 ARM64 export archive, base.apk beside its splits, or its export folder.',
@@ -367,7 +367,7 @@ const games = [
   {
     id: 'rdr1-vr', title: 'Red Dead Redemption VR', gameName: 'Red Dead Redemption', series: 'Android', category: 'Android', icon: '◆', color: '#cf987b',
     description: 'Standalone Quest 3/3S VR mod of the Android game.',
-    source: null, manualBuild: true, externalInstaller: true, projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/rdr1-quest', data: [],
+    source: null, manualBuild: true, projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/rdr1-quest', data: [],
     personalBuild: { gameLabel: 'Complete Android RDR 1.58.63226194 export', gameHint: 'Finish downloading your owned ARM64 Android game on the phone first. Keep one complete export together: base.apk, every split_*.apk, asset-packs and external folders. A small APK or incomplete XAPK can omit world and audio data. The current creator builder supports engine variant 1; it stops on unsupported engines.',
       audioLabel: 'Additional RDR game data (if export is incomplete)', audioOptional: true, audioStep: 'Add matching world, cutscene and audio files if needed',
       audioHint: 'Only needed when your export is missing game data. Re-export the same edition after its full download; Google Play exports all data as APK files. Netflix keeps about 3.7 GB of world, cutscene and audio packs in private storage, which requires a rooted phone to export. Supply the matching complete asset-packs folder if available. VR4ALL does not include or download this data.' },
@@ -460,9 +460,9 @@ const games = [
     description: 'Team Beef’s standalone VR port of the original Tomb Raider PC game.',
     source: { repo: 'Team-Beef-Studios/BeefRaiderXR', releasePattern: '(?:^|\\s)1\\.0\\.0$', assetPattern: '^beefraiderxr-1\\.0\\.0\\.apk$' }, playerInstall: 'beef-raider',
     projectUrl: 'https://sidequestvr.com/app/38086/beef-raider-xr-tomb-raider-in-vr',
-    data: [{ id: 'gamePath', label: 'Extracted Tomb Raider game data', kind: 'directory', optional: true, destination: '/sdcard/BeefraiderXR/', note: 'For the full game, run the official Beef Raider Extraction Tool on your owned Tomb Raider files, then drop its mod folder containing Audio, FMV and DATA. The demo needs no game data.' }],
-    guidance: 'VR4All downloads and installs the official Quest APK. For the full game, run the author’s extractor on your owned files, launch Beef Raider XR once on the headset and grant permissions, then add the extracted mod folder here and click again to transfer it. The demo runs after the APK install.',
-    afterInstall: 'First launch: open Beef Raider XR in Unknown Sources and grant permissions. Then return here with the extractor’s mod folder to transfer the full game.',
+    data: [{ id: 'gamePath', label: 'Extracted Tomb Raider game data', kind: 'directory', optional: true, destination: '/sdcard/BeefraiderXR/', note: 'Use the Beef Raider Extraction Tool option on Windows or add the extracted folder containing Audio, FMV and DATA. The demo needs no game data.' }],
+    guidance: 'Install the demo first and open it on your Quest to grant permissions. For the full game, VR4ALL can start the creator’s Windows extractor or use your previously extracted files.',
+    afterInstall: 'Launch Beef Raider XR once to grant permissions. Then use Prepare & install with your full-game files.',
   },
   {
     id: 'jkxr', title: 'JKXR', gameName: 'Jedi Outcast / Jedi Academy', series: 'Team Beef', category: 'PC', icon: '✦', color: '#99bde0',

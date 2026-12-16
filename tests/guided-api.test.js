@@ -31,6 +31,85 @@ async function settledJob(app, id) {
   throw new Error('Job did not settle');
 }
 
+test('the community APK cannot be requested as an unattended download', async () => {
+  const app = createApp({ adb: { listDevices: async () => { throw new Error('Should not reach the headset'); } } });
+  const response = await request(app, 'POST', '/api/install', { gameId: 'lsd-vr-beta', serial: 'QA', apkMode: 'github', files: {} });
+  assert.equal(response.status, 400);
+  assert.match(response.body.error, /Confirm the community APK/);
+});
+
+test('CoD 4 XR validates owned PC data before extracting the real APK and copying to the selected Quest', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-cod-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const bin = await sevenZipBinary();
+  const game = path.join(root, 'Data');
+  const zip = path.join(root, 'quest.zip');
+  await fs.mkdir(path.join(root, '__MACOSX'));
+  await fs.writeFile(path.join(root, '__MACOSX', '._quest.apk'), 'metadata');
+  await fs.writeFile(path.join(root, 'quest.apk'), 'actual');
+  await runFile(bin, ['a', zip, 'quest.apk', '__MACOSX'], { cwd: root });
+  await fs.mkdir(path.join(game, 'main'), { recursive: true });
+  await fs.writeFile(path.join(game, 'main', 'iw_00.iwd'), 'fixture');
+  const calls = [];
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'),
+    adb: { listDevices: async () => [{ serial: 'QA', state: 'device' }, { serial: 'QB', state: 'device' }],
+      run: async (args) => { calls.push(args); return args.includes('stat') ? '7' : args[2] === 'install' ? 'Success' : ''; } },
+    inspectApkPackage: async (file) => {
+      assert.equal(await fs.readFile(file, 'utf8'), 'actual');
+      return 'com.cod4.firstmission.xr';
+    },
+    releases: {
+      latest: async (source) => require('../src/creator-downloads').creatorRelease(source.key),
+      downloadPackage: async () => zip,
+    },
+  });
+  const post = () => request(app, 'POST', '/api/install', { gameId: 'cod4-vrports', serial: 'QB', apkMode: 'github', files: { game } });
+  assert.equal((await post()).status, 400);
+  assert.ok(!calls.some((args) => args[2] === 'install'));
+  await fs.mkdir(path.join(game, 'zone'));
+  await fs.writeFile(path.join(game, 'zone', 'file.ff'), 'fixture');
+  const start = await post();
+  assert.equal(start.status, 202, start.body.error);
+  const job = await settledJob(app, start.body.job.id);
+  assert.equal(job.status, 'success', job.error);
+  assert.match(job.afterInstall, /import Download\/COD4\/Data/);
+  assert.ok(calls.every((args) => args[1] === 'QB'));
+  assert.equal(calls.filter((args) => args[2] === 'install').length, 1);
+  assert.equal(calls.filter((args) => args[2] === 'push' && args.at(-1) === '/sdcard/Download/COD4/Data/').length, 2);
+});
+
+test('Lunacid build requires consent, uses the selected Quest and verifies the installed APK and OBB', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-luna-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const calls = [];
+  let hasData = false;
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'), platform: 'win32',
+    adb: { listDevices: async () => [{ serial: 'QA', state: 'device' }, { serial: 'QB', state: 'device' }],
+      run: async (args) => {
+        assert.equal(args[1], 'QB');
+        if (args.includes('pm')) return 'package:com.AkumaKira.LunacidVR';
+        if (args.includes('ls') && hasData) return 'main.1.com.AkumaKira.LunacidVR.obb';
+        return '';
+      } },
+    lunacidBuilder: async ({ serial }) => { calls.push(serial); },
+  });
+  const input = { gameId: 'lunacid-vr', serial: 'QB', apkMode: 'interactive' };
+  const post = (body) => request(app, 'POST', '/api/install', body);
+  assert.equal((await post(input)).status, 400);
+  input.acceptBuildTools = true;
+  assert.equal((await post({ ...input, gameId: 'ut99-quest' })).status, 400);
+  assert.equal((await post({ ...input, gameId: 'deus-ex-quest-vr', apkMode: 'local' })).status, 400);
+  assert.deepEqual(calls, []);
+  const first = await post(input);
+  assert.equal(first.status, 202, first.body.error);
+  assert.match((await settledJob(app, first.body.job.id)).error, /OBB/);
+  hasData = true;
+  const second = await post(input);
+  assert.equal(second.status, 202, second.body.error);
+  assert.equal((await settledJob(app, second.body.job.id)).status, 'success');
+  assert.deepEqual(calls, ['QB', 'QB']);
+});
+
 test('Open AC builds the Quest APK from the installer and transfers only to the selected headset', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-open-ac-source-'));
   const game = path.join(root, 'Assetto Corsa');

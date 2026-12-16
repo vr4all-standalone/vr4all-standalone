@@ -34,11 +34,11 @@ test('Honeydew resolves only the checksum-verified Quest APK from the creator si
   assert.throws(() => releases.targetFor({ ...release, downloadUrl: 'https://other.example/downloads/ProjectHoneydew-0.3.1-quest.apk' }), /Untrusted/);
 });
 
-test('Deus Ex remains a development guide while Honeydew requires an owned disc', () => {
+test('Deus Ex remains a development preview while Honeydew requires an owned disc', () => {
   const games = getCatalog();
   const deus = games.find((game) => game.id === 'deus-ex-quest-vr');
   const honeydew = games.find((game) => game.id === 'project-honeydew');
-  assert.equal(deus.externalInstaller, true);
+  assert.equal(deus.developmentPreview, true);
   assert.equal(deus.source, undefined);
   assert.match(deus.guidance, /smoke.test|in development/i);
   assert.equal(honeydew.source.provider, 'project-honeydew');

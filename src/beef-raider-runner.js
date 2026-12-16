@@ -2,6 +2,9 @@ const fs = require('node:fs/promises');
 const fileStream = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { promisify } = require('node:util');
+const { execFile } = require('node:child_process');
+const { extractPlayerZip, findRecipeFile, removeWork } = require('./official-player-runner');
 
 // Team Beef's SideQuest instructions name these folders and this Quest destination:
 // https://sidequestvr.com/app/38086/beef-raider-xr-tomb-raider-in-vr
@@ -12,6 +15,31 @@ const folderNames = ['Audio', 'FMV', 'DATA'];
 const maxEntries = 20000;
 const officialRepos = ['Team-Beef-Studios/BeefRaiderXR', 'DrBeef/BeefRaiderXR'];
 const apkName = 'beefraiderxr-1.0.0.apk';
+
+const extractionTool = {
+  assetName: 'BeefRaiderXR-1.0.0.7z',
+  downloadUrl: 'https://github.com/Team-Beef-Studios/BeefRaiderXR/releases/download/1.0.0/BeefRaiderXR-1.0.0.7z',
+  size: 18271033, digest: 'sha256:43e1c409807933ed58226d610c8419551c5d905ff655be3f6d2237e8710ac2e0',
+};
+
+async function extractBeefRaiderData({ releases, workspaceRoot, onLog, launch = promisify(execFile) }) {
+  onLog('Downloading and verifying the official Beef Raider Extraction Tool…');
+  const archive = await releases.downloadPackage(extractionTool);
+  await fs.mkdir(workspaceRoot, { recursive: true });
+  const work = await fs.mkdtemp(path.join(workspaceRoot, 'vr4all-player-'));
+  try {
+    await extractPlayerZip(archive, work);
+    const exe = await findRecipeFile(work, 'BeefRaiderExtractionTool/SauronDesktop.exe');
+    const cwd = path.dirname(exe);
+    onLog('Select your original PC game, extract files, download audio tracks, then close the extractor to continue.');
+    await launch(exe, [], { cwd });
+    const output = path.join(cwd, 'BeefRaiderXR');
+    await inspectBeefRaiderData(output);
+    const saved = await fs.mkdtemp(path.join(workspaceRoot, 'Tomb-Raider-'));
+    for (const name of folderNames) await fs.rename(path.join(output, name), path.join(saved, name));
+    return saved;
+  } finally { await removeWork(work, workspaceRoot); }
+}
 
 async function verifyOfficialApk(apkPath, release) {
   if (!release || release.stale || release.tag !== '1.0.0' || release.assetName !== apkName
@@ -165,4 +193,4 @@ async function transferBeefRaiderData(input) {
   return { destination, foldersCopied: prepared.folders.length, filesCopied: prepared.fileCount };
 }
 
-module.exports = { packageName, inspectBeefRaiderData, installBeefRaiderApk, transferBeefRaiderData };
+module.exports = { packageName, inspectBeefRaiderData, installBeefRaiderApk, transferBeefRaiderData, extractBeefRaiderData };

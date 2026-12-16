@@ -77,23 +77,24 @@ function apkFixture(packageId) {
   return Buffer.concat([local, filename, manifest, central, filename, end]);
 }
 
-test('Max Payne Nightmare Edition is a creator-hosted manual APK with two owned game inputs', () => {
+test('Max Payne Nightmare Edition uses the creator’s GitHub APK with two owned game inputs', () => {
   const game = getCatalog().find((entry) => entry.id === id);
   assert.ok(game);
   assert.equal(game.title, 'Max Payne VR: Nightmare Edition');
   assert.equal(game.gameName, 'Max Payne');
-  assert.equal(game.source, undefined);
-  assert.equal(game.projectUrl, 'https://drive.google.com/file/d/1_o_Q7EUyWM0OMrTU4itctTIkYyrapCnr/view');
+  assert.equal(game.source.repo, 'HavelisCZ/max-payne-vr');
+  assert.match('MP_N_HaveliSkywalker_1.3.8.apk', new RegExp(game.source.assetPattern));
+  assert.equal(game.projectUrl, 'https://github.com/HavelisCZ/max-payne-vr/releases');
   assert.deepEqual([game.console, game.genre], ['Android', 'Shooter']);
   assert.deepEqual(game.data.map((item) => [item.id, item.extensions, item.destination]), [
-    ['mobileApk', ['.apk'], root],
-    ['obb', ['.obb'], root],
+    ['mobileApk', ['.apk'], '/sdcard/Download/maxpayne-1.7.apk'],
+    ['obb', ['.obb'], '/sdcard/Download/'],
   ]);
   assert.ok(game.data.every((item) => !item.optional));
   assert.equal(packages[id], 'com.MPQ.HaveliSkywalker');
 });
 
-test('Max Payne install copies the original mobile APK and OBB without renaming them', () => {
+test('Max Payne install stages the mobile APK under the creator’s name and preserves the OBB filename', () => {
   const game = getCatalog().find((entry) => entry.id === id);
   const plan = buildInstallPlan(game, {
     serial: 'Q3S', apkPath: 'C:\\Downloads\\Max_Payne_VR_0.9.1_import321.apk',
@@ -103,8 +104,8 @@ test('Max Payne install copies the original mobile APK and OBB without renaming 
     },
   });
   assert.deepEqual(plan.filter((step) => step.args.includes('push')).map((step) => step.args.at(-1)), [
-    `${root}MaxPayneMobile1.7.apk`,
-    `${root}main.3.com.rockstar.maxpayne.obb`,
+    '/sdcard/Download/maxpayne-1.7.apk',
+    '/sdcard/Download/main.3.com.rockstar.maxpayne.obb',
   ]);
   assert.throws(() => buildInstallPlan(game, {
     serial: 'Q3S', apkPath: 'C:\\Downloads\\Max_Payne_VR_0.9.1_import321.apk',
@@ -122,6 +123,9 @@ test('Max Payne scan distinguishes missing, staged, and imported game data', asy
     return '';
   } };
   assert.equal((await inspectDevice(adb, 'Q3S', [game]))[id].dataReady, false);
+  contents.set('/sdcard/Download', ['maxpayne-1.7.apk', 'main.3.com.rockstar.maxpayne.obb']);
+  assert.equal((await inspectDevice(adb, 'Q3S', [game]))[id].dataReady, true);
+  contents.clear();
   contents.set(root.replace(/\/$/, ''), ['MaxPayneMobile1.7.apk', 'main.3.com.rockstar.maxpayne.obb']);
   assert.equal((await inspectDevice(adb, 'Q3S', [game]))[id].dataReady, true);
   contents.set(root.replace(/\/$/, ''), ['maxpayne']);

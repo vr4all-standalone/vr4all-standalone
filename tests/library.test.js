@@ -213,7 +213,7 @@ test('official GitHub sources select only installable Quest APK assets', () => {
 test('build-required inventory excludes ports with a prebuilt Quest APK', () => {
   const games = getCatalog();
   assert.deepEqual(games.filter((game) => game.manualBuild).map((game) => game.id).sort(),
-    ['vice-city-vr', 'crazy-taxi-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'fzero-x-virtuavr', 'wario-land-4-vr', 'questgp', 'open-ac'].sort());
+    ['vice-city-vr', 'crazy-taxi-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'fzero-x-virtuavr', 'questgp', 'open-ac'].sort());
   assert.ok(games.find((game) => game.id === 'virtua-tennis-3-vr').personalBuild);
   const byId = Object.fromEntries(games.map((game) => [game.id, game]));
   assert.equal(byId.doom3quest.source.repo, 'Team-Beef-Studios/Doom3Quest');
