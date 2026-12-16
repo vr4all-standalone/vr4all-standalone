@@ -262,3 +262,7 @@ These images identify the ports and original games. Rights remain with their res
 - OpenGP Quest uses [the OpenGP project artwork](https://opengp.officiallysp.net/assets/img/og.jpg).
 - M64Plus Quest uses [the creator’s VR screenshot](https://github.com/maxnau89/mupen64plus-ae-quest/blob/v1.2-quest/docs/screenshots/vr/controller-in-hands.jpg).
 - TimeSplitters: Future Perfect VR uses [the creator’s Quest gameplay screenshot](https://github.com/Yurgil/timesplitters-future-perfect-quest3/blob/quest-v0.3.110/docs/assets/gameplay-story1.jpg).
+- The Simpsons: Hit & Run, Super Mario 64 and Super Mario Galaxy Diorama MR use [Galatea Interactive's project artwork](https://github.com/galateainteractive/diorama-mr-mods/tree/main/assets).
+- FlatOut 2 VR uses [the creator's Quest banner](https://github.com/zobnin/flatout2-vr/blob/main/quest/app/src/main/res/drawable-nodpi/quest_banner.webp).
+- Call of Duty 4: Modern Warfare uses [Activision's Steam store header](https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/).
+- Paper Mario 64 Online VR uses [Nintendo's Paper Mario trailer artwork](https://www.youtube.com/watch?v=mZU9sbtU0mc).

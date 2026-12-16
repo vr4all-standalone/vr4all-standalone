@@ -1,5 +1,8 @@
 const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-unleashed-data');
 
+const galateaReleases = 'galateainteractive/Diorama-MR-Mods-Releases';
+const flatoutImport = '/sdcard/Android/media/io.github.flatout2.quest/Import';
+
 const decemberPorts = [
   {
     id: 'splatquest', title: 'SplatQuest', gameName: 'Splatoon',
@@ -105,7 +108,7 @@ const decemberPorts = [
     description: 'In-development standalone Quest racing simulator using cars and tracks from your own PC copy of Assetto Corsa.',
     projectUrl: 'https://github.com/rhythmerc/open-ac',
     setupUrl: 'https://github.com/rhythmerc/open-ac/blob/main/android/README.md',
-    manualBuild: true, developmentPreview: true,
+    manualBuild: true, developmentPreview: true, buildFromSource: true,
     data: [{
       id: 'game', label: 'Owned Assetto Corsa PC installation folder', kind: 'directory',
       destination: '/sdcard/Android/data/org.openac.app/files/assettocorsa/',
@@ -113,7 +116,7 @@ const decemberPorts = [
       requiredPaths: ['system/data/surfaces.ini', 'cfg/audio.ini', 'content/sfx/common.bank', 'content/sfx/GUIDs.txt'],
       note: 'Choose your own Steam Assetto Corsa game folder. VR4ALL transfers the starter Abarth 500 and Magione track along with their shared assets.',
     }],
-    guidance: 'Build app-debug.apk using the creator’s Quest instructions, then add it and your owned Assetto Corsa folder here. The project currently has no public Quest APK.',
+    guidance: 'Add your owned Assetto Corsa folder. VR4ALL builds Open AC from the creator’s source, installs the APK, and copies the starter car and track. The first build needs Git, an Android SDK and JDK 17 or 21. You can also choose a locally built APK.',
     afterInstall: 'In the Open AC launcher, choose Documents/open-ac and allow access. Select Abarth 500 and Magione.',
   },
   {
@@ -179,6 +182,75 @@ const decemberPorts = [
     guidance: 'VR4ALL downloads the creator’s Quest APK and matching mod data. Allow room on this computer and on the Quest for temporary copies. This setup covers the base campaign. For expansions, soundtrack or enhanced textures, use the creator’s Setup. If you have Quest beta 1 or 2, back up saves and settings before uninstalling that early build once.',
     afterInstall: 'Open Quake VR: UNLEASHED from Unknown Sources and complete VR calibration.',
   },
+  {
+    id: 'simpsons-hit-run-diorama-mr', title: 'The Simpsons: Hit & Run Diorama MR', gameName: 'The Simpsons: Hit & Run MR',
+    series: 'Galatea Interactive', category: 'PC', color: '#f6c946',
+    description: 'Explore Springfield as a room-scale mixed-reality miniature.',
+    projectUrl: `https://github.com/${galateaReleases}/releases/tag/simpsons-hit-and-run-v1.00`,
+    externalInstaller: true, data: [],
+    guidance: 'Use Galatea’s Windows installer with your own PC copy of The Simpsons: Hit & Run. It installs the Quest APK, copies the game data and prepares the passthrough effects from your files.',
+  },
+  {
+    id: 'sm64-diorama-mr', title: 'Super Mario 64 Diorama MR', gameName: 'Super Mario 64 Diorama MR',
+    series: 'Galatea Interactive', category: 'Nintendo 64', color: '#f1bd45',
+    description: 'A tabletop mixed-reality edition of SM64 Co-Op DX for Quest 3 and 3S.',
+    projectUrl: 'https://github.com/galateainteractive/sm64coopdx-diorama-mr',
+    source: { repo: galateaReleases, releasePattern: 'super-mario-64-v[0-9]', assetPattern: '^SM64-Diorama-MR-v[0-9.]+\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'rom', label: 'Owned US Super Mario 64 ROM', kind: 'file', extensions: ['.z64'],
+      destination: '/sdcard/Android/data/com.galateainteractive.sm64dioramamr/files/baserom.us.z64', bytes: 8388608,
+      sha1: '9bef1128717f958171a4afac3ed78ee2bb4e86ce', copyRequirement: 'Super Mario 64 (USA) unmodified z64, SHA-1 9bef1128717f958171a4afac3ed78ee2bb4e86ce',
+      note: 'Use your own unmodified 8 MiB US cartridge dump. VR4ALL checks its SHA-1 and copies it to the port’s automatic ROM path.' }],
+    afterInstall: 'Open Super Mario 64 Diorama MR from Unknown Sources and approve passthrough if prompted.',
+  },
+  {
+    id: 'galaxy-diorama-mr', title: 'Super Mario Galaxy Diorama MR', gameName: 'Super Mario Galaxy MR',
+    series: 'Galatea Interactive', category: 'Wii', color: '#7c9bd0',
+    description: 'Galatea’s standalone mixed-reality edition of GalaxyQuest, with tracked Mario gloves and room-scale dioramas.',
+    projectUrl: 'https://github.com/galateainteractive/super-mario-galaxy-diorama-mr',
+    source: { repo: galateaReleases, releasePattern: 'super-mario-galaxy-v[0-9.]+$', assetPattern: '^Super-Mario-Galaxy-Diorama-MR\\.apk$' },
+    playerInstall: 'galaxyquest', verifyApkHash: true,
+    data: [{ id: 'gamePath', label: 'Owned Super Mario Galaxy disc image or extracted disc folder', kind: 'file', extensions: ['.iso', '.rvz', '.wbfs'],
+      destination: '/sdcard/Android/data/com.galateainteractive.galaxyquest.tabletopmr/files/game/',
+      copyRequirement: 'Super Mario Galaxy Wii RMGE01 (USA) or RMGP01 (Europe)',
+      note: 'Use your own US or European disc. An extracted folder must include the disc’s files and sys folders.' }],
+    guidance: 'VR4ALL uses Galatea’s matching Python converter and installs the separate Diorama MR APK. Install Python 3.8 or later. Disc images also need DolphinTool. You can select a disc folder you already extracted with Dolphin.',
+  },
+  {
+    id: 'flatout-2-vr', title: 'FlatOut 2 VR', gameName: 'FlatOut 2', series: 'zobnin', category: 'PC', color: '#e7a44e',
+    description: 'Standalone Quest racing with cockpit VR and Touch controller support.',
+    projectUrl: 'https://github.com/zobnin/flatout2-vr',
+    source: { repo: 'zobnin/flatout2-vr', assetPattern: '^FlatOut2-VR-v[0-9.]+-arm64-v8a\\.apk$' },
+    verifyApkHash: true, requireOneOf: ['game', 'package'],
+    data: [
+      { id: 'game', label: 'Owned FlatOut 2 Steam or GOG PC game folder', kind: 'directory', optional: true,
+        destination: `${flatoutImport}/FlatOut2/`, requiredEntries: ['FlatOut2.exe', 'filesystem'],
+        copyRequirement: 'FlatOut 2 Steam build 26563770 or installed GOG 1.0 (26697)',
+        note: 'Choose the original game folder containing FlatOut2.exe and filesystem. The Quest importer checks the rest of the files.' },
+      { id: 'package', label: 'Owned FlatOut 2 ZIP or GOG offline installer BIN', kind: 'file', optional: true,
+        extensions: ['.zip', '.bin'], destination: `${flatoutImport}/`,
+        copyRequirement: 'FlatOut 2 Steam/GOG game folder ZIP or setup_flatout_2_1.0_(26697)-1.bin',
+        note: 'Use an unencrypted ZIP of the game folder or the GOG 1.0 (26697) installer BIN. The GOG setup EXE is unnecessary.' },
+    ],
+    guidance: 'VR4ALL installs the APK and copies your selected game files to the creator’s Import folder. Leave about 3.6 GB free in addition to the source files.',
+    afterInstall: 'Open FlatOut 2 VR from Unknown Sources. Select the copied folder, ZIP or BIN and follow the in-headset import prompt. Choose Play in VR when verification finishes.',
+  },
+  {
+    id: 'cod4-vrports', title: 'Call of Duty 4: Modern Warfare VR', gameName: 'Call of Duty 4: Modern Warfare',
+    series: 'VRPorts', category: 'PC', color: '#9f9d62',
+    description: 'The original Modern Warfare’s Android and Meta Quest community port listed by VRPorts.',
+    projectUrl: 'https://www.vrports.org/post/cod-4-android-phonetablet-handheld-and-meta-quest-port',
+    externalInstaller: true, data: [],
+    guidance: 'See the VRPorts project page for the current Quest download and setup. This release does not have a verified APK feed in VR4ALL.',
+  },
+  {
+    id: 'paper-mario-online-vr', title: 'Paper Mario 64 Online VR', gameName: 'Paper Mario 64 Online VR',
+    series: 'VRPorts', category: 'Nintendo 64', color: '#ef7952',
+    description: 'An experimental online Paper Mario 64 port for Android and Quest.',
+    projectUrl: 'https://www.vrports.org/post/papermario-64-onlinemmovr',
+    externalInstaller: true, data: [],
+    guidance: 'See the VRPorts project page for the current online build and setup. This release does not have a verified APK feed in VR4ALL.',
+  },
 ];
 
 const decemberPortFacets = {
@@ -193,6 +265,12 @@ const decemberPortFacets = {
   'redriver-vr-enhanced': ['PlayStation', 'Racing'],
   'kingdom-hearts-days-vr': ['Nintendo DS', 'Action RPG'],
   'quake-vr-unleashed': ['PC', 'Shooter'],
+  'simpsons-hit-run-diorama-mr': ['PC', 'Adventure'],
+  'sm64-diorama-mr': ['Nintendo 64', 'Platformer'],
+  'galaxy-diorama-mr': ['Wii', 'Platformer'],
+  'flatout-2-vr': ['PC', 'Racing'],
+  'cod4-vrports': ['PC', 'Shooter'],
+  'paper-mario-online-vr': ['Nintendo 64', 'RPG'],
 };
 
 module.exports = { decemberPorts, decemberPortFacets };

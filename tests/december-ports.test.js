@@ -9,8 +9,39 @@ const { inspectDevice, packages } = require('../src/device-library');
 const { verifyGameFile } = require('../src/file-verification');
 const { platformSupport } = require('../src/platform-support');
 const { openAcTransfers } = require('../src/open-ac-data');
+const { fixWindowsClangDriver } = require('../src/open-ac-build');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
+
+test('all five Galatea projects have their own MR cards and the two Mario versions use distinct Quest packages', () => {
+  const ids = ['jedi-academy-diorama-mr', 'gta-sa-diorama-mr', 'simpsons-hit-run-diorama-mr', 'sm64-diorama-mr', 'galaxy-diorama-mr'];
+  for (const id of ids) {
+    const game = catalog.get(id);
+    assert.match(game.gameName, / MR$/);
+    assert.equal(game.variantOf, undefined);
+    assert.ok(game.video?.youtubeId);
+  }
+  const mario = catalog.get('sm64-diorama-mr');
+  assert.equal(mario.data[0].sha1, '9bef1128717f958171a4afac3ed78ee2bb4e86ce');
+  assert.match(mario.data[0].destination, /\/baserom\.us\.z64$/);
+  assert.notEqual(packages[mario.id], packages.mario64mr);
+  assert.notEqual(packages['galaxy-diorama-mr'], packages.galaxyquest);
+});
+
+test('FlatOut 2 preserves the original GOG BIN name and becomes ready only after import', async () => {
+  const game = catalog.get('flatout-2-vr');
+  const bin = 'setup_flatout_2_1.0_(26697)-1.bin';
+  const input = { serial: 'Quest', apkPath: '/tmp/flatout.apk' };
+  assert.throws(() => buildInstallPlan(game, input), /Select one of/);
+  const plan = buildInstallPlan(game, { ...input, files: { package: '/tmp/' + bin } });
+  assert.equal(plan.at(-1).args.at(-1), '/sdcard/Android/media/io.github.flatout2.quest/Import/' + bin);
+  let imported = '';
+  const adb = { run: async (args) => args.includes('pm') ? 'package:io.github.flatout2.quest'
+    : args.at(-1).includes('/gamedata') ? imported : bin };
+  assert.equal((await inspectDevice(adb, 'Quest', [game]))[game.id].dataReady, false);
+  imported = 'FlatOut2.exe\nd3dx9_30.dll\nfilesystem\nfo2a.bfs\nfo2b.bfs\nfo2c.bfs';
+  assert.equal((await inspectDevice(adb, 'Quest', [game]))[game.id].dataReady, true);
+});
 
 test('December additions use the correct Quest releases and keep creator build requirements visible', () => {
   const splat = catalog.get('splatquest');
@@ -236,6 +267,17 @@ test('Open AC accepts a local APK and selects the creator’s starter data layou
   assert.ok(destinations.includes('/sdcard/Documents/open-ac/cars/abarth500'));
   assert.ok(destinations.includes('/sdcard/Documents/open-ac/tracks/magione'));
   assert.ok(destinations.includes('/sdcard/Android/data/org.openac.app/files/assettocorsa/content/sfx/common.bank'));
+});
+
+test('Open AC keeps its Windows linker fix on just the Android target across retries', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-openac-cmake-'));
+  t.after(() => fs.rm(root, { force: true, recursive: true }));
+  const cmake = path.join(root, 'CMakeLists.txt');
+  const upstream = 'if(ANDROID)\r\n  add_library(main SHARED ${OPENAC_APP_SOURCES})\r\nelse()\r\n  add_executable(open-ac ${OPENAC_APP_SOURCES})\r\nendif()\r\n';
+  await fs.writeFile(cmake, upstream);
+  await fixWindowsClangDriver(root);
+  await fixWindowsClangDriver(root);
+  assert.equal(await fs.readFile(cmake, 'utf8'), upstream.replace('\r\nelse()', '\r\n  target_link_options(main PRIVATE --driver-mode=g++)\r\nelse()'));
 });
 
 test('Borderlands 2 VR installs the Quest APK with or without an owned Steam folder', () => {

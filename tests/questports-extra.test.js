@@ -6,7 +6,8 @@ const path = require('node:path');
 const { getCatalog } = require('../src/catalog');
 const { selectRelease, buildInstallPlan } = require('../src/core');
 const { inspectDevice, packages } = require('../src/device-library');
-const { transferBattlefrontData } = require('../src/battlefront-data');
+const { transferBattlefrontData, transferQuestDataDirectories } = require('../src/battlefront-data');
+const { verifyRequiredRemoteFiles } = require('../src/transfer-verification');
 
 const ids = [
   'fate-of-the-galaxy-vr', 'wing-commander-saga-vr', 'wipeout-pure-vr',
@@ -25,7 +26,7 @@ test('creator-backed Quest profiles appear once in the catalog', () => {
     assert.ok(matches[0].console && matches[0].genre, id);
     assert.ok(packages[id], `${id} package identity`);
   }
-  assert.equal(catalog.length, 216);
+  assert.equal(catalog.length, 222);
   assert.equal(catalog.filter((game) => game.catalogGroup === 'emulator').length, 8);
 });
 
@@ -145,6 +146,23 @@ test('Battlefront creates its nested directories before copying and verifies mis
   assert.ok(calls.at(-2).includes('chmod'));
   adb.run = async (args) => args.includes('stat') ? '4\n4\n2' : '';
   await assert.rejects(transferBattlefrontData(adb, 'Quest', root, item), /transfer is incomplete.*bf2_cor1_con/);
+});
+
+test('Allied Assault creates directories for loose sounds and detects a partial WAV transfer', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-openmohaa-sound-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const relative = 'sound/voice set/dialog.wav';
+  const local = path.join(root, relative);
+  await fs.mkdir(path.dirname(local), { recursive: true });
+  await fs.writeFile(local, 'wave');
+  const remote = '/sdcard/Android/data/org.openmoh.openmohaa/files/main/';
+  const calls = [];
+  const adb = { run: async (args) => { calls.push(args); return args.includes('stat') ? '2' : ''; } };
+  const files = await transferQuestDataDirectories(adb, 'Quest', root, remote, ['sound'], () => {});
+  assert.deepEqual(files, [relative]);
+  assert.ok(calls[0].includes("'" + remote + "sound/voice set'"));
+  await assert.rejects(verifyRequiredRemoteFiles(adb, 'Quest', root, remote, files), /transfer is incomplete.*dialog\.wav/);
+  assert.equal(calls.at(-1).at(-1), "'" + remote + relative + "'");
 });
 
 test('owned game data goes to creator-specified headset paths', () => {

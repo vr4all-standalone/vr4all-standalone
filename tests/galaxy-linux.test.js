@@ -112,6 +112,23 @@ test('GalaxyQuest on Linux extracts a disc image with dolphin-tool into a new fo
   }, { source: 'image' });
 });
 
+test('GalaxyQuest finds the Windows Python and DolphinTool executables for MR disc conversion', async () => {
+  await fixture(async (env) => {
+    const record = [];
+    const runner = async (command, args, options) => {
+      record.push({ command, args });
+      if (args[0] === 'extract') {
+        await writePartition(args[args.indexOf('-o') + 1]);
+        return { code: 0, tail: [] };
+      }
+      return fakeRunner(cooked)(command, args, options);
+    };
+    await install(env, { platform: 'win32', runner,
+      findTool: (names) => names.find((name) => ['python.exe', 'DolphinTool.exe'].includes(name)) });
+    assert.deepEqual(record.map(({ command }) => command), ['python.exe', 'DolphinTool.exe', 'python.exe']);
+  }, { source: 'image' });
+});
+
 test('GalaxyQuest on Linux names dolphin-tool when a disc image needs it', async () => {
   await fixture(async (env) => {
     await assert.rejects(install(env, { findTool: (names) => names[0] === 'python3' ? '/usr/bin/python3' : null, runner: fakeRunner(cooked) }), /dolphin-tool.*pacman -S dolphin-emu-tool/);

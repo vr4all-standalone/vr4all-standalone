@@ -187,6 +187,9 @@ const packages = {
   'animal-crossing-vr': 'com.liquidazir.animalcrossingquest',
   'magic-carpet-vr': 'technology.master.mc.vr',
   galaxyquest: 'com.galaxy.quest',
+  'galaxy-diorama-mr': 'com.galateainteractive.galaxyquest.tabletopmr',
+  'sm64-diorama-mr': 'com.galateainteractive.sm64dioramamr',
+  'flatout-2-vr': 'io.github.flatout2.quest',
   astroquest: 'com.astrobotquest.vrhost',
   'tiberian-dawn-mr': 'org.tiberiandawn.android',
   'sclerosis-vr': 'com.CreaTeam.Sclerosis',
@@ -513,6 +516,18 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     if (game.id === 'galaxyquest') {
       const files = await list('/sdcard/Android/data/com.galaxy.quest/files/game');
       return files.includes('vr4all-transfer.complete') && files.some((name) => name !== 'vr4all-transfer.complete');
+    }
+    if (game.id === 'galaxy-diorama-mr') {
+      const root = '/sdcard/Android/data/com.galateainteractive.galaxyquest.tabletopmr/files/game';
+      const files = await list(root + '/files');
+      return (await list(root + '/sys')).includes('fst.bin')
+        && ['ObjectData', 'StageData'].every((name) => files.includes(name));
+    }
+    if (game.id === 'flatout-2-vr') {
+      const files = await list('/sdcard/Android/data/io.github.flatout2.quest/files/gamedata');
+      return ['FlatOut2.exe', 'd3dx9_30.dll', 'filesystem'].every((name) => files.includes(name))
+        && (['data.bfs', 'zoom_platform.bfs'].every((name) => files.includes(name))
+          || ['fo2a.bfs', 'fo2b.bfs', 'fo2c.bfs'].every((name) => files.includes(name)));
     }
     if (game.id === 'astroquest') {
       for (const id of ['CUSA12392', 'CUSA12431']) {

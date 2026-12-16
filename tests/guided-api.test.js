@@ -31,6 +31,41 @@ async function settledJob(app, id) {
   throw new Error('Job did not settle');
 }
 
+test('Open AC builds the Quest APK from the installer and transfers only to the selected headset', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-open-ac-source-'));
+  const game = path.join(root, 'Assetto Corsa');
+  const fixtureFiles = ['system/data/surfaces.ini', 'cfg/audio.ini', 'content/sfx/common.bank', 'content/sfx/GUIDs.txt',
+    'content/fonts/font', 'content/weather/default', 'content/cars/abarth500/car', 'content/tracks/magione/track'];
+  for (const file of fixtureFiles) {
+    const local = path.join(game, file);
+    await fs.mkdir(path.dirname(local), { recursive: true });
+    await fs.writeFile(local, 'fixture');
+  }
+  const apk = path.join(root, 'app-debug.apk');
+  const calls = [];
+  let builds = 0;
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'),
+    adb: { listDevices: async () => [{ serial: 'QA', state: 'device' }, { serial: 'QB', state: 'device' }],
+      run: async (args) => { calls.push(args); return args.includes('stat') ? '7' : args[2] === 'install' ? 'Success' : ''; } },
+    inspectApkPackage: async (file) => { assert.equal(file, apk); return 'org.openac.app'; },
+    openAcBuilder: async () => { builds++; return { path: apk, sha: 'a'.repeat(40) }; },
+  });
+  try {
+    const missing = await request(app, 'POST', '/api/install', { gameId: 'open-ac', serial: 'QB', apkMode: 'source', files: {} });
+    assert.equal(missing.status, 400);
+    const job = await request(app, 'POST', '/api/install', { gameId: 'open-ac', serial: 'QB', apkMode: 'source', files: { game } });
+    assert.equal(job.status, 202, job.body.error);
+    const finished = await settledJob(app, job.body.job.id);
+    assert.equal(finished.status, 'success', finished.error);
+    assert.equal(finished.sourceCommit, 'a'.repeat(40));
+    assert.equal(builds, 1);
+    assert.ok(calls.every((args) => args[0] === '-s' && args[1] === 'QB'));
+    assert.ok(calls.some((args) => args[2] === 'install' && args.at(-1) === apk));
+    assert.ok(calls.some((args) => args[2] === 'push' && args[3].endsWith('abarth500') && args[4] === '/sdcard/Documents/open-ac/cars/'));
+    assert.ok(calls.some((args) => args[2] === 'push' && args[3].endsWith('magione') && args[4] === '/sdcard/Documents/open-ac/tracks/'));
+  } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
+});
+
 test('BioShock card uses the official Quest 3/3S installer and validates the owned PC game before queueing', async () => {
   const card = getCatalog().find((game) => game.id === 'bioshock-vr');
   assert.equal(card.source.repo, 'terx1232/BioShock-Quest-VR');

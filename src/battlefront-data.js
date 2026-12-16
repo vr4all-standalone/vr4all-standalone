@@ -3,21 +3,30 @@ const path = require('node:path');
 const { shellQuote, verifyRequiredRemoteFiles } = require('./transfer-verification');
 
 async function transferBattlefrontData(adb, serial, localRoot, item, log = () => {}) {
+  await transferQuestDataDirectories(adb, serial, localRoot, item.destination, item.copyEntries, log);
+  const verified = await verifyRequiredRemoteFiles(adb, serial, localRoot, item.destination, item.requiredPaths);
+  log(`Verified ${verified.files} Battlefront files on the headset, including missions from both games.`);
+}
+
+async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, directories, log) {
   const prefix = ['-s', serial];
   const destinations = [];
   const copies = [];
-  for (const name of item.copyEntries) {
+  const files = [];
+  for (const name of directories) {
     const local = path.join(localRoot, name);
-    const remote = path.posix.join(item.destination, name);
+    const remote = path.posix.join(remoteRoot, name);
     const stat = await fs.lstat(local);
-    if (!stat.isDirectory()) throw new Error(`The prepared Battlefront folder needs a regular ${name} directory`);
+    if (!stat.isDirectory()) throw new Error(`Selected game files need a regular ${name} directory`);
     destinations.push(remote);
     const entries = await fs.readdir(local, { recursive: true, withFileTypes: true });
     for (const entry of entries) {
-      if (!entry.isFile() && !entry.isDirectory()) throw new Error(`The prepared Battlefront folder contains a link or unsupported file: ${entry.name}`);
+      if (!entry.isFile() && !entry.isDirectory()) throw new Error(`The selected game folder contains a link or unsupported file: ${entry.name}`);
+      const relative = path.relative(local, path.join(entry.parentPath, entry.name)).split(path.sep);
       if (entry.isDirectory()) {
-        const relative = path.relative(local, path.join(entry.parentPath, entry.name));
-        destinations.push(path.posix.join(remote, ...relative.split(path.sep)));
+        destinations.push(path.posix.join(remote, ...relative));
+      } else {
+        files.push(path.posix.join(name, ...relative));
       }
       if (entry.parentPath === local) copies.push({ label: `${name}/${entry.name}`, file: path.join(local, entry.name), to: remote + '/' });
     }
@@ -28,13 +37,12 @@ async function transferBattlefrontData(adb, serial, localRoot, item, log = () =>
     await adb.run([...prefix, 'shell', 'mkdir', '-p', ...destinations.slice(i, i + 20).map(shellQuote)]);
   }
   for (const copy of copies) {
-    log(`Copying Battlefront ${copy.label}...`);
+    log(`Copying ${copy.label}...`);
     await adb.run([...prefix, 'push', '--sync', copy.file, copy.to]);
   }
-  const roots = item.copyEntries.map((name) => shellQuote(path.posix.join(item.destination, name)));
+  const roots = directories.map((name) => shellQuote(path.posix.join(remoteRoot, name)));
   await adb.run([...prefix, 'shell', 'chmod', '-R', 'a+rX', ...roots]);
-  const verified = await verifyRequiredRemoteFiles(adb, serial, localRoot, item.destination, item.requiredPaths);
-  log(`Verified ${verified.files} Battlefront files on the headset, including missions from both games.`);
+  return files;
 }
 
-module.exports = { transferBattlefrontData };
+module.exports = { transferBattlefrontData, transferQuestDataDirectories };

@@ -178,8 +178,8 @@ const questportsExtra = [
       requiredPaths: ['assets_baked/common_bf2/hud/1playerhud.ron', 'missions/bf1_bes1_con.ron', 'missions/bf2_cor1_con.ron'],
       copyRequirement: 'Star Wars: Battlefront (2004) and Star Wars: Battlefront II (2005), classic PC installs or PS2/Xbox disc ISOs',
       note: 'Use the port creator’s bake tool with owned copies of both classic games. Select its engine folder containing assets_baked and missions. Select the unpacked folder for a full-size bake.' }],
-    guidance: 'Prepare the data once with the creator’s PC build steps, then select the prepared engine folder. VR4ALL installs the Quest APK and copies the baked data. The creator tested Quest 3 with both original PS2 discs.',
-    afterInstall: 'Put on the headset and open Battlefront 1+2 VR from Unknown Sources. Both games’ ground maps appear in Instant Action.',
+    guidance: 'Prepare the data with the current creator tools and select the prepared engine folder. VR4ALL installs the Quest APK and copies the baked data. The creator lists Quest 3, 3S, Pro and 2.',
+    afterInstall: 'Wear the headset before launching Battlefront 1+2 VR from Unknown Sources. Wait for the menu, then choose Instant Action for ground maps from both games.',
   },
   {
     id: 'surgeon-simulator-vr', title: 'Surgeon Simulator: Experience Reality VR', gameName: 'Surgeon Simulator: Experience Reality', series: 'lauti8483', category: 'PC', color: '#dd886e',

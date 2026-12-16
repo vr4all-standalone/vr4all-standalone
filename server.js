@@ -22,7 +22,7 @@ const { packageAvpData, transferAvpData } = require('./src/avp-data');
 const { prepareResourcePatch, transferResourcePatch } = require('./src/resource-patch');
 const { prepareZeroAdData, transferZeroAdData } = require('./src/zero-ad-data');
 const { prepareQuakeUnleashedData, transferQuakeUnleashedData, verifyQuakeUnleashedPaks } = require('./src/quake-unleashed-data');
-const { transferBattlefrontData } = require('./src/battlefront-data');
+const { transferBattlefrontData, transferQuestDataDirectories } = require('./src/battlefront-data');
 const { isWipeoutDisc, isWipeoutArchive, inspectWipeoutDisc, inspectWipeoutArchive, extractWipeoutArchive, inspectWipeoutFolder } = require('./src/wipeout-disc');
 const { validateMgsDiscPairs } = require('./src/mgs-discs');
 const { inspectApkPackage } = require('./src/apk-verification');
@@ -42,6 +42,7 @@ const { validateLibertyInput, installLibertyCity } = require('./src/liberty-city
 const { buildQuestGp } = require('./src/questgp-runner');
 const { installSplatQuest, validateSplatInput } = require('./src/splatquest-runner');
 const { openAcTransfers, transferOpenAcData } = require('./src/open-ac-data');
+const { buildOpenAcApk } = require('./src/open-ac-build');
 const { checkRdrInternet } = require('./src/rdr-connectivity');
 const { validateViceCityInput, runViceCityBuild } = require('./src/vice-city-runner');
 const { setupBuildTools } = require('./src/android-sdk-setup');
@@ -633,6 +634,15 @@ function createApp(options = {}) {
     try {
       let apkPath = input.apkPath;
       let companionApkPath = null;
+      const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
+      if (input.apkMode === 'source') {
+        const location = buildToolsLocation(game.id);
+        const result = await (options.openAcBuilder || buildOpenAcApk)({ workspaceRoot: buildWorkRoot(),
+          sharedBuildRoots: [builderRoots.workRoot, ...(location ? [viceCityRoots(location).workRoot] : [])],
+          platform: options.platform || process.platform, onLog: log });
+        apkPath = result.path;
+        job.sourceCommit = result.sha;
+      }
       if (input.apkMode === 'github') {
         const source = sourceFor(game);
         if (!source) throw new Error('No GitHub source configured');
@@ -670,9 +680,11 @@ function createApp(options = {}) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
       }
-      const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
       const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac'].includes(game.id) ? { ...game, data: [] } : game;
-      const plan = buildInstallPlan(planGame, { serial: input.serial, apkPath, files: input.files || {}, directoryEntries: input.directoryEntries, reuseExistingData: input.reuseExistingData });
+      const originalEntries = input.directoryEntries?.game;
+      const sound = game.id === 'openmohaa-vr' && originalEntries?.find((name) => name.toLowerCase() === 'sound');
+      const directoryEntries = sound ? { ...input.directoryEntries, game: originalEntries.filter((name) => name !== sound) } : input.directoryEntries;
+      const plan = buildInstallPlan(planGame, { serial: input.serial, apkPath, files: input.files || {}, directoryEntries, reuseExistingData: input.reuseExistingData });
       if (input.reuseExistingData && !Object.values(input.files || {}).some(Boolean)) log('Keeping existing game files on the headset.');
       for (const step of plan) {
         log(`${step.label}...`);
@@ -698,6 +710,15 @@ function createApp(options = {}) {
       }
       if (game.id === 'battlefront-1-2-vr' && input.files?.game) {
         await transferBattlefrontData(adb, input.serial, input.files.game, game.data[0], log);
+      }
+      if (sound) {
+        const folder = game.data.find((item) => item.id === 'game').destination;
+        const copied = await transferQuestDataDirectories(adb, input.serial, input.files.game, folder, [sound], log);
+        const waves = copied.filter((file) => /\.wav$/i.test(file));
+        if (waves.length) {
+          const verified = await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, folder, waves);
+          log(`Verified ${verified.files} Allied Assault WAV files on the headset.`);
+        }
       }
       if (acTransfers) await transferOpenAcData(adb, input.serial, acTransfers, log);
       if (game.id === 'surgeon-simulator-vr' && input.files?.game) {
@@ -728,12 +749,12 @@ function createApp(options = {}) {
       finalStatus = 'success';
       log('Transfer complete. Open the game in the headset to confirm it runs.');
       settings.installed[input.serial] ||= {};
-      settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: job.release?.assetName || path.basename(apkPath), tag: job.release?.tag || null, packageId: installedPackageId || packages[game.id] || null };
+      settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: job.release?.assetName || path.basename(apkPath), tag: job.release?.tag || null, packageId: installedPackageId || packages[game.id] || null, ...(job.sourceCommit ? { sourceCommit: job.sourceCommit } : {}) };
       await saveSettings();
     } catch (error) { finalStatus = 'error'; job.error = error.message; log(`Error: ${error.message}`); }
     finally {
       if (builtApk) await builtApk.cleanup().catch((error) => log('Could not remove the temporary compiler files: ' + error.message));
-      if (game.buildApkOnWindows && input.apkMode === 'github') busyBuildGames.delete(game.id);
+      if (input.apkMode === 'source' || game.buildApkOnWindows && input.apkMode === 'github') busyBuildGames.delete(game.id);
       if (packagedWipeout) await packagedWipeout.cleanup();
       if (packagedAvp) await packagedAvp.cleanup();
       if (resourcePatch) await resourcePatch.cleanup();
@@ -1060,16 +1081,22 @@ function createApp(options = {}) {
     const log = (message) => { job.log.push(String(message).slice(0, 500)); if (job.log.length > 150) job.log.shift(); job.updatedAt = new Date().toISOString(); };
     job.status = 'running';
     try {
-      const workRoot = input.gamePath ? await galaxyWorkspacePicker(input.gamePath, path.join(buildWorkRoot(), 'galaxyquest')) : null;
+      const diorama = game.id === 'galaxy-diorama-mr';
+      const workRoot = input.gamePath ? await galaxyWorkspacePicker(input.gamePath, path.join(buildWorkRoot(), game.id)) : null;
       if (workRoot) log(`Using ${workRoot} for temporary GalaxyQuest conversion files.`);
-      const win = (options.platform || process.platform) === 'win32';
-      log(input.gamePath ? `Checking the official GalaxyQuest APK and ${win ? 'Windows converter' : 'converter'}...` : 'Checking the official GalaxyQuest APK release...');
-      const apkRelease = await releases.latest(sourceFor(game), { force: true });
-      const toolRelease = input.gamePath ? await releases.latest({ repo: 'bigmak94/GalaxyQuest', assetPattern: win ? '^GalaxyQuest-Installer-windows-x86_64\\.exe$' : '^GalaxyQuest-converter\\.zip$' }) : null;
-      if (!apkRelease || apkRelease.stale || input.gamePath && (!toolRelease || toolRelease.stale)) throw new Error('The required official GalaxyQuest release could not be confirmed');
+      const win = !diorama && (options.platform || process.platform) === 'win32';
+      log('Checking the official release for ' + game.title + '...');
+      const apkRelease = await releases.latest(diorama ? game.source : sourceFor(game), { force: true });
+      const toolSource = diorama
+        ? { ...game.source, assetPattern: '^Super-Mario-Galaxy-Diorama-MR-converter\\.zip$' }
+        : { repo: 'bigmak94/GalaxyQuest', assetPattern: win ? '^GalaxyQuest-Installer-windows-x86_64\\.exe$' : '^GalaxyQuest-converter\\.zip$' };
+      const toolRelease = input.gamePath ? await releases.latest(toolSource) : null;
+      if (!apkRelease || apkRelease.stale || input.gamePath && (!toolRelease || toolRelease.stale || diorama && toolRelease.tag !== apkRelease.tag)) {
+        throw new Error('The required official release could not be confirmed for ' + game.title);
+      }
       const apkPath = await keepDownloadedApk(game, await releases.download(apkRelease));
       const converterPath = input.gamePath ? await (win ? releases.downloadTool(toolRelease) : releases.downloadPackage(toolRelease)) : null;
-      const result = await withSpecialGamePath(game, input.gamePath, (gamePath) => galaxyQuestInstaller({ apkPath, converterPath, gamePath: gamePath || null, serial: input.serial, adb, workRoot, onLog: log }), { tempRoot: workRoot || os.tmpdir() });
+      const result = await withSpecialGamePath(game, input.gamePath, (gamePath) => galaxyQuestInstaller({ apkPath, converterPath, gamePath: gamePath || null, serial: input.serial, adb, workRoot, diorama, onLog: log }), { tempRoot: workRoot || os.tmpdir() });
       if (input.gamePath && !(await inspectDevice(adb, input.serial, [game]))[game.id]?.dataReady) {
         throw new Error('GalaxyQuest conversion finished, but the game files were not found on the selected headset');
       }
@@ -1561,18 +1588,19 @@ function createApp(options = {}) {
         if (game.externalInstaller) throw new Error('This port requires its official build-and-install guide');
         if (game.manualRelease && input.apkMode === 'github') throw new Error('The official GitHub release is an installer ZIP. Use its installer to prepare an APK, then select that APK locally.');
         const buildCompiler = game.buildApkOnWindows && input.apkMode === 'github';
+        const buildSource = input.apkMode === 'source' && game.id === 'open-ac' && game.buildFromSource;
         if (buildCompiler && (options.platform || process.platform) !== 'win32') throw new Error('The OpenGP Quest compiler requires Windows. Choose a locally built APK.');
-        if (buildCompiler && busyBuildGames.has(game.id)) return json(res, 409, { error: 'OpenGP Quest is already building' });
+        if ((buildCompiler || buildSource) && busyBuildGames.has(game.id)) return json(res, 409, { error: `${game.title} is already building` });
         if (!canQueueInstall(input.serial)) return json(res, 409, { error: 'Another operation is already running on this device' });
 
         try {
           const devices = await adb.listDevices();
           if (!devices.some((device) => device.serial === input.serial && device.state === 'device')) throw new Error('Choose a connected, authorized headset');
-          if (!['local', 'github'].includes(input.apkMode)) throw new Error('Choose an APK source');
+          if (!buildSource && !['local', 'github'].includes(input.apkMode)) throw new Error('Choose an APK source');
           if (input.apkMode === 'local') {
             await validateLocalApk(game, input.apkPath);
             input.apkPath = await rememberInput(game, 'apkPath', input.apkPath);
-          } else if (!sourceFor(game)) throw new Error('No GitHub source configured');
+          } else if (input.apkMode === 'github' && !sourceFor(game)) throw new Error('No GitHub source configured');
           const known = { [game.id]: settings.installed?.[input.serial]?.[game.id]?.packageId };
           const deviceLibrary = await inspectDevice(adb, input.serial, [game], known);
           input.reuseExistingData = Boolean(deviceLibrary[game.id] && (deviceLibrary[game.id].dataReady || game.reuseInstalledData));
@@ -1590,8 +1618,8 @@ function createApp(options = {}) {
           if (buildCompiler && !game.requireOneOf.some((id) => input.files?.[id])) throw new Error('Add an owned Mario Kart Arcade GP disc to build the APK.');
           if (game.id === 'mgs-vr') await validateMgsDiscPairs(input.files);
           buildInstallPlan(game.id === 'wipeout-vr' ? { ...game, data: [] } : game, { serial: input.serial, apkPath: input.apkMode === 'local' ? input.apkPath : 'download.apk', files: input.files || {}, directoryEntries: input.directoryEntries, reuseExistingData: input.reuseExistingData });
-          if (buildCompiler) {
-            if (busyBuildGames.has(game.id)) throw new Error('OpenGP Quest is already building');
+          if (buildCompiler || buildSource) {
+            if (busyBuildGames.has(game.id)) throw new Error(`${game.title} is already building`);
             busyBuildGames.add(game.id);
           }
           const job = { id: crypto.randomUUID(), gameId: game.id, title: game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
@@ -1667,7 +1695,7 @@ function createApp(options = {}) {
       if (url.pathname === '/api/galaxyquest-install' && req.method === 'POST') {
         const input = await body(req);
         const game = gameById(input.gameId);
-        if (game?.id !== 'galaxyquest') throw new Error('Choose GalaxyQuest');
+        if (!['galaxyquest', 'galaxy-diorama-mr'].includes(game?.id)) throw new Error('Choose a Super Mario Galaxy port');
         requireSupported(game);
         if (!canQueueInstall(input.serial)) return json(res, 409, { error: 'Another operation is already running on this device' });
 

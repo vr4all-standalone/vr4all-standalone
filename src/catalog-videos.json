@@ -214,5 +214,11 @@
   "xelee": { "youtubeId": "8PgUxOqSCq8" },
   "xonotic-vr": { "youtubeId": "w-yJB0LtcFU", "originalGame": true },
   "xrkart-64": { "youtubeId": "30bVFznHI3M" },
-  "xwing-revival-vr": { "youtubeId": "hJu7S6qEg24" }
+  "xwing-revival-vr": { "youtubeId": "hJu7S6qEg24" },
+  "simpsons-hit-run-diorama-mr": { "youtubeId": "UQJZKjkRzyI", "relatedFootage": true },
+  "sm64-diorama-mr": { "youtubeId": "nmeVViFqVG8", "relatedFootage": true },
+  "galaxy-diorama-mr": { "youtubeId": "UnYhCfbw_bc", "relatedFootage": true },
+  "cod4-vrports": { "youtubeId": "LhuIjNSg7Gg", "originalGame": true },
+  "paper-mario-online-vr": { "youtubeId": "mZU9sbtU0mc", "originalGame": true },
+  "flatout-2-vr": { "youtubeId": "i9d1CuZZBIE" }
 }

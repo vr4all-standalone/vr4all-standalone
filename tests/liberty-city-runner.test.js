@@ -7,6 +7,7 @@ const { Readable } = require('node:stream');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { getCatalog } = require('../src/catalog');
+const { selectRelease } = require('../src/core');
 const { createApp } = require('../server');
 const { inspectDevice } = require('../src/device-library');
 const { sevenZipBinary } = require('./helpers/seven-zip');
@@ -29,6 +30,9 @@ test('Liberty City VR is a buildable GTA III card with the official Windows kit'
   assert.equal(game.personalBuild.specialInstaller, true);
   assert.equal(game.source.repo, 'kornacious/liberty-city-vr');
   assert.match(game.source.assetPattern, /Windows-PCVR/);
+  const current = { tag_name: 'v0.9.15', assets: [{ name: 'Liberty-City-VR-v0.9.15-Windows-PCVR-x64.zip', browser_download_url: 'https://github.com/kornacious/liberty-city-vr/releases/download/v0.9.15/Liberty-City-VR-v0.9.15-Windows-PCVR-x64.zip' }] };
+  const kit = { tag_name: 'v0.9.5-setup.2', assets: [{ name: 'Liberty-City-VR-0.9.5-setup.2-Windows-PCVR-x64.zip', browser_download_url: 'https://github.com/kornacious/liberty-city-vr/releases/download/v0.9.5-setup.2/Liberty-City-VR-0.9.5-setup.2-Windows-PCVR-x64.zip' }] };
+  assert.equal(selectRelease([current, kit], game.source)?.tag, kit.tag_name);
   assert.match(game.addedAt, /^2026-/);
 });
 

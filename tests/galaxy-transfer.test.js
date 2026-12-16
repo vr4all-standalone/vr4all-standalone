@@ -61,3 +61,20 @@ test('GalaxyQuest leaves the completion marker absent when every ADB transfer at
   assert.equal(calls.filter((args) => args.includes('tar')).length, 0);
   assert.equal(calls.filter((args) => args.includes('touch')).length, 0);
 });
+
+test('Galaxy Diorama installs only its own package and copies into its separate game folder', async () => {
+  const calls = [];
+  const packageId = 'com.galateainteractive.galaxyquest.tabletopmr';
+  const result = await fixture(async (input) => {
+    if (Array.isArray(input)) {
+      calls.push(input);
+      return '';
+    }
+    const variant = { ...input, diorama: true, converterPath: path.join(input.workRoot, 'creator.zip') };
+    await fs.writeFile(variant.converterPath, 'creator converter');
+    await assert.rejects(installGalaxyQuest(variant), /official GalaxyQuest Quest package/);
+    return installGalaxyQuest({ ...variant, inspectApk: async () => packageId });
+  });
+  assert.equal(result.packageId, packageId);
+  assert.equal(calls.find((args) => args.includes('tar')).at(-1), '/sdcard/Android/data/' + packageId + '/files/game');
+});

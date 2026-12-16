@@ -756,6 +756,9 @@ test('creator build cards link directly to GitHub and expose the verified instal
   assert.doesNotMatch(gpLocal, /id="questGpSdkConsent"/);
   const openAc = render('open-ac');
   assert.match(openAc, /github\.com\/rhythmerc\/open-ac\/blob\/main\/android\/README\.md/);
+  assert.match(openAc, /data-mode="source">Build in VR4ALL/);
+  assert.match(openAc, /id="installButton"[^>]*>Build and install/);
+  assert.match(openAc, /id="localApkGroup" hidden/);
   assert.match(openAc, /id="apkPath"/);
   assert.match(openAc, /id="data-game"/);
 });
@@ -767,7 +770,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 10), ['timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest', 'mareshinequest', 'timesplitters-2-vr', 'open-ac', 'borderlands-2-vr-standalone', 'redriver-vr-enhanced', 'kingdom-hearts-days-vr']);
+  assert.deepEqual(ids().slice(0, 10), ['flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

@@ -27,9 +27,13 @@ async function verifyRequiredRemoteFiles(adb, serial, localRoot, remoteRoot, req
   let bytes = 0;
   for (let index = 0; index < requiredPaths.length; index += 10) {
     const names = requiredPaths.slice(index, index + 10);
-    if (names.some((name) => !/^[A-Za-z0-9._/-]+$/.test(name) || name.split('/').includes('..'))) throw new Error('Invalid game file manifest path');
+    if (names.some((name) => typeof name !== 'string' || /[\\\u0000-\u001f\u007f]/.test(name)
+      || name.split('/').some((part) => !part || part === '.' || part === '..'))) throw new Error('Invalid game file manifest path');
     const localSizes = await Promise.all(names.map(async (name) => (await fs.stat(path.join(localRoot, ...name.split('/')))).size));
-    const remotePaths = names.map((name) => path.posix.join(remoteRoot, name));
+    const remotePaths = names.map((name) => {
+      const remote = path.posix.join(remoteRoot, name);
+      return /^[A-Za-z0-9._/-]+$/.test(remote) ? remote : shellQuote(remote);
+    });
     let output;
     try {
       output = await adb.run(['-s', serial, 'shell', 'stat', '-c', '%s', ...remotePaths]);

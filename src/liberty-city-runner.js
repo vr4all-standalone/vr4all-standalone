@@ -55,7 +55,7 @@ async function validateLibertyInput({ gamePackage, serial, acceptSdkLicenses = f
 }
 
 function checkedRelease(release) {
-  if (release?.stale || !/^v\d+\.\d+\.\d+-setup\.\d+$/.test(release?.tag || '')) throw new Error('Choose a current official Liberty City VR setup release');
+  if (release?.stale || !/^v\d+\.\d+\.\d+-setup\.\d+$/.test(release?.tag || '')) throw new Error('The compatible Liberty City VR setup kit could not be confirmed. The creator’s current standalone releases use the Universal Launcher.');
   const assetName = `Liberty-City-VR-${release.tag.slice(1)}-Windows-PCVR-x64.zip`;
   if (release.assetName !== assetName || release.downloadUrl !== `https://github.com/kornacious/liberty-city-vr/releases/download/${release.tag}/${assetName}`)
     throw new Error('The Liberty City VR installer must come from the official creator release');

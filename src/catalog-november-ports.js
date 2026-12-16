@@ -23,7 +23,8 @@ const novemberPorts = [
     id: 'liberty-city-vr', title: 'GTA III: Liberty City VR', gameName: 'Grand Theft Auto III', series: 'kornacious', category: 'PC', color: '#d5a35a',
     description: 'Grand Theft Auto III in native standalone VR on Quest 3, built from your own PC game or original US Xbox disc.',
     projectUrl: 'https://github.com/kornacious/liberty-city-vr',
-    source: { repo: 'kornacious/liberty-city-vr', assetPattern: '^Liberty-City-VR-[0-9][\\w.-]*-Windows-PCVR-x64\\.zip$' },
+    // Later releases split the standalone launcher from their PCVR ZIP.
+    source: { repo: 'kornacious/liberty-city-vr', releasePattern: ' v0\\.9\\.5-setup\\.2$', assetPattern: '^Liberty-City-VR-0\\.9\\.5-setup\\.2-Windows-PCVR-x64\\.zip$' },
     releaseKind: 'installer',
     personalBuild: {
       specialInstaller: true, gameLabel: 'Owned GTA III PC game folder, archive, or US Xbox ISO',
@@ -33,7 +34,7 @@ const novemberPorts = [
       processDescription: 'VR4ALL downloads the creator’s verified Windows kit, builds a personal Quest APK from your game files, and installs the APK and game data to your selected Quest 3. First build downloads several GB of tools; keep the PC build folder for future updates.',
     },
     data: [],
-    guidance: 'Quest 3 is the creator’s supported standalone headset. Quest 3S and Quest 2 are not documented as supported. Connect one authorized Quest 3; provide your own complete PC game or original US Xbox disc. The build may need Android SDK packages and explicit license acceptance.',
+    guidance: 'VR4ALL uses the creator’s v0.9.5 setup kit for Quest 3. Connect one authorized Quest 3 and add your owned files. For newer standalone releases, use the creator’s Universal Launcher from the project page.',
     afterInstall: 'Launch Liberty City VR under Unknown Sources. Your saved game and other installed variant remain managed by the creator’s installer.',
   },
   {
@@ -169,7 +170,7 @@ const novemberPorts = [
     projectUrl: 'https://github.com/bearstonem/openmohaa-vr',
     source: { repo: 'bearstonem/openmohaa-vr', assetPattern: '^openmohaa-vr-quest3-[0-9.]+\\.apk$' },
     data: [
-      { id: 'game', label: 'Owned Allied Assault main folder', kind: 'directory', destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/', requiredEntries: ['pak0.pk3'], note: 'Choose the complete retail main folder. On a fresh install, launch the Quest app once so it creates its files directory before transferring.' },
+      { id: 'game', label: 'Owned Allied Assault main folder', kind: 'directory', destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/', requiredEntries: ['pak0.pk3'], note: 'Choose the complete retail main folder with all its PK3 archives and any loose sound folder. VR4ALL checks the transferred WAV files if your copy includes them.' },
       { id: 'config', label: 'Creator autoexec.cfg from the same release', kind: 'file', extensions: ['.cfg'], destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/autoexec.cfg', note: 'Download autoexec.cfg from the creator’s release beside the APK. It provides the current lighting workaround and normal startup menu.' },
     ],
     guidance: 'The current 0.2.0 Quest 3 build is a prerelease. Both your original main folder and the matching creator autoexec.cfg are required; install once, open the app, then transfer. Other Quest models and full campaign coverage are unverified.',

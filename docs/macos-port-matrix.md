@@ -216,9 +216,15 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `redriver-vr-enhanced` | REDRIVER: VR ENHANCED | direct APK plus owned PlayStation disc images | Yes | Eligible; untested | Transfer both US Driver 2 discs, then import them on Quest. |
 | `borderlands-2-vr-standalone` | Borderlands 2 VR Standalone | direct APK plus optional owned Steam VR folder | Yes | Eligible; untested | Test USB transfer and the port’s on-headset Steam download. |
 | `timesplitters-2-vr` | TimeSplitters 2 VR | direct APK plus owned Xbox ISO or extracted folder | Yes | Eligible; untested | Test both transfers and the first build on Quest. |
-| `open-ac` | Open AC | locally built APK plus owned Assetto Corsa starter content | With a local APK | With a local APK; untested | Verify the first-launch folder picker, Abarth 500, and Magione. |
+| `open-ac` | Open AC | in-app source build or local APK plus owned Assetto Corsa starter content | Git, Android SDK and JDK required | Git, Android SDK and JDK required; untested | Verify the native build, first-launch folder picker, Abarth 500, and Magione. |
 | `mareshinequest` | Mareshine Quest | direct APK plus USA Super Mario Sunshine ISO | Yes | Eligible; untested | Check disc auto-detection on Quest. |
 | `splatquest` | SplatQuest | in-app Windows build with EU Splatoon base and update | Creator builder | Creator builder | Follow the official release for Linux and Mac downloads. |
 | `questgp` | OpenGP Quest | in-app Windows compiler or local APK, plus USA arcade discs | With a local APK | With a local APK; untested | Test setup for one and both games on Quest. |
 | `m64plus-quest` | M64Plus Quest | direct APK | Yes | Eligible; untested | Check first launch and import of owned cartridges. |
 | `timesplitters-future-perfect-vr` | TimeSplitters: Future Perfect VR | direct APK plus owned Xbox ISO or extracted disc | Yes | Eligible; untested | Test both transfer routes and first launch on Quest 3. |
+| `simpsons-hit-run-diorama-mr` | The Simpsons: Hit & Run Diorama MR | creator Windows installer and owned PC files | No | Creator setup | The installer prepares the passthrough effects. |
+| `sm64-diorama-mr` | Super Mario 64 Diorama MR | direct APK plus owned USA Z64 | Yes | Eligible; untested | Check first launch with the verified ROM and passthrough. |
+| `galaxy-diorama-mr` | Super Mario Galaxy Diorama MR | creator Python converter plus owned Wii disc | Python and DolphinTool | Eligible; untested | Test the matching APK, conversion and transfer to its separate package. |
+| `flatout-2-vr` | FlatOut 2 VR | direct APK plus owned Steam or GOG files | Yes | Eligible; untested | Check on-headset import and detect readiness after import. |
+| `cod4-vrports` | Call of Duty 4: Modern Warfare VR | creator setup | No | Creator setup | Verify APK feed and data requirements before enabling an integrated route. |
+| `paper-mario-online-vr` | Paper Mario 64 Online VR | creator setup | No | Creator setup | Identify a verified APK feed for the online build. |

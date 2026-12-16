@@ -10,7 +10,7 @@ const { findOnPath } = require('./find-tool');
 const { runLogged } = require('./run-logged');
 
 const packageId = 'com.galaxy.quest';
-const remoteGame = '/sdcard/Android/data/com.galaxy.quest/files/game';
+const dioramaPackageId = 'com.galateainteractive.galaxyquest.tabletopmr';
 const discExtensions = new Set(['.iso', '.rvz', '.wbfs']);
 const gib = 1024n ** 3n;
 const retryableTransfer = /broken pipe|no response|device offline|connection reset|transport.*error|protocol fault|timed? out/i;
@@ -89,7 +89,7 @@ async function gamePartition(folder) {
 }
 
 async function findDolphinTool({ platform = process.platform, home = os.homedir(), findTool = findOnPath, stat = fs.stat } = {}) {
-  const onPath = findTool(['dolphin-tool', 'DolphinTool']);
+  const onPath = findTool(platform === 'win32' ? ['DolphinTool.exe', 'dolphin-tool.exe'] : ['dolphin-tool', 'DolphinTool']);
   if (onPath || platform !== 'darwin') return onPath;
   for (const appRoot of ['/Applications', path.posix.join(home, 'Applications')]) {
     const candidate = path.posix.join(appRoot, 'Dolphin.app', 'Contents', 'Helpers', 'dolphin-tool');
@@ -103,7 +103,7 @@ async function convertWithCookScript(zipPath, source, output, onLog, { work, fin
   platform = process.platform, home = os.homedir(), stat = fs.stat } = {}) {
   await extractPlayerZip(zipPath, path.join(work, 'converter'));
   const cook = await findRecipeFile(path.join(work, 'converter'), 'tools/cook/cook.py');
-  const python = findTool(['python3', 'python']);
+  const python = findTool(platform === 'win32' ? ['python.exe', 'python3.exe'] : ['python3', 'python']);
   const probe = python && await runner(python, ['-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'], { timeoutMs: 60000 });
   if (probe?.code !== 0) throw new Error('GalaxyQuest conversion needs Python 3.8 or newer (python3).');
   let folder = source;
@@ -111,7 +111,9 @@ async function convertWithCookScript(zipPath, source, output, onLog, { work, fin
     const dolphinTool = await findDolphinTool({ platform, home, findTool, stat });
     if (!dolphinTool) throw new Error(platform === 'darwin'
       ? 'Disc images need Dolphin on Mac with its dolphin-tool helper. Install the current Dolphin.app in Applications, or choose an extracted disc folder from Dolphin.'
-      : 'Disc images need dolphin-tool on Linux (Arch: pacman -S dolphin-emu-tool). Or choose the disc folder extracted with Dolphin.');
+      : platform === 'win32'
+        ? 'Disc images need DolphinTool on PATH. You can also choose a disc folder already extracted with Dolphin.'
+        : 'Disc images need dolphin-tool on Linux (Arch: pacman -S dolphin-emu-tool). Or choose the disc folder extracted with Dolphin.');
     folder = path.join(work, 'extracted');
     onLog('Extracting the disc image with dolphin-tool...');
     const extracted = await runner(dolphinTool, ['extract', '-i', source, '-o', folder, '--gameonly', '--quiet'], { cwd: work, timeoutMs: 30 * 60 * 1000, onLine: onLog });
@@ -131,17 +133,19 @@ async function convertWithCookScript(zipPath, source, output, onLog, { work, fin
 
 async function installGalaxyQuest(input) {
   const { apkPath, converterPath, gamePath, serial, adb, workRoot, onLog = () => {}, inspectApk = inspectApkPackage, convert } = input || {};
+  const targetPackage = input?.diorama ? dioramaPackageId : packageId;
+  const remoteGame = '/sdcard/Android/data/' + targetPackage + '/files/game';
   if (!/^[A-Za-z0-9._:-]+$/.test(serial || '') || !adb?.run) throw new Error('Choose a connected Quest');
   if (!(await fs.stat(apkPath).catch(() => null))?.isFile()) throw new Error('Official GalaxyQuest APK is unavailable');
-  if (await inspectApk(apkPath, adb.getPath?.()) !== packageId) throw new Error('APK is not the official GalaxyQuest Quest package');
+  if (await inspectApk(apkPath, adb.getPath?.()) !== targetPackage) throw new Error('APK is not the official GalaxyQuest Quest package for ' + targetPackage);
   await validateGalaxyInput(gamePath, !gamePath);
   if (!gamePath) {
     onLog('Updating GalaxyQuest APK; existing converted game files stay on the headset.');
     await adb.run(['-s', serial, 'install', '--no-incremental', '-r', apkPath]);
-    return { packageId, updatedOnly: true };
+    return { packageId: targetPackage, updatedOnly: true };
   }
   const converterKind = (await fs.stat(converterPath).catch(() => null))?.isFile() ? path.extname(converterPath).toLowerCase() : '';
-  if (converterKind !== '.exe' && converterKind !== '.zip') throw new Error('Official GalaxyQuest converter is unavailable');
+  if (converterKind !== '.zip' && (input?.diorama || converterKind !== '.exe')) throw new Error('Official GalaxyQuest converter is unavailable');
   if (!workRoot || !path.isAbsolute(workRoot)) throw new Error('Choose a writable conversion workspace');
   await fs.mkdir(workRoot, { recursive: true });
   const work = await fs.mkdtemp(path.join(workRoot, 'vr4all-player-'));
@@ -183,7 +187,7 @@ async function installGalaxyQuest(input) {
     } finally {
       await adb.run(['-s', serial, 'shell', 'rm', '-f', remoteArchive]).catch(() => {});
     }
-    return { packageId, updatedOnly: false, files: summary.files };
+    return { packageId: targetPackage, updatedOnly: false, files: summary.files };
   } finally {
     await removeWork(work, workRoot);
   }
