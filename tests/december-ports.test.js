@@ -13,6 +13,35 @@ const { fixWindowsClangDriver } = require('../src/open-ac-build');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
 
+test('Urban Assault selects Quest releases independently of newer desktop downloads and accepts optional local data', async () => {
+  const game = catalog.get('ua-reforged-vr');
+  assert.equal(game.source.repo, 'ameliaaura/uareforged');
+  assert.equal(game.verifyApkHash, true);
+  assert.equal(packages[game.id], 'io.github.ameliaaura.uareforged.vr');
+  assert.equal(game.art, '/art/ua-reforged-vr.webp');
+  assert.equal(game.video.originalGame, true);
+  for (const os of ['win32', 'linux', 'darwin']) assert.equal(platformSupport(game, os).supported, true);
+  const release = (version, name) => ({
+    tag_name: 'v' + version, published_at: '2026-11-0' + version.split('.').pop() + 'T12:00:00Z',
+    assets: [{ name, browser_download_url: 'https://github.com/ameliaaura/uareforged/releases/download/v' + version + '/' + name }],
+  });
+  const apkPath = 'UA-Reforged-VR-0.9.2-Quest3.apk';
+  const desktop = release('0.9.3', 'UA-Reforged-0.9.3-Windows-Setup.exe');
+  const quest = release('0.9.2', apkPath);
+  assert.equal(selectRelease([desktop], game.source), null);
+  assert.equal(selectRelease([desktop, quest], game.source)?.assetName, apkPath);
+  assert.equal(selectRelease([quest, release('0.9.4', 'UA-Reforged-VR-0.9.4-Quest3.apk')], game.source)?.tag, 'v0.9.4');
+  const input = { serial: 'TEST3', apkPath, files: {} };
+  assert.deepEqual(buildInstallPlan(game, input).map(s => s.args), [['-s', 'TEST3', 'install', '-r', apkPath]]);
+  const offline = buildInstallPlan(game, { ...input, files: { game: '/tmp/ua' }, directoryEntries: { game: ['DATA', 'LEVELS'] } });
+  assert.deepEqual(offline.filter(s => s.args.includes('push')).map(s => s.args.at(-1)),
+    Array(2).fill('/sdcard/Android/data/io.github.ameliaaura.uareforged.vr/files/ua/'));
+  const adb = { run: async args => args.includes('dumpsys') ? 'versionName=0.9.2' : 'package:io.github.ameliaaura.uareforged.vr' };
+  const info = (await inspectDevice(adb, input.serial, [game]))[game.id];
+  assert.equal(info.versionName, '0.9.2');
+  assert.equal(info.versionComparable, true);
+});
+
 test('MitaXR installs the standalone MiSide launcher on the selected Quest and excludes cache tools from updates', async () => {
   const game = catalog.get('mitaxr');
   assert.equal(game.gameName, 'MiSide');
@@ -235,9 +264,14 @@ test('TimeSplitters 2 installs the creator Quest APK from either owned Xbox disc
   const game = catalog.get('timesplitters-2-vr');
   assert.ok(game);
   assert.equal(packages[game.id], 'org.ts2vr.timesplitters2');
-  const asset = 'ts2vr-1.1.8.apk';
-  const release = { tag_name: 'v1.1.8', assets: [{ name: asset, browser_download_url: `https://github.com/koolandfresh/TimeSplitters-2-VR/releases/download/v1.1.8/${asset}` }] };
-  assert.equal(selectRelease([release], game.source)?.assetName, asset);
+  assert.equal(game.video.youtubeId, '24HWY3KSzQ8');
+  const release = (version, ...names) => ({ tag_name: 'v' + version, assets: names.map(name => ({
+    name, browser_download_url: 'https://github.com/koolandfresh/TimeSplitters-2-VR/releases/download/v' + version + '/' + name,
+  })) });
+  const linked = release('1.1.13', 'ts2vr-1.1.13.apk');
+  assert.equal(selectRelease([linked], game.source)?.assetName, 'ts2vr-1.1.13.apk');
+  const mixed = release('1.2.1', 'ts2vr-pc-1.2.1-windows-x86_64.zip', 'ts2vr-1.2.1.apk');
+  assert.equal(selectRelease([mixed], game.source)?.assetName, 'ts2vr-1.2.1.apk');
   const input = { serial: 'Quest', apkPath: '/tmp/ts2.apk' };
   assert.throws(() => buildInstallPlan(game, input), /Select one of/);
   const disc = buildInstallPlan(game, { ...input, files: { disc: '/tmp/game.xiso' } });

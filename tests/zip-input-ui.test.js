@@ -754,6 +754,12 @@ test('existing Time Crisis families still show the installed port ahead of their
   assert.equal(vm.runInContext('cardProfile(ports[0]).id', context), 'time-crisis-vr');
 });
 
+test('Urban Assault is available before choosing its optional PC game folder', () => {
+  const { context } = appHarness();
+  context.ua = getCatalog().find(game => game.id === 'ua-reforged-vr');
+  assert.match(vm.runInContext('releaseLabel(ua)', context), /INSTALL AVAILABLE/);
+});
+
 test('all five self-contained Quest APK cards say Install available before installation', () => {
   const { context } = appHarness();
   const catalog = getCatalog();
@@ -840,7 +846,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 11), ['mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 12), ['ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

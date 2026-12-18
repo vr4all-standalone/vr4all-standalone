@@ -229,3 +229,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `cod4-vrports` | Call of Duty 4: Modern Warfare VR | creator setup | No | Creator setup | Verify APK feed and data requirements before enabling an integrated route. |
 | `paper-mario-online-vr` | Paper Mario 64 Online VR | creator setup | No | Creator setup | Identify a verified APK feed for the online build. |
 | `mitaxr` | MiSide VR (MitaXR) | direct APK | Yes | Eligible, untested | Verify Steam download and startup on the headset. |
+| `ua-reforged-vr` | Urban Assault (UA Reforged VR) | Quest APK and optional PC game folder | Yes | Eligible, untested | Test the first launch download and the offline folder on Quest 3. |

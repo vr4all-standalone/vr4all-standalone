@@ -487,8 +487,9 @@ function createApp(options = {}) {
     const entries = await fs.readdir(local, { withFileTypes: true });
     if (!entries.length) throw new Error(`${item.label || item.id} folder is empty`);
     if (entries.some((entry) => entry.isSymbolicLink())) throw new Error(`${item.label || item.id} folder contains a link; choose a regular folder`);
-    const names = new Map(entries.map((entry) => [item.lowercaseCopy ? entry.name.toLowerCase() : entry.name, entry]));
-    const getEntry = (name) => names.get(item.lowercaseCopy ? name.toLowerCase() : name);
+    const entryKey = (name) => item.lowercaseCopy || item.caseInsensitiveEntries ? name.toLowerCase() : name;
+    const names = new Map(entries.map((entry) => [entryKey(entry.name), entry]));
+    const getEntry = (name) => names.get(entryKey(name));
     const missing = (item.requiredEntries || []).filter((name) => !getEntry(name)?.isFile());
     if (missing.length) throw new Error(`${item.label || item.id} is missing ${missing.join(', ')}`);
     const missingExtensions = (item.requiredExtensions || []).filter((extension) => !entries.some((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(extension.toLowerCase())));

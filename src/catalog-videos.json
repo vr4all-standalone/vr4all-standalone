@@ -18,7 +18,7 @@
   "black-vr": { "youtubeId": "xVwFgBVxQNE" },
   "borderlands-2-vr-standalone": { "youtubeId": "US2YLpywPp8", "originalGame": true },
   "open-ac": { "youtubeId": "TDFN-E30jhU", "originalGame": true },
-  "timesplitters-2-vr": { "youtubeId": "Ew1Ql9Etcx8", "originalGame": true },
+  "timesplitters-2-vr": { "youtubeId": "24HWY3KSzQ8" },
   "timesplitters-future-perfect-vr": { "youtubeId": "nIw_Q2fux-4", "originalGame": true },
   "mareshinequest": { "youtubeId": "PDgIuFgFs0Q", "originalGame": true },
   "splatquest": { "youtubeId": "8L54s2m1dPs", "originalGame": true },
@@ -221,5 +221,6 @@
   "cod4-vrports": { "youtubeId": "LhuIjNSg7Gg", "originalGame": true },
   "paper-mario-online-vr": { "youtubeId": "mZU9sbtU0mc", "originalGame": true },
   "flatout-2-vr": { "youtubeId": "i9d1CuZZBIE" },
-  "mitaxr": { "youtubeId": "r-bgCU8a5CM", "originalGame": true }
+  "mitaxr": { "youtubeId": "r-bgCU8a5CM", "originalGame": true },
+  "ua-reforged-vr": { "youtubeId": "sg0zA4EQeqQ", "originalGame": true }
 }

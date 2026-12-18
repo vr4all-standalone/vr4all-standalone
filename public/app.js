@@ -414,7 +414,7 @@ function isAvailableForInstall(game) {
   if (game.support?.supported === false) return false;
   if (game.personalBuild) return hasBuildInputs(game);
   if (game.communityDownload || isPreviewOnly(game)) return false;
-  return canPrepareWithoutLocalFiles(game) || installType(game) === 'apk-included' && !game.manualRelease || hasLocalInstallFile(game);
+  return canPrepareWithoutLocalFiles(game) || (installType(game) === 'apk-included' || game.headsetDownload) && !game.manualRelease || hasLocalInstallFile(game);
 }
 function matchesScope(game) {
   if (state.libraryScope === 'all') return true;
@@ -465,7 +465,7 @@ function releaseLabel(game, status = cardStatus(game)) {
   if (onHeadset) return '<span class="status-pill installed">VERSION UNVERIFIED</span>';
   if (state.releaseErrors[game.id]) return '<span class="status-pill local">CHECK FAILED</span>';
   if (release?.stale) return '<span class="status-pill local">CACHED RELEASE</span>';
-  if (installType(game) === 'apk-included') return '<span class="status-pill staged">INSTALL AVAILABLE</span>';
+  if (installType(game) === 'apk-included' || game.headsetDownload) return '<span class="status-pill staged">INSTALL AVAILABLE</span>';
   if (game.communityDownload) return '<span class="status-pill local">COMMUNITY BETA</span>';
   if (honeydewSource(source) || source.provider === 'pinned') return `<span class="status-pill">${release ? 'CREATOR RELEASE' : 'CREATOR LINKED'}</span>`;
   if (source.provider === 'gitlab') return `<span class="status-pill">${release ? 'GITLAB RELEASE' : 'GITLAB LINKED'}</span>`;
@@ -729,7 +729,9 @@ function renderExistingFilesNote() {
   const game = selectedGame();
   if (!note || !game) return;
   const installed = state.deviceLibrary[state.selectedSerial]?.[game.id];
-  note.textContent = canPrepareWithoutLocalFiles(game)
+  note.textContent = game.headsetDownload
+    ? 'The PC folder is optional. Leave it blank to download the game on first launch or keep your existing headset files.'
+    : canPrepareWithoutLocalFiles(game)
     ? installed?.dataReady
       ? 'Game files were found on this Quest. Updates run the creator’s setup again to refresh the app and companion files while preserving your saves and settings. Local game folders are optional.'
       : 'No local game files are required. The creator’s setup can download and prepare the required data automatically. Optional game folders can be added below.'

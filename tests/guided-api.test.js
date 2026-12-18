@@ -31,6 +31,22 @@ async function settledJob(app, id) {
   throw new Error('Job did not settle');
 }
 
+test('Urban Assault validates the optional game directories without changing their case', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-ua-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const app = createApp({ settingsPath: path.join(root, 'settings.json') });
+  const game = path.join(root, 'Urban Assault');
+  for (const dir of ['Data/set1', 'Data/SCRIPTS', 'Data/Sounds', 'levels/single']) {
+    await fs.mkdir(path.join(game, dir), { recursive: true });
+  }
+  const validate = () => request(app, 'POST', '/api/validate-file', { gameId: 'ua-reforged-vr', itemId: 'game', path: game });
+  const missing = await validate();
+  assert.equal(missing.status, 400);
+  assert.match(missing.body.error, /world\.ini/i);
+  await fs.writeFile(path.join(game, 'Data', 'WORLD.INI'), 'fixture');
+  assert.equal((await validate()).status, 200);
+});
+
 test('the community APK cannot be requested as an unattended download', async () => {
   const app = createApp({ adb: { listDevices: async () => { throw new Error('Should not reach the headset'); } } });
   const response = await request(app, 'POST', '/api/install', { gameId: 'lsd-vr-beta', serial: 'QA', apkMode: 'github', files: {} });

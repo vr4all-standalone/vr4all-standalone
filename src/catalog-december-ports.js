@@ -5,6 +5,22 @@ const flatoutImport = '/sdcard/Android/media/io.github.flatout2.quest/Import';
 
 const decemberPorts = [
   {
+    id: 'ua-reforged-vr', title: 'Urban Assault (UA Reforged VR)', gameName: 'Urban Assault',
+    series: 'ameliaaura', category: 'PC', color: '#e7b452',
+    description: 'Command the battlefield from a tabletop map or jump into a vehicle in this standalone VR edition of Urban Assault (1998).',
+    projectUrl: 'https://github.com/ameliaaura/uareforged',
+    source: { repo: 'ameliaaura/uareforged', assetPattern: '^UA-Reforged-VR-\\d+\\.\\d+\\.\\d+-Quest3\\.apk$' },
+    verifyApkHash: true, headsetDownload: true,
+    data: [{ id: 'game', label: 'Optional Urban Assault PC game folder', kind: 'directory', optional: true,
+      destination: '/sdcard/Android/data/io.github.ameliaaura.uareforged.vr/files/ua/',
+      caseInsensitiveEntries: true, requiredDirectories: ['DATA', 'LEVELS'],
+      requiredNestedEntries: { DATA: ['world.ini', 'SET1', 'SCRIPTS', 'SOUNDS'], LEVELS: ['SINGLE'] },
+      copyRequirement: 'Urban Assault (1998) PC game folder with DATA and LEVELS, optional for UA Reforged VR',
+      note: 'Leave blank to download the game on your headset, or choose the complete PC installation containing DATA and LEVELS.' }],
+    guidance: 'VR4ALL installs the Quest APK directly. The creator targets Quest 3. Quest 3S is untested and Quest 2 is unsupported.',
+    afterInstall: 'Open UA Reforged VR in Unknown Sources. Choose Get the game over Wi-Fi, or Check again if you transferred your PC folder. The Reforge pack for Quest is optional.',
+  },
+  {
     id: 'mitaxr', title: 'MiSide VR (MitaXR)', gameName: 'MiSide',
     series: 'alferiko', category: 'PC', color: '#e05192',
     description: 'Explore Mita’s world in standalone VR with Touch controls. Requires your own Steam copy of MiSide.',
@@ -95,7 +111,7 @@ const decemberPorts = [
   {
     id: 'timesplitters-2-vr', title: 'TimeSplitters 2 VR', gameName: 'TimeSplitters 2',
     series: 'koolandfresh', category: 'Xbox', color: '#df9b46',
-    description: 'Standalone Quest VR port of the original Xbox shooter with stereo rendering, motion controls, and room-scale movement. The creator tested mainly on Quest 3.',
+    description: 'Play the Xbox shooter in standalone VR with motion controls and System Link multiplayer with Quest and PC players. The creator lists Quest 2 and Quest 3, with most testing on Quest 3.',
     projectUrl: 'https://github.com/koolandfresh/TimeSplitters-2-VR',
     source: { repo: 'koolandfresh/TimeSplitters-2-VR', assetPattern: '^ts2vr-\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.-]+)?\\.apk$' },
     verifyApkHash: true,
@@ -109,8 +125,8 @@ const decemberPorts = [
         copyRequirement: 'TimeSplitters 2 (USA) extracted original Xbox disc, default.xbe SHA-1 3ec95fe3ae9e7794d83a5b489ad8583f352e0c18',
         note: 'Choose the complete disc folder containing default.xbe and the game files. Leave this blank if you provide an ISO or XISO.' },
     ],
-    guidance: 'Use the USA Xbox release. VR4ALL installs the Quest APK and copies your disc. The headset checks the game revision and builds it from your files on first launch and after updates. Keep the original files on the headset for future rebuilds.',
-    afterInstall: 'Open TimeSplitters 2 VR from Unknown Sources. If prompted, allow file access and select the copy in Downloads. Leave the headset awake during the first build.',
+    guidance: 'Use the USA Xbox disc. PAL discs are unsupported. VR4ALL downloads the Quest APK and copies your ISO, XISO or extracted folder to Downloads. Keep that copy on your headset for future builds.',
+    afterInstall: 'Open TimeSplitters 2 VR from Unknown Sources, allow file access and select your copy in Downloads. The first build takes a few minutes. Click both sticks to open the VR menu.',
   },
   {
     id: 'open-ac', title: 'Open AC', gameName: 'Assetto Corsa (Open AC)',
@@ -282,6 +298,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'ua-reforged-vr': ['PC', 'Strategy'],
   mitaxr: ['PC', 'Horror'],
   splatquest: ['Wii U', 'Shooter'],
   questgp: ['Arcade', 'Racing'],
