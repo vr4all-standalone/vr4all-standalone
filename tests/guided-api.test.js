@@ -216,6 +216,9 @@ test('Vice City accepts one owned game folder and builds only for the selected Q
     assert.equal(job.status, 'success', job.error);
     assert.equal(calls[0].serial, 'Q3B');
     assert.equal(calls[0].gamePackage, gamePackage);
+    const saved = JSON.parse(await fs.readFile(path.join(root, 'settings.json'), 'utf8'));
+    assert.equal(saved.installed.Q3B['vice-city-vr'].sourceCommit, 'a'.repeat(40));
+    assert.equal(saved.jobHistory.find(entry => entry.id === job.id)?.status, 'success');
     assert.equal(await fs.readFile(path.join(calls[0].gamePackage, 'models', 'gta3.img'), 'utf8'), 'owned fixture');
   } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true }); }
 });

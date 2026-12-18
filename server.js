@@ -802,6 +802,7 @@ function createApp(options = {}) {
     const log = (message) => { job.log.push(String(message).slice(0, 500)); if (job.log.length > 150) job.log.shift(); job.updatedAt = new Date().toISOString(); };
     job.status = 'running';
     let convertedGame = null;
+    let finalStatus = 'error';
     try {
       if (game.id === 'rdr1-vr') job.internetStatus = (await checkRdrInternet(adb, input.serial, log)).status;
       if (game.id === 'vice-city-vr' && ['.7z', '.rar'].includes(path.extname(input.gamePackage).toLowerCase())) {
@@ -840,14 +841,19 @@ function createApp(options = {}) {
         log('Verified the separate Diorama MR package on the selected Quest.');
       }
       job.sourceCommit = kit.sha;
-      job.status = 'success';
       log('Author build and Quest installation completed. Start the game on the headset to confirm it plays.');
       if (game.afterInstall) { job.afterInstall = game.afterInstall; log(game.afterInstall); }
       settings.installed[input.serial] ||= {};
       settings.installed[input.serial][game.id] = { at: new Date().toISOString(), sourceCommit: kit.sha, ...(kit.packageId ? { packageId: kit.packageId } : {}), ...(kit.tag ? { tag: kit.tag } : {}) };
       await saveSettings();
-    } catch (error) { job.status = 'error'; job.error = error.message; log(`Error: ${error.message}`); }
-    finally { if (convertedGame) await removeConversionDirectory(convertedGame.directory, path.dirname(convertedGame.directory));  busyBuildGames.delete(game.id); await rememberFinishedJob(job); }
+      finalStatus = 'success';
+    } catch (error) { job.error = error.message; log(`Error: ${error.message}`); }
+    finally {
+      if (convertedGame) await removeConversionDirectory(convertedGame.directory, path.dirname(convertedGame.directory));
+      busyBuildGames.delete(game.id);
+      job.status = finalStatus;
+      await rememberFinishedJob(job);
+    }
   }
 
   async function runBioShockJob(job, game, input) {

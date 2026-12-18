@@ -166,6 +166,14 @@ test('Liberty City card queues its own installer and records the official build 
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const gamePackage = await ownedPcFolder(root);
   const calls = [];
+  // Reproduce a slow settings write while the UI is polling the job.
+  const writeFile = fs.writeFile;
+  t.mock.method(fs, 'writeFile', async (file, data, ...args) => {
+    if (file === path.join(root, 'settings.json') && String(data).includes('v0.9.5-setup.2')) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return writeFile(file, data, ...args);
+  });
   const app = createApp({ platform: 'win32', settingsPath: path.join(root, 'settings.json'),
     adb: { listDevices: async () => [{ serial: 'QUEST3', state: 'device' }] },
     releases: { latest: async () => ({ tag: 'v0.9.5-setup.2' }) },
@@ -191,6 +199,9 @@ test('Liberty City card queues its own installer and records the official build 
   assert.equal(calls[0].serial, 'QUEST3');
   assert.equal(calls[0].acceptSdkLicenses, true);
   assert.equal(calls[0].workspaceRoot, path.join(root, 'builds', 'liberty-city-vr'));
+  const saved = JSON.parse(await fs.readFile(path.join(root, 'settings.json'), 'utf8'));
+  assert.equal(saved.installed.QUEST3['liberty-city-vr'].tag, 'v0.9.5-setup.2');
+  assert.equal(saved.jobHistory.find(entry => entry.id === job.id)?.status, 'success');
 });
 
 test('Liberty City is ready only when the Quest has a complete PC or Xbox variant', async () => {
