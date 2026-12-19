@@ -38,7 +38,7 @@ async function verifyAndRepair(adb, serial, localRoot, remoteRoot, roots, files,
   await verifyRequiredRemoteFiles(adb, serial, localRoot, remoteRoot, retry);
 }
 
-async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, directories, log = () => {}, requiredPaths = []) {
+async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, directories, log = () => {}, requiredPaths = [], { pushWholeTree = false } = {}) {
   const prefix = ['-s', serial];
   const destinations = [];
   const copies = [];
@@ -50,6 +50,9 @@ async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, 
     if (!stat.isDirectory()) throw new Error(`Selected game files need a regular ${name} directory`);
     destinations.push(remote);
     const entries = await fs.readdir(local, { recursive: true, withFileTypes: true });
+    // Mafia has over 9,000 loose sounds. Push the directory once, then check and
+    // repair missing files individually as for the other Quest data transfers.
+    if (pushWholeTree) copies.push({ label: name, file: local, to: remoteRoot });
     for (const entry of entries) {
       if (/[\\\u0000-\u001f\u007f]/.test(entry.name)) throw new Error('Unsupported character in game file name');
       if (!entry.isFile() && !entry.isDirectory()) throw new Error(`The selected game folder contains a link or unsupported file: ${entry.name}`);
@@ -59,7 +62,7 @@ async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, 
       } else {
         files.push(path.posix.join(name, ...relative));
       }
-      if (entry.parentPath === local) copies.push({ label: `${name}/${entry.name}`, file: path.join(local, entry.name), to: remote + '/' });
+      if (!pushWholeTree && entry.parentPath === local) copies.push({ label: `${name}/${entry.name}`, file: path.join(local, entry.name), to: remote + '/' });
     }
   }
 

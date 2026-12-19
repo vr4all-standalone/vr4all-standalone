@@ -337,7 +337,9 @@ function versionStatus(game) {
     return completed.tag === release.tag ? 'status-current' : 'status-update';
   }
   if (game.id === 'bully-vr' && release && !release.stale && completed?.packageId === device.packageId && completed.tag) {
-    if (release.verifiedSerial === state.selectedSerial && release.installedApkMatchesRelease === true) return 'status-current';
+    if (release.verifiedSerial === state.selectedSerial && typeof release.installedApkMatchesRelease === 'boolean') {
+      return release.installedApkMatchesRelease ? 'status-current' : 'status-update';
+    }
     return completed.tag === release.tag ? 'status-current' : 'status-update';
   }
   if (release && !release.stale && release.verifiedSerial === state.selectedSerial && release.installedApkMatchesRelease === true) return 'status-current';

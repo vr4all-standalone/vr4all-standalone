@@ -22,13 +22,82 @@ function request(app, method, url, payload) {
   });
 }
 
-async function settledJob(app, id) {
-  for (let tries = 0; tries < 40; tries++) {
+async function settledJob(app, id, attempts = 40) {
+  for (let tries = 0; tries < attempts; tries++) {
     const response = await request(app, 'GET', `/api/jobs/${id}`);
     if (!['queued', 'running'].includes(response.body?.job?.status)) return response.body.job;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   throw new Error('Job did not settle');
+}
+
+for (const gameId of ['stalker-cop-vr', 'mafia-vr']) {
+  test(gameId + ' checks PC data and installs through the app on only the selected Quest', async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-pc-'));
+    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    const mafia = gameId === 'mafia-vr';
+    const outer = path.join(root, 'PC');
+    const folder = mafia ? path.join(outer, 'Mafia') : outer;
+    const item = getCatalog().find(g => g.id === gameId).data[0];
+    const apk = path.join(root, 'test.apk');
+    const write = async (relative, content = 'fixture') => {
+      const file = path.join(folder, relative);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, content);
+    };
+    for (const name of [...item.requiredEntries, ...item.requiredPaths]) await write(name);
+    await write('_userdata/user.ltx');
+    const calls = [];
+    const app = createApp({ settingsPath: path.join(root, 'settings.json'),
+      adb: { listDevices: async () => ['QA', 'QB'].map(serial => ({ serial, state: 'device' })),
+        run: async args => {
+          calls.push(args);
+          if (args.includes('find')) return '7 ' + item.destination + 'sounds/00010010.wav\n'; // lost OGG must be retried
+          if (args.includes('stat')) return args.slice(6).map(() => '7').join('\n');
+          return args[2] === 'install' ? 'Success' : '';
+        } },
+      inspectApkPackage: async () => require('../src/device-library').packages[gameId],
+      releases: { latest: async () => ({ tag: 'v0.1.0', assetName: 'test.apk' }), download: async () => apk },
+    });
+    const post = () => request(app, 'POST', '/api/install', { gameId, serial: 'QB', apkMode: 'github', files: { game: outer } });
+    if (mafia) {
+      const assets = path.join(root, 'assets');
+      await fs.mkdir(assets);
+      const sha256 = require('node:crypto').createHash('sha256').update('fixture').digest('hex');
+      const modules = item.requiredEntries.filter(name => /\.(exe|dll)$/i.test(name)).map(file => ({ file, sha256 }));
+      const steam = Object.fromEntries(item.requiredEntries.map(name => [name, [7]]));
+      await fs.writeFile(path.join(assets, 'modules.json'), JSON.stringify(modules));
+      await fs.writeFile(path.join(assets, 'steam.json'), JSON.stringify({ ...steam, wav: [1], ogg: [1] }));
+      await runFile(sevenZipBinary(), ['a', '-tzip', apk, 'assets'], { cwd: root });
+      await write('Game.exe', 'different');
+      const bad = await post();
+      assert.equal(bad.status, 202, bad.body.error);
+      const failed = await settledJob(app, bad.body.job.id, 500);
+      assert.equal(failed.status, 'error');
+      assert.match(failed.error, /Game.exe/);
+      await write('Game.exe');
+    } else {
+      await fs.writeFile(apk, 'test');
+      await write('localization/xefis_movies.db');
+      const missing = await post();
+      assert.equal(missing.status, 400);
+      assert.match(missing.body.error, /language pack/);
+      await write('localization/xenglish.db');
+    }
+    assert.ok(!calls.some(args => args[2] === 'install'));
+    const response = await post();
+    assert.equal(response.status, 202, response.body.error);
+    const job = await settledJob(app, response.body.job.id, 500);
+    assert.equal(job.status, 'success', job.error);
+    assert.ok(calls.every(args => args[1] === 'QB'));
+    const pushes = calls.filter(args => args[2] === 'push');
+    assert.ok(pushes.some(args => args.at(-1) === item.destination));
+    assert.ok(!pushes.some(args => args.at(-2).includes('_userdata')));
+    if (mafia) {
+      assert.equal(pushes.filter(args => args.at(-2) === path.join(folder, 'sounds')).length, 1);
+      assert.ok(pushes.some(args => args.at(-1) === item.destination + 'sounds/MUSIC/01 - Main Theme.ogg'));
+    } else assert.ok(calls.some(args => args.includes('stat') && args.includes('/sdcard/stalker_cop/localization/xenglish.db')));
+  });
 }
 
 test('Urban Assault validates the optional game directories without changing their case', async (t) => {

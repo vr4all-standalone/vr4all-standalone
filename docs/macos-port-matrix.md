@@ -230,3 +230,5 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `paper-mario-online-vr` | Paper Mario 64 Online VR | creator setup | No | Creator setup | Identify a verified APK feed for the online build. |
 | `mitaxr` | MiSide VR (MitaXR) | direct APK | Yes | Eligible, untested | Verify Steam download and startup on the headset. |
 | `ua-reforged-vr` | Urban Assault (UA Reforged VR) | Quest APK and optional PC game folder | Yes | Eligible, untested | Test the first launch download and the offline folder on Quest 3. |
+| `stalker-cop-vr` | S.T.A.L.K.E.R. Call of Pripyat VR | Quest APK and PC 1.6.02 data | Yes | Eligible, untested | Check language detection and first launch on a Quest 3S. |
+| `mafia-vr` | Mafia VR | Quest APK and Steam 1.2 data | Yes | Eligible, untested | Check direct USB transfer of the Steam folder and audio on Quest 2 or 3. |

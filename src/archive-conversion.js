@@ -4,6 +4,7 @@ const os = require('node:os');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { findOnPath } = require('./find-tool');
+const { isStalkerVoice } = require('./required-paths');
 
 const runFile = promisify(execFile);
 const archiveExtensions = new Set(['.7z', '.rar']);
@@ -137,7 +138,14 @@ function directoryRoot(entries, item) {
     if (!matches.length) throw new Error(requiredPaths.length
       ? `${item.label || 'Game archive'} is missing one or more required game files (${requiredPaths.length} checked)`
       : `${item.label || 'Game archive'} is missing ${[...requiredFiles, ...requiredFolders, ...requiredExtensions].join(', ')}`);
-    return matches.sort((a, b) => a.length - b.length)[0];
+    const root = matches.sort((a, b) => a.length - b.length)[0];
+    if (item.requireStalkerVoice) {
+      const prefix = (root ? root + '/' : '') + 'localization/';
+      if (!entries.some(e => !e.directory && e.size > 0 && e.name.startsWith(prefix) && isStalkerVoice(e.name.slice(prefix.length)))) {
+        throw new Error('Call of Pripyat needs a language pack in localization (x*.db).');
+      }
+    }
+    return root;
   }
   const roots = new Set(names.map((name) => name.split('/')[0]));
   if (roots.size !== 1) return '';

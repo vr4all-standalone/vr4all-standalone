@@ -16,7 +16,7 @@
 - South Park VR: [creator banner](https://github.com/VistaLargaGames/South-Park-Quest-VR/blob/main/banner.jpg).
 - Mario 64 MR: now uses the creator's gameplay clip still described above.
 - LSD: Dream Emulator: [original PlayStation cover](https://en.wikipedia.org/wiki/LSD:_Dream_Emulator).
-- Bully VR: [original Bully cover](https://en.wikipedia.org/wiki/Bully_(video_game)).
+- Bully VR uses the [original Bully cover](https://en.wikipedia.org/wiki/Bully_(video_game)) and [StoniVR’s Quest footage](https://www.youtube.com/watch?v=Vj30T8IvGJU).
 - Little Big Adventure 2 VR: [creator Quest port image](https://github.com/simsas-experiments/lba2-classic-quest/blob/main/docs/images/quest-port.jpg).
 - Xonotic VR: [official Xonotic screenshot](https://xonotic.org/images/).
 - PrimedGun Echoes: [original Metroid Prime 2 cover](https://en.wikipedia.org/wiki/Metroid_Prime_2:_Echoes).
@@ -257,6 +257,8 @@ These images identify the ports and original games. Rights remain with their res
 - Borderlands 2 VR Standalone uses [CharlieBear31’s port banner](https://github.com/Charliebear31/borderlands2-vr-standalone/blob/v0.3/docs/banner.png).
 - TimeSplitters 2 VR uses [koolandfresh’s port artwork](https://github.com/koolandfresh/TimeSplitters-2-VR/blob/v1.1.8/release/android/icon.png) and a [Quest 3 gameplay preview](https://www.youtube.com/watch?v=24HWY3KSzQ8).
 - Urban Assault uses [ameliaaura’s UA Reforged banner](https://github.com/ameliaaura/uareforged/blob/v0.9.2/docs/media/banner.webp). Its preview shows [the original PC game](https://www.youtube.com/watch?v=sg0zA4EQeqQ).
+- S.T.A.L.K.E.R. Call of Pripyat uses the [Steam header](https://cdn.cloudflare.steamstatic.com/steam/apps/41700/header.jpg) and [related VR footage](https://www.youtube.com/watch?v=kcGZX1VSG1Y). The preview is not confirmed as the standalone build.
+- Mafia uses the [original Steam header](https://cdn.cloudflare.steamstatic.com/steam/apps/40990/header.jpg) and [Evgeny Zobnin’s Quest footage](https://www.youtube.com/watch?v=io8E9F4fD0o).
 - Open AC uses [the publisher’s Assetto Corsa Steam header](https://store.steampowered.com/app/244210/Assetto_Corsa/).
 - Mareshine Quest uses [the Mareshine project logo](https://github.com/Trastorillo/mareshinequest/blob/v2.5.1-quest/android/app/src/main/res/drawable-nodpi/mareshine_logo.webp).
 - SplatQuest uses [the creator’s squid VR artwork](https://github.com/cpstest-tech/SplatQuest/blob/v0.1.2/website/assets/squid-vr.webp).

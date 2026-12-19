@@ -43,7 +43,7 @@
   "silent-scope-vr": { "youtubeId": "u2KXT71UqwI", "originalGame": true },
   "bioshock-vr": { "youtubeId": "0ErOYFb3Atc" },
   "bomberman-hero-vr": { "youtubeId": "58m7nHRhGhk", "originalGame": true },
-  "bully-vr": { "youtubeId": "yqkynwFs9Hs", "originalGame": true },
+  "bully-vr": { "youtubeId": "Vj30T8IvGJU" },
   "carnevil-vr": { "youtubeId": "bqyUFgN5OUU" },
   "citravr": { "youtubeId": "vMBsdsAICSY" },
   "cnc-generals-xr": { "youtubeId": "BYddTICZH9g" },
@@ -222,5 +222,7 @@
   "paper-mario-online-vr": { "youtubeId": "mZU9sbtU0mc", "originalGame": true },
   "flatout-2-vr": { "youtubeId": "i9d1CuZZBIE" },
   "mitaxr": { "youtubeId": "r-bgCU8a5CM", "originalGame": true },
-  "ua-reforged-vr": { "youtubeId": "sg0zA4EQeqQ", "originalGame": true }
+  "ua-reforged-vr": { "youtubeId": "sg0zA4EQeqQ", "originalGame": true },
+  "stalker-cop-vr": { "youtubeId": "kcGZX1VSG1Y", "relatedFootage": true },
+  "mafia-vr": { "youtubeId": "io8E9F4fD0o" }
 }

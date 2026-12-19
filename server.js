@@ -17,7 +17,8 @@ const { parseDeviceStorage } = require('./src/device-storage');
 const { inspectDevice, packages } = require('./src/device-library');
 const { verifyGameFile } = require('./src/file-verification');
 const { verifyPushedFile, verifyRequiredRemoteFiles } = require('./src/transfer-verification');
-const { missingLocalRequiredPaths } = require('./src/required-paths');
+const { missingLocalRequiredPaths, stalkerVoicePath } = require('./src/required-paths');
+const { mafiaGameRoot, verifyMafiaData } = require('./src/mafia-data');
 const { stageLowercaseDirectory } = require('./src/lowercase-directory');
 const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data');
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
@@ -316,7 +317,7 @@ function createApp(options = {}) {
   }
   async function rememberInput(game, key, source) {
     if (!source) return source;
-    if (!localPathKey(game, key) || !await localPathAvailable(game, key, source)) throw new Error(`Choose valid ${key} game files`);
+    if (!localPathKey(game, key) || !await localPathAvailable(game, key, source, { explain: true })) throw new Error(`Choose valid ${key} game files`);
     const resolved = path.resolve(source);
     const temporary = uploadedFiles.has(source);
     if (!temporary) await rememberLocalPath(game, key, resolved);
@@ -352,7 +353,7 @@ function createApp(options = {}) {
     try { return await action(prepared.path); }
     finally { if (prepared.directory) await removeConversionDirectory(prepared.directory, options.tempRoot || os.tmpdir()); }
   }
-  async function localPathAvailable(game, key, local) {
+  async function localPathAvailable(game, key, local, { explain = false } = {}) {
     const stat = await fs.stat(local).catch(() => null);
     if (!stat) return false;
     if (game.id === 'mario64mr' && key === 'gamePackage') return Boolean(await marioInputValidator({ gamePackage: local, serial: 'saved' }).catch(() => null));
@@ -388,6 +389,10 @@ function createApp(options = {}) {
       || ['.zip', '.7z', '.rar'].includes(path.extname(local).toLowerCase()) && Boolean(await inspectSingleFileArchive(localApkInput, local).catch(() => null)));
     const item = game.data.find((entry) => entry.id === key);
     if (!item) return false;
+    if (['stalker-cop-vr', 'mafia-vr', 'bully-vr'].includes(game.id)) {
+      const check = validateLocalItem(game, item, local).then(() => true);
+      return explain ? check : check.catch(() => false);
+    }
     if (game.id === 'wipeout-vr' && key === 'gameData' && stat.isFile() && isWipeoutDisc(local)) {
       return Boolean(await inspectWipeoutDisc(local, buildWorkRoot()).catch(() => null));
     }
@@ -484,6 +489,7 @@ function createApp(options = {}) {
       const inspected = await inspectDirectoryArchive(item, local, { maxEntries: item.maxArchiveEntries });
       return { verification: { level: 'archive', message: `Archive contains ${inspected.files} game files; identity and edition are not independently verified` }, entries: null, path: local };
     }
+    if (game.id === 'mafia-vr') local = await mafiaGameRoot(local);
     const entries = await fs.readdir(local, { withFileTypes: true });
     if (!entries.length) throw new Error(`${item.label || item.id} folder is empty`);
     if (entries.some((entry) => entry.isSymbolicLink())) throw new Error(`${item.label || item.id} folder contains a link; choose a regular folder`);
@@ -510,6 +516,10 @@ function createApp(options = {}) {
     }
     const missingPaths = await missingLocalRequiredPaths(local, item.requiredPaths);
     if (missingPaths.length) throw new Error(`${item.label || item.id} is missing ${missingPaths.slice(0, 3).join(', ')}${missingPaths.length > 3 ? ` and ${missingPaths.length - 3} more files` : ''}`);
+    if (item.requireStalkerVoice) {
+      await stalkerVoicePath(local);
+      if (!(await fs.stat(path.join(local, getEntry('fsgame.ltx').name))).size) throw new Error('Call of Pripyat has an empty fsgame.ltx.');
+    }
     if (game.id === 'quake-vr-unleashed') {
       const { message } = await verifyQuakeUnleashedPaks(local);
       return { verification: { level: 'format', message }, entries: entries.map((entry) => entry.name), path: local };
@@ -517,7 +527,9 @@ function createApp(options = {}) {
     const message = item.requiredEntries?.length || item.requiredDirectories?.length
       ? `Found ${(item.requiredEntries || []).length} required game files, ${(item.requiredDirectories || []).length} asset folders, and ${(item.requiredPaths || []).length} checked paths; their identity and edition are not independently verified`
       : `Folder found with ${entries.length} item${entries.length === 1 ? '' : 's'}; game contents are not independently verified`;
-    return { verification: { level: 'directory', message }, entries: entries.map((entry) => entry.name), path: local };
+    const namesToCopy = entries.map((entry) => entry.name);
+    return { verification: { level: 'directory', message }, entries: game.id === 'stalker-cop-vr'
+      ? namesToCopy.filter(name => !/^_userda[rt]a$/i.test(name)) : namesToCopy, path: local };
   }
   async function validateLocalApk(game, local) {
     if (typeof local !== 'string' || !local) throw new Error('Select an APK file');
@@ -698,7 +710,12 @@ function createApp(options = {}) {
       }
       const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac'].includes(game.id) ? { ...game, data: [] } : game;
       const originalEntries = input.directoryEntries?.game;
-      const sound = game.id === 'openmohaa-vr' && originalEntries?.find((name) => name.toLowerCase() === 'sound');
+      const mafia = game.id === 'mafia-vr' && input.files?.game;
+      if (mafia) {
+        log('Checking Mafia Steam 1.2 modules, archives, movies and audio counts against the Quest APK...');
+        await verifyMafiaData(input.files.game, apkPath, game.data[0]);
+      }
+      const sound = mafia ? 'sounds' : game.id === 'openmohaa-vr' && originalEntries?.find((name) => name.toLowerCase() === 'sound');
       const directoryEntries = sound ? { ...input.directoryEntries, game: originalEntries.filter((name) => name !== sound) } : input.directoryEntries;
       const plan = buildInstallPlan(planGame, { serial: input.serial, apkPath, files: input.files || {}, directoryEntries, reuseExistingData: input.reuseExistingData });
       if (input.reuseExistingData && !Object.values(input.files || {}).some(Boolean)) log('Keeping existing game files on the headset.');
@@ -739,7 +756,22 @@ function createApp(options = {}) {
       if (game.id === 'battlefront-1-2-vr' && input.files?.game) {
         await transferBattlefrontData(adb, input.serial, input.files.game, game.data[0], log);
       }
-      if (sound) {
+      if (game.id === 'stalker-cop-vr' && input.files?.game) {
+        const item = game.data[0];
+        const config = originalEntries.find(name => name.toLowerCase() === 'fsgame.ltx');
+        const voice = await stalkerVoicePath(input.files.game);
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, [config, ...item.requiredPaths, voice]);
+        log('Verified Call of Pripyat game databases and language pack on the headset.');
+      }
+      if (mafia) {
+        const item = game.data[0];
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);
+        const audio = await transferQuestDataDirectories(adb, input.serial, input.files.game, item.destination,
+          ['sounds'], log, item.requiredPaths, { pushWholeTree: true });
+        const root = item.destination.slice(0, -1);
+        await adb.run(['-s', input.serial, 'shell', 'if [ -O ' + root + ' ]; then chmod 755 ' + root + '; fi']);
+        log('Verified the Mafia game files and ' + audio.length + ' audio files on the headset.');
+      } else if (sound) {
         const folder = game.data.find((item) => item.id === 'game').destination;
         const copied = await transferQuestDataDirectories(adb, input.serial, input.files.game, folder, [sound], log);
         const waves = copied.filter((file) => /\.wav$/i.test(file));

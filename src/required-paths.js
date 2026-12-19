@@ -26,4 +26,19 @@ async function missingLocalRequiredPaths(root, requiredPaths = []) {
   return checks.filter(Boolean);
 }
 
-module.exports = { missingLocalRequiredPaths };
+// GameFolder.java needs at least one localization database besides the movies.
+function isStalkerVoice(name) {
+  return /^x[^/\\\u0000-\u001f]*\.db$/.test(name) && name !== 'xefis_movies.db';
+}
+
+async function stalkerVoicePath(root) {
+  const files = await fs.readdir(path.join(root, 'localization'), { withFileTypes: true });
+  for (const file of files) {
+    if (!file.isFile() || !isStalkerVoice(file.name)) continue;
+    const relative = 'localization/' + file.name;
+    if (!(await missingLocalRequiredPaths(root, [relative])).length) return relative;
+  }
+  throw new Error('Call of Pripyat needs a language pack in localization (x*.db). The movie database alone is insufficient.');
+}
+
+module.exports = { missingLocalRequiredPaths, isStalkerVoice, stalkerVoicePath };

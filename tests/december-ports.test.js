@@ -13,6 +13,64 @@ const { fixWindowsClangDriver } = require('../src/open-ac-build');
 
 const catalog = new Map(getCatalog().map((game) => [game.id, game]));
 
+test('Call of Pripyat, Mafia and Bully use their Quest APKs and retain the Bully card', () => {
+  const cases = [
+    ['stalker-cop-vr', 'org.openxray', 'v0.1.0-alpha.1', 'CoPVR-Quest-Alpha1.apk'],
+    ['mafia-vr', 'io.github.thefamilia.quest', 'v0.1.0', 'TheFamilia-Quest-v0.1.0-arm64-v8a.apk'],
+    ['bully-vr', 'org.dolphinemu.dolphinemu.quest.bully.recover2', 'v0.0.1-r40', 'BullyVR-RecoveryPlus-r40.apk'],
+  ];
+  for (const [id, pkg, tag, apkPath] of cases) {
+    const game = catalog.get(id);
+    assert.equal(packages[id], pkg);
+    assert.equal(getCatalog().filter(g => g.source?.repo === game.source.repo).length, 1);
+    assert.ok(game.art.endsWith('.jpg') && game.video.youtubeId);
+    for (const platform of ['win32', 'linux', 'darwin']) assert.equal(platformSupport(game, platform).supported, true);
+    const release = (day, ...names) => ({ tag_name: tag, published_at: '2026-12-' + day + 'T12:00:00Z',
+      assets: names.map(name => ({ name, browser_download_url: game.projectUrl + '/releases/download/' + tag + '/' + name })) });
+    const selected = selectRelease([release(17, apkPath + '.sha256', 'BullyVR-Demo.apk', 'desktop.zip'),
+      release(16, apkPath), release(15, 'BullyVR-0.0.1-test.apk')], game.source);
+    assert.equal(selected.assetName, apkPath);
+    const input = { serial: 'QA', apkPath, files: {} };
+    assert.throws(() => buildInstallPlan(game, input), /Select/);
+    assert.deepEqual(buildInstallPlan(game, { ...input, reuseExistingData: true }).map(s => s.args),
+      [['-s', 'QA', 'install', '-r', apkPath]]);
+  }
+});
+
+test('Bully checks the US Wii disc before transfer', async t => {
+  const game = catalog.get('bully-vr');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-bully-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const disc = path.join(dir, 'game.iso');
+  const header = Buffer.alloc(64);
+  header.write('RB7P54');
+  header.writeUInt32BE(0x5d1c9ea3, 24);
+  await fs.writeFile(disc, header);
+  await assert.rejects(verifyGameFile(game, game.data[0], disc), /RB7E54/);
+  header.write('RB7E54');
+  await fs.writeFile(disc, header);
+  assert.equal((await verifyGameFile(game, game.data[0], disc)).level, 'title');
+});
+
+test('PC game scan checks the launcher files and ignores a movies-only localization folder', async () => {
+  for (const id of ['stalker-cop-vr', 'mafia-vr']) {
+    const game = catalog.get(id);
+    let voice = false, complete = true;
+    const adb = { run: async args => {
+      if (args.includes('pm')) return 'package:' + packages[id];
+      if (args.includes('ls')) return args.at(-1).endsWith('localization') ? 'xefis_movies.db' + (voice ? '\nxenglish.db' : '') : 'FSGAME.LTX';
+      if (args.includes('stat')) return args.slice(6).map((_, i) => i || complete ? 7 : 0).join('\n');
+      return 'versionName=0.1.0';
+    } };
+    const ready = async () => (await inspectDevice(adb, 'QA', [game]))[id].dataReady;
+    if (id === 'stalker-cop-vr') assert.equal(await ready(), false);
+    voice = true;
+    assert.equal(await ready(), true);
+    complete = false;
+    assert.equal(await ready(), false);
+  }
+});
+
 test('Urban Assault selects Quest releases independently of newer desktop downloads and accepts optional local data', async () => {
   const game = catalog.get('ua-reforged-vr');
   assert.equal(game.source.repo, 'ameliaaura/uareforged');

@@ -2,8 +2,45 @@ const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-u
 
 const galateaReleases = 'galateainteractive/Diorama-MR-Mods-Releases';
 const flatoutImport = '/sdcard/Android/media/io.github.flatout2.quest/Import';
+const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
+  ...'123456789ac'.split('').map(part => 'a' + part + '.dta'),
+  'intro.avi', 'intro.bik', 'logo1.avi', 'logo1.bik', 'logo2.avi', 'logo2.bik', 'Logo3.bik'];
 
 const decemberPorts = [
+  {
+    id: 'stalker-cop-vr', title: 'S.T.A.L.K.E.R.: Call of Pripyat VR', gameName: 'S.T.A.L.K.E.R.: Call of Pripyat',
+    series: 'zondy1i', category: 'PC', color: '#b9a368',
+    description: 'Explore the Zone in standalone STALKER VR with manual reloads and a wrist PDA. The creator tested this early alpha on Quest 3S.',
+    projectUrl: 'https://github.com/zondy1i/stalker-cop-vr-quest',
+    source: { repo: 'zondy1i/stalker-cop-vr-quest', assetPattern: '^CoPVR-Quest(?:[-_.][a-z0-9.-]+)?\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Call of Pripyat 1.6.02 PC game folder', kind: 'directory',
+      destination: '/sdcard/stalker_cop/', caseInsensitiveEntries: true, requiredEntries: ['fsgame.ltx'], requireStalkerVoice: true,
+      requiredDirectories: ['resources', 'levels', 'patches', 'localization'],
+      requiredPaths: ['resources/configs.db', ...[0, 1, 2, 3, 4].map(n => 'resources/resources.db' + n),
+        'levels/levels.db0', 'levels/levels.db1', 'patches/xpatch_02.db', 'localization/base_sounds.db'],
+      copyRequirement: 'S.T.A.L.K.E.R.: Call of Pripyat PC 1.6.02 original game folder with fsgame.ltx and a voice pack',
+      note: 'Choose your installed 1.6.02 game folder with fsgame.ltx, resources, levels, patches and localization. Keep a language pack installed.' }],
+    guidance: 'VR4ALL installs the Quest APK and copies your PC game to stalker_cop. The alpha may drop frames or crash.',
+    afterInstall: 'Open S.T.A.L.K.E.R. CoP VR in Unknown Sources. Choose Allow access, grant file access and return to the launcher. Select stalker_cop if prompted, then Play in VR.',
+  },
+  {
+    id: 'mafia-vr', title: 'Mafia VR', gameName: 'Mafia: The City of Lost Heaven',
+    series: 'zobnin', category: 'PC', color: '#db5549',
+    description: 'Drive through Lost Heaven and aim with Touch controls in the original 2002 Mafia. The creator supports Quest 2 and Quest 3.',
+    projectUrl: 'https://github.com/zobnin/mafia-vr',
+    source: { repo: 'zobnin/mafia-vr', assetPattern: '^TheFamilia-Quest-v\\d+\\.\\d+\\.\\d+-arm64-v8a\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Mafia (2002) Steam 1.2 game folder', kind: 'directory',
+      destination: '/sdcard/Android/data/io.github.thefamilia.quest/files/data/',
+      requiredEntries: mafiaFiles, requiredDirectories: ['sounds'], maxArchiveEntries: 15000,
+      requiredPaths: ['sounds/00010010.wav', 'sounds/MUSIC/01 - Main Theme.ogg'],
+      copyEntries: [...mafiaFiles, 'sounds'],
+      copyRequirement: 'Mafia: The City of Lost Heaven (2002) original Steam 1.2 PC game folder with Game.exe, .dta archives and sounds',
+      note: 'Choose your original Steam installation with Game.exe, .dta archives, movies and sounds. The Definitive Edition is incompatible.' }],
+    guidance: 'VR4ALL checks the Steam 1.2 files against the Quest APK and transfers them directly. The creator has tested part of the campaign.',
+    afterInstall: 'Open Mafia VR under Unknown Sources. The launcher detects the copied game files automatically. Select Play in VR if prompted.',
+  },
   {
     id: 'ua-reforged-vr', title: 'Urban Assault (UA Reforged VR)', gameName: 'Urban Assault',
     series: 'ameliaaura', category: 'PC', color: '#e7b452',
@@ -298,6 +335,8 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'stalker-cop-vr': ['PC', 'Shooter'],
+  'mafia-vr': ['PC', 'Adventure'],
   'ua-reforged-vr': ['PC', 'Strategy'],
   mitaxr: ['PC', 'Horror'],
   splatquest: ['Wii U', 'Shooter'],

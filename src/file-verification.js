@@ -106,6 +106,12 @@ async function verifyGameFile(game, item, file) {
     if ((await fs.stat(file)).size !== 16) throw new Error('Wii common-key.bin must be exactly 16 bytes');
     return { level: 'size', message: 'Wii common-key.bin has the required 16-byte length; key validity is checked by the port on launch' };
   }
+  if (game.id === 'bully-vr' && item.id === 'disc') {
+    if (bytes.toString('ascii', 0, 6) !== 'RB7E54' || bytes.length < 28 || bytes.readUInt32BE(24) !== 0x5d1c9ea3) {
+      throw new Error('Bully VR requires the USA Scholarship Edition Wii ISO (RB7E54).');
+    }
+    return { level: 'title', message: 'Bully US Wii disc header matches RB7E54. The full disc has not been checked.' };
+  }
   if (game.id === 'umbrella-chronicles-vr' && item.id === 'disc') {
     const wbfs = extension === '.wbfs';
     const offset = wbfs ? 512 : 0;

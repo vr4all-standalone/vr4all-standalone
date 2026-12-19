@@ -1,8 +1,12 @@
 // Read-only probes for catalogued ports on the selected Android headset.
 const path = require('node:path').posix;
 const { zeroAdRemoteRoot, zeroAdRequiredPaths } = require('./zero-ad-data');
+const { isStalkerVoice } = require('./required-paths');
+const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'stalker-cop-vr': 'org.openxray',
+  'mafia-vr': 'io.github.thefamilia.quest',
   'ua-reforged-vr': 'io.github.ameliaaura.uareforged.vr',
   mitaxr: 'com.miside.quest',
   mareshinequest: 'io.github.them3dium.mareshine.quest',
@@ -263,6 +267,21 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'stalker-cop-vr' || game.id === 'mafia-vr') {
+      const item = game.data[0];
+      const files = [...item.requiredPaths];
+      if (item.requireStalkerVoice) {
+        const config = (await list(item.destination)).find(name => name.toLowerCase() === 'fsgame.ltx');
+        const voice = (await list(item.destination + 'localization')).find(isStalkerVoice);
+        if (!config || !voice) return false;
+        files.push(config, 'localization/' + voice);
+      } else files.push(...item.requiredEntries);
+      // One stat request for the launcher checks, without listing thousands of WAVs.
+      const sizes = await adb.run(['-s', serial, 'shell', 'stat', '-c', '%s',
+        ...files.map(name => shellQuote(item.destination + name))]).catch(() => '');
+      const lines = sizes.trim().split(/\r?\n/);
+      return lines.length === files.length && lines.every(size => /^\d+$/.test(size) && Number(size) > 0);
+    }
     if (game.id === 'wakerquest' && (await list('/sdcard/Android/data/io.github.wakerquest/files')).includes('GZLP01.iso')) return true;
     if (game.id === 'splatquest') {
       const root = '/sdcard/Android/data/com.cpstest.splatquest/files';
