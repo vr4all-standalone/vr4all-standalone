@@ -9,12 +9,30 @@ Use **Install VR4ALL on headset** in the VR4ALL desktop app or sideload the sign
 **VR4ALL Quest updates itself when opened.** It checks this repository, downloads a newer release and verifies the checksum, version and signing key before installation. Approve any Quest prompt. If Quest closes VR4ALL during the update, reopen it from Unknown Sources. Games update separately when you choose **Update all**.
 
 - **Install games → Ready to install** lists 26 games and seven emulator or runtime tools. No extra files are required to install them. Some entries are launchers or demos. Games may ask you to sign in or download content on first launch. Emulators require your own games.
-- **Install games → Needs PC** lists 177 other cards. Use the desktop installer to provide game files, build a port or finish setup.
+- **Install games → Install from phone · Experimental** connects to an Android phone over USB. Compatibility varies by phone and game edition.
+- **Install games → Needs PC** lists the desktop setup routes. A few of these also have a phone option.
 - **Update all** becomes available after the startup scan. You can also update a single game. VR4ALL processes one APK at a time, including installed companion apps. A shared package is checked once. You may be asked to allow installs from VR4ALL in the headset settings.
 
 The first catalog has 176 cards with a Quest update route and 34 that need a PC for updates. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
 
+## Install from phone · Experimental
+
+Use a USB-C data cable, unlock your Android phone and turn on USB debugging. Connect the phone directly to Quest. Choose **Install games → Install from phone → Scan phone**, allow USB access on the headset and approve debugging on the phone. If neither prompt appears, check the cable and set USB control on the phone to **Connected device** so the Quest acts as host. Keep both devices awake. Turn USB debugging off when finished.
+
+| Port | What works in this test build |
+| --- | --- |
+| Max Payne · Nightmare Edition | Install Max Payne Mobile 1.7 (64-bit, code 14) and download its OBB on the phone first. VR4ALL copies both to Quest Download and installs MP:N. Open MP:N and choose **Install selected**. |
+| Crazy Taxi | Put the [creator’s specified 6.0-80 APKM](https://github.com/Baywilly/Crazy-Taxi-VR-Standalone) in phone Download with its original filename, or use the patched `Crazy-Taxi-VR.apk`. Installed mobile splits alone are insufficient. |
+| Red Dead Redemption VR | To restore your own previously built VR version, place the complete signed `out` folder from the creator’s builder in `Download/VR4ALL/RDR/` on your phone. Only use builds you trust. Existing installs are left alone. |
+| Red Dead Redemption · Google Play or Netflix | Fresh builds need a computer. Export version 1.58.63226194. If world or audio files are private, supply your own `Download/VR4ALL/RDR/asset-packs/` on the phone. Incomplete sets are rejected. |
+| GTA San Andreas VR and Diorama MR | Export the Google Play 2.11.311 split set once for both. Both still need the separate audio pack and a desktop builder. |
+| Max Payne · mpvr | Export the 1.7 APK and OBB. Use desktop to transfer them to mpvr’s own app folder. |
+
+**Export** saves a verified folder in `Download/VR4ALL/` on Quest. Copy it to your computer and select those files in VR4ALL desktop. Phone-to-headset installs have not been tested end to end on a live phone. Do not share personal builds or game data.
+
 ## Privacy
+
+Phone scans check specific games and designated backup files after you approve debugging. The connection is read-only. Only selected files are copied to the headset. Game files stay local, and exports in Download remain until you remove them.
 
 VR4ALL checks for catalog package names locally. It requests release information and downloads from the hosting services for the relevant ports. Those services can see normal download requests. VR4ALL sends no device serial, app inventory or installation-success events to the project. GitHub reports aggregate release asset downloads.
 

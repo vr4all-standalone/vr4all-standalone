@@ -66,18 +66,33 @@ final class Installer {
                     return;
                 }
             }
+            installSet(ctx,pkg,java.util.Collections.singletonList(apk),update);
+        } finally {
+            source.delete();
+            if(apk!=source) apk.delete();
+        }
+    }
+    static void installSet(MainActivity ctx,String pkg,java.util.List<File> files,boolean update)throws Exception {
+        // PackageInstaller validates the base and all splits in one atomic session.
+            if(files.isEmpty()||files.size()>128)throw new IOException("Invalid package set");
+            if(!update && installed(ctx,pkg)!=null)throw new IOException("Already installed. Kept the existing app.");
             ctx.progress("Waiting for Quest installer…");
             PackageInstaller manager=ctx.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams p=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             p.setAppPackageName(pkg);
-            p.setSize(apk.length());
+            p.setSize(files.stream().mapToLong(File::length).sum());
             if(update && Build.VERSION.SDK_INT>=31)p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
             int id=manager.createSession(p);
             ctx.session=id;
             try (PackageInstaller.Session session=manager.openSession(id)) {
-                try (InputStream in=new FileInputStream(apk); OutputStream out=session.openWrite("base.apk",0,apk.length())) {
-                    Policy.copy(in,out,apk.length(),null);
-                    session.fsync(out);
+                for(int i=0;i<files.size();i++){
+                    File apk=files.get(i);
+                    String name=i==0?"base.apk":apk.getName();
+                    if(!name.matches(PhoneGame.APK))throw new IOException("Unexpected split name");
+                    try (InputStream in=new FileInputStream(apk); OutputStream out=session.openWrite(name,0,apk.length())) {
+                        Policy.copy(in,out,apk.length(),null);
+                        session.fsync(out);
+                    }
                 }
                 Intent result=new Intent(ctx,InstallResult.class).setAction("app.vr4all.quest.RESULT."+id);
                 int flags=PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0);
@@ -87,9 +102,5 @@ final class Installer {
                 ctx.abandon();
                 throw error;
             }
-        } finally {
-            source.delete();
-            if(apk!=source) apk.delete();
-        }
     }
 }

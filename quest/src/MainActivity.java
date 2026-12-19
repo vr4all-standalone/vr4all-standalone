@@ -19,10 +19,10 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class MainActivity extends Activity {
-    private static final int BG=0xff101216, PANEL=0xff1d2028, TEXT=0xfff5f5fa, MUTED=0xffb2b7c8,
+    static final int BG=0xff101216, PANEL=0xff1d2028, TEXT=0xfff5f5fa, MUTED=0xffb2b7c8,
         LILAC=0xffc6adff, GREEN=0xff99e2ba, GOLD=0xffffcf82, BLUE=0xff92cfff;
     private final ExecutorService network=Executors.newFixedThreadPool(4);
-    private final ExecutorService jobs=Executors.newSingleThreadExecutor();
+    final ExecutorService jobs=Executors.newSingleThreadExecutor();
     private final List<JSONObject> cards=new ArrayList<>();
     private final List<Task> pending=new ArrayList<>();
     private final List<String> issues=new ArrayList<>(), results=new ArrayList<>();
@@ -33,7 +33,11 @@ public final class MainActivity extends Activity {
     private boolean scanning, browsing, pc, waiting, busy;
     private String filter="";
     private TextView caption, status, storage;
-    private LinearLayout main, content, actions;
+    LinearLayout main, content, actions;
+    private PhonePanel phones;
+    private boolean phoneTab;
+    private Button tabPhone;
+    private EditText search;
     private ScrollView scroll;
     private Button update, install, tabReady, tabPc;
     private ProgressBar bar;
@@ -43,6 +47,11 @@ public final class MainActivity extends Activity {
         final String title, card;
         final boolean update;
         Releases.Asset asset;
+        PhoneAdb phone;
+        PhoneGame game;
+        boolean mpvr;
+        String hint="";
+        boolean exportOnly(){return game!=null&&(game.src.export()||mpvr);}
         Task(JSONObject c,JSONObject r,boolean update) {
             card=c.optString("id");
             rule=r;
@@ -111,12 +120,14 @@ public final class MainActivity extends Activity {
         scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
         add(main,scroll,-1,0,1,5);
         setContentView(main);
+        phones=new PhonePanel(this);
         home();scan();
     }
     private void space() {
         storage.setText(String.format(Locale.US,"%.1f GB free",getFilesDir().getUsableSpace()/1e9));
     }
     private void home() {
+        if(phoneTab){phones.leave();phoneTab=false;}
         browsing=false; actions.removeAllViews();
         LinearLayout controls=line(false);
         install=button("Install games",PANEL,v->browse());
@@ -126,18 +137,28 @@ public final class MainActivity extends Activity {
         caption=label("",14,MUTED,false);
         add(actions,caption,-1,-2,0,10);
         render();scroll.scrollTo(0,0);
+        if(!busy&&selfUpdate!=null)applySelfUpdate();
+    }
+    private void chooseTab(boolean computer,boolean phone){
+        if(phoneTab&&!phone)phones.leave();
+        pc=computer;phoneTab=phone;
+        search.setVisibility(phone?View.GONE:View.VISIBLE);
+        render();scroll.scrollTo(0,0);
+        if(!phoneTab)applySelfUpdate();
     }
     private void browse() {
         browsing=true;pc=false;filter="";
         actions.removeAllViews();
         LinearLayout tabs=line(false);
         add(tabs,button("‹ Back",PANEL,v->home()),-2,52,0,0);
-        tabReady=button("Ready to install",PANEL,v->{pc=false;render();scroll.scrollTo(0,0);});
-        tabPc=button("Needs PC",PANEL,v->{pc=true;render();scroll.scrollTo(0,0);});
+        tabReady=button("Ready to install",PANEL,v->chooseTab(false,false));
+        tabPc=button("Needs PC",PANEL,v->chooseTab(true,false));
         add(tabs,tabReady,0,52,1.25f,8);
         add(tabs,tabPc,0,52,1,8);
         add(actions,tabs,-1,-2,0,0);
-        EditText search=new EditText(this);
+        tabPhone=button("Install from phone   ·   Experimental",PANEL,v->chooseTab(false,true));
+        add(actions,tabPhone,-1,48,0,6);
+        search=new EditText(this);
         search.setSingleLine();search.setHint("Search games and tools");search.setTextSize(16);
         search.setHintTextColor(MUTED);search.setTextColor(TEXT);
         search.addTextChangedListener(new TextWatcher() {
@@ -148,7 +169,7 @@ public final class MainActivity extends Activity {
         add(actions,search,-1,48,0,4);
         render();scroll.scrollTo(0,0);
     }
-    private LinearLayout item(String name,String detail,int color) {
+    LinearLayout item(String name,String detail,int color) {
         LinearLayout row=line(false);
         row.setPadding(dp(15),dp(12),dp(15),dp(12));row.setBackground(box(PANEL));
         LinearLayout info=line(true);
@@ -158,18 +179,21 @@ public final class MainActivity extends Activity {
         add(content,row,-1,-2,0,8);
         return row;
     }
-    private void section(String text) { add(content,label(text,13,BLUE,true),-1,-2,0,14); }
+    void section(String text) { add(content,label(text,13,BLUE,true),-1,-2,0,14); }
     private boolean has(JSONObject c) {
         JSONArray a=c.optJSONArray("updates"), other=c.optJSONArray("pc");
         for(int i=0;i<a.length();i++)if(!a.optJSONObject(i).optBoolean("companion")&&installed.contains(a.optJSONObject(i).optString("pkg")))return true;
         for(int i=0;i<other.length();i++)if(installed.contains(other.optString(i)))return true;
         return false;
     }
-    private void render() {
+    boolean present(String pkg){return installed.contains(pkg)||Installer.installed(this,pkg)!=null;}
+    void render() {
         content.removeAllViews();space();
         bar.setVisibility(scanning||busy?View.VISIBLE:View.GONE);
         if(browsing) {
-            tabReady.setTextColor(pc?MUTED:LILAC);tabPc.setTextColor(pc?LILAC:MUTED);
+            tabReady.setTextColor(pc||phoneTab?MUTED:LILAC);tabPc.setTextColor(pc?LILAC:MUTED);
+            tabPhone.setTextColor(phoneTab?GOLD:TEXT);
+            if(phoneTab){phones.draw();return;}
             section(pc?"NEEDS PC   /   SET UP WITH VR4ALL DESKTOP":"READY TO INSTALL   /   NO EXTRA FILES");
             int count=0;boolean tools=false;
             for(JSONObject c:cards) {
@@ -179,6 +203,8 @@ public final class MainActivity extends Activity {
                 boolean present=has(c);
                 String detail=pc?(c.optJSONArray("updates").length()==0 ? "Needs PC for installs and updates" :
                     "Set up on PC first · Quest updates supported"):c.optString("note");
+                if(pc&&(c.optString("id").equals("max-payne-nightmare-vr")||c.optString("id").equals("crazy-taxi-vr")))
+                    detail="Also available from phone · Experimental";
                 LinearLayout row=item(c.optString("name"),detail,pc?MUTED:BLUE);
                 if(present)add(row,label("Installed",14,GREEN,true),-2,-2,0,8);
                 else if(!pc){
@@ -205,7 +231,11 @@ public final class MainActivity extends Activity {
             for(String message:results)add(content,label(message,15,TEXT,false),-1,-2,0,6);
         }
         if(busy) {
-            if(active!=null)item(active.title,queue.size()+" more in the queue",LILAC);
+            if(active!=null&&active.exportOnly())update.setText("Exporting…");
+            if(active!=null)item(active.title,active.game==null?queue.size()+" more in the queue":"Experimental phone transfer · Keep both devices awake.",LILAC);
+            if(active!=null&&active.game!=null&&session<0)add(content,button("Cancel transfer",PANEL,v->{
+                if(session<0&&active!=null&&active.game!=null)stopPhone();
+            }),-1,48,0,8);
             if(!queue.isEmpty())add(content,button("Stop after this app",PANEL,v->{queue.clear();render();}),-1,50,0,10);
             return;
         }
@@ -266,7 +296,7 @@ public final class MainActivity extends Activity {
     }
     private void applySelfUpdate(){
         // Never replace the process during a game install or a permission dialog.
-        if(!foreground || busy || selfUpdate==null || isFinishing() || isDestroyed())return;
+        if(!foreground || busy || phoneTab || selfUpdate==null || isFinishing() || isDestroyed())return;
         Task task=selfUpdate;
         selfUpdate=null;
         selfStatus="Updating "+task.title+". If Quest closes VR4ALL, open it again from Unknown Sources.";
@@ -350,12 +380,42 @@ public final class MainActivity extends Activity {
         if(rescan && !busy){rescan=false;scan();}
     }
     private boolean rescan;
+    private Future<?> phoneWork;
+    private void stopPhone(){
+        if(active!=null&&active.phone!=null){
+            Task stopping=active;
+            new Thread(()->PhonePanel.close(stopping.phone),"VR4ALL cancel phone").start();
+            if(phoneWork!=null)phoneWork.cancel(true);
+            if(!isFinishing()&&!isDestroyed())jobs.execute(()->runOnUiThread(()->{
+                if(active==stopping&&session<0)finished(false,"Transfer stopped");
+            }));
+        }
+    }
+    void startPhone(PhoneGame game,String title,boolean mpvr,PhoneAdb adb){
+        try{
+            if(busy||!phoneTab)throw new IOException("Finish the active operation first.");
+            JSONObject card=new JSONObject().put("name",title).put("id","phone-"+game.src);
+            JSONObject rule=new JSONObject();
+            if(game.src==PhoneGame.Source.MAX&&!mpvr){
+                for(JSONObject c:cards)if(c.optString("id").equals("max-payne-nightmare-vr")){
+                    JSONArray routes=c.getJSONArray("updates");
+                    for(int i=0;i<routes.length();i++)if(routes.getJSONObject(i).getString("id").equals("max-payne-nightmare-vr"))rule=routes.getJSONObject(i);
+                }
+                if(!rule.has("pkg"))throw new IOException("Missing Max Payne release.");
+            }else if(game.src==PhoneGame.Source.TAXI)rule.put("pkg","com.baywilly.crazytaxivr");
+            Task task=new Task(card,rule,false);
+            task.phone=adb;task.game=game;task.mpvr=mpvr;
+            begin(Collections.singletonList(task));
+        }catch(Exception e){PhonePanel.close(adb);results.clear();results.add(error(e));home();}
+    }
     private void begin(List<Task> tasks) {
         if(busy || tasks.isEmpty())return;
         queue.addAll(tasks);busy=true;
         if(!tasks.get(0).card.equals("vr4all-quest"))results.clear();
         home();
-        if(!getPackageManager().canRequestPackageInstalls()){
+        Task first=tasks.get(0);
+        boolean onlyFiles=first.exportOnly()||(first.game!=null&&first.game.src==PhoneGame.Source.MAX&&present(first.rule.optString("pkg")));
+        if(!onlyFiles&&!getPackageManager().canRequestPackageInstalls()){
             waiting=true;
             status.setText("Allow VR4ALL to install apps, then return here.");
             try {
@@ -373,7 +433,7 @@ public final class MainActivity extends Activity {
         if(request==42&&waiting){
             waiting=false;
             if(getPackageManager().canRequestPackageInstalls())next();
-            else {queue.clear();results.add("Install permission wasn’t granted. Use VR4ALL on PC if Quest settings don’t offer it.");next();}
+            else {for(Task t:queue)PhonePanel.close(t.phone);queue.clear();results.add("Install permission wasn’t granted. Use VR4ALL on PC if Quest settings don’t offer it.");next();}
         }
     }
     private void next(){
@@ -389,6 +449,15 @@ public final class MainActivity extends Activity {
         Task task=active;
         bar.setIndeterminate(true);
         status.setText("Preparing "+task.title+"…");render();
+        if(task.game!=null){
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            phoneWork=jobs.submit(()->{
+                try(PhoneAdb phone=task.phone;PhoneTransfer transfer=new PhoneTransfer(this,task.game)){
+                    transfer.run(task);
+                }catch(Exception e){runOnUiThread(()->{if(active==task)finished(false,error(e));});}
+            });
+            return;
+        }
         jobs.execute(()->{
             try {
                 if(task.asset==null)task.asset=Releases.latest(task.rule);
@@ -402,7 +471,12 @@ public final class MainActivity extends Activity {
         if(active==null||isDestroyed())return;
         session=-1;
         results.add((ok?"✓ ":"• ")+active.title+" · "+(message==null?"Installation failed":message));
-        if(ok)installed.add(active.rule.optString("pkg"));
+        if(active.game!=null){
+            phoneWork=null;
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if(!active.hint.isEmpty())results.add(ok?active.hint:"Game files remain in Download. Retry the MP:N installation.");
+        }
+        if(ok&&active.rule.has("pkg"))installed.add(active.rule.optString("pkg"));
         if("Cancelled".equals(message))queue.clear();
         next();
     }
@@ -419,6 +493,9 @@ public final class MainActivity extends Activity {
         else super.onBackPressed();
     }
     @Override protected void onDestroy(){
+        if(phones!=null)phones.destroy();
+        if(active!=null&&active.phone!=null){PhoneAdb current=active.phone;new Thread(()->PhonePanel.close(current),"VR4ALL close active phone").start();}
+        for(Task t:queue)PhonePanel.close(t.phone);
         network.shutdownNow(); jobs.shutdownNow();
         if(InstallResult.owner.get()==this)InstallResult.owner.clear();
         super.onDestroy();
