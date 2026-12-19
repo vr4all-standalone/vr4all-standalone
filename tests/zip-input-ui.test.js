@@ -1624,7 +1624,8 @@ test('Alien: Isolation uses the Windows wizard with explicit consent and never o
       assert.match(html, /id="installButton"/);
       assert.equal(vm.runInContext('state.mode[port.id]', context), 'interactive');
     } else {
-      assert.doesNotMatch(html, /id="installButton"/);
+      assert.match(html, /id="installButton" disabled[^>]*>Windows required/);
+      assert.doesNotMatch(html, /buildToolsConsent/);
       assert.match(html, /Open this card on Windows/);
     }
   }

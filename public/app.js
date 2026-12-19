@@ -998,7 +998,8 @@ function detailHtml(game) {
       <div class="detail-divider"></div><div class="detail-step">Build from Steam · Windows</div>
       <p class="field-help">${escapeHtml(game.guidance)}</p>
       <a class="inline-link" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Creator’s release notes ↗</a>
-      ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>` : `
+      ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>
+      <button type="button" id="installButton" disabled class="primary-button install-button">Windows required</button>` : `
       <label class="field-help"><input id="buildToolsConsent" type="checkbox"> Allow VR4ALL to download and run AMP GameDev’s unsigned Windows installer. VR4ALL checks both the ZIP and setup file against the Beta 2 hashes.</label>
       <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button>
       <p id="installSpace" class="install-space" role="status"></p>`}<div id="jobContainer"></div>`;
