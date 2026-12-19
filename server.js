@@ -9,6 +9,7 @@ const { pipeline } = require('node:stream/promises');
 const { getCatalog } = require('./src/catalog');
 const { platformSupport } = require('./src/platform-support');
 const { runLunacid } = require('./src/lunacid-runner');
+const { runAlienIsolation } = require('./src/alien-isolation-runner');
 const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
 const { buildInstallPlan, safeDestination, questModel } = require('./src/core');
@@ -660,14 +661,17 @@ function createApp(options = {}) {
     let finalStatus = 'error';
     try {
       if (input.apkMode === 'interactive') {
-        await (options.lunacidBuilder || runLunacid)({ serial: input.serial, platform: options.platform || process.platform,
-          releases, workspaceRoot: buildWorkRoot(), onLog: log });
+        const alien = game.id === 'alien-isolation-vr';
+        const builder = alien ? options.alienIsolationBuilder || runAlienIsolation : options.lunacidBuilder || runLunacid;
+        await builder({ serial: input.serial, platform: options.platform || process.platform,
+          adb, releases, workspaceRoot: buildWorkRoot(), onLog: log });
         const device = (await inspectDevice(adb, input.serial, [game]))[game.id];
+        if (alien && !device?.dataReady) throw new Error('Could not verify AlienIsolationVR and its game files in Download/AlienIsolation on the selected Quest. Finish the Steam build and USB transfer in the setup window, then scan again.');
         if (!device?.dataReady) throw new Error('Could not verify the Lunacid APK and OBB on the selected Quest. Check the builder window and retry.');
         settings.installed[input.serial] ||= {};
-        settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: 'Lunacid_Quest.apk', packageId: packages[game.id] };
+        settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: alien ? 'AlienIsolationVR' : 'Lunacid_Quest.apk', packageId: packages[game.id] };
         await saveSettings();
-        log('Verified the Lunacid app and game data on the selected Quest.');
+        log(alien ? 'Found AlienIsolationVR and its data folder. Open AlienIsolationVR in Unknown Sources.' : 'Verified the Lunacid app and game data on the selected Quest.');
         finalStatus = 'success';
         return;
       }
@@ -1730,9 +1734,11 @@ function createApp(options = {}) {
         if (game.developmentPreview && !game.buildFromSource) throw new Error('This port is still in development.');
         if (game.personalBuild) throw new Error('Use Build and install on this game’s card.');
         if (game.communityDownload && input.apkMode === 'github' && input.acceptCommunityDownload !== true) throw new Error('Confirm the community APK on the game card before downloading.');
-        const interactive = input.apkMode === 'interactive' && game.id === 'lunacid-vr' && game.interactiveBuild;
-        if (interactive && !['win32', 'darwin'].includes(options.platform || process.platform)) throw new Error('Choose your personal Lunacid APK and OBB.');
-        if (interactive && input.acceptBuildTools !== true) throw new Error('Approve the creator’s build tools before starting Lunacid.');
+        const alien = game.id === 'alien-isolation-vr';
+        const interactive = input.apkMode === 'interactive' && (alien || game.id === 'lunacid-vr') && game.interactiveBuild;
+        if (alien && !interactive) throw new Error('Use the Alien: Isolation Steam setup on the game card.');
+        if (interactive && !alien && !['win32', 'darwin'].includes(options.platform || process.platform)) throw new Error('Choose your personal Lunacid APK and OBB.');
+        if (interactive && input.acceptBuildTools !== true) throw new Error('Approve the creator’s build tools before starting ' + game.title + '.');
         if (interactive) { input.files = {}; input.apkPath = undefined; }
         if (game.manualRelease && input.apkMode === 'github') throw new Error('Use Prepare & install to run the official installer ZIP on this game’s card.');
         const buildCompiler = game.buildApkOnWindows && input.apkMode === 'github';

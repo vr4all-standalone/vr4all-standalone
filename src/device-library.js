@@ -6,6 +6,7 @@ const { shellQuote } = require('./transfer-verification');
 
 const packages = {
   'stalker-cop-vr': 'org.openxray',
+  'alien-isolation-vr': 'it.ampgames.aivr',
   'mafia-vr': 'io.github.thefamilia.quest',
   'ua-reforged-vr': 'io.github.ameliaaura.uareforged.vr',
   mitaxr: 'com.miside.quest',
@@ -267,6 +268,7 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'alien-isolation-vr') return (await list('/sdcard/Download/AlienIsolation')).length > 0;
     if (game.id === 'stalker-cop-vr' || game.id === 'mafia-vr') {
       const item = game.data[0];
       const files = [...item.requiredPaths];

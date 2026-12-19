@@ -231,3 +231,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `ua-reforged-vr` | Urban Assault (UA Reforged VR) | Quest APK and optional PC game folder | Yes | Eligible, untested | Test the first launch download and the offline folder on Quest 3. |
 | `stalker-cop-vr` | S.T.A.L.K.E.R. Call of Pripyat VR | Quest APK and PC 1.6.02 data | Yes | Eligible, untested | Check language detection and first launch on a Quest 3S. |
 | `mafia-vr` | Mafia VR | Quest APK and Steam 1.2 data | Yes | Eligible, untested | Check direct USB transfer of the Steam folder and audio on Quest 2 or 3. |
+| `alien-isolation-vr` | Alien: Isolation VR | Windows Steam installer | No | Windows required | The creator supplies a Windows setup program only. |

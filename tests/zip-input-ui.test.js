@@ -910,7 +910,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 14), ['mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 15), ['alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);
@@ -1607,4 +1607,25 @@ test('experimental Linux ports show their note and keep the install button enabl
   context.experimental = { ...game, support: { supported: true, experimental: true, note: 'X-NOTE' } };
   const html = vm.runInContext('detailHtml(experimental)', context);
   assert.match(html, /<div class="guide-note">X-NOTE<\/div>\s*<button type="button" id="installButton"(?![^>]*disabled)/);
+});
+
+test('Alien: Isolation uses the Windows wizard with explicit consent and never offers another port’s APK or SDK flow', () => {
+  const { platformSupport } = require('../src/platform-support');
+  const game = getCatalog().find(g => g.id === 'alien-isolation-vr');
+  assert.equal(game.video.youtubeId, 'MgR13qJ8iQY');
+  for (const platform of ['win32', 'linux', 'darwin']) {
+    const { context } = appHarness();
+    context.port = { ...game, support: platformSupport(game, platform) };
+    const html = vm.runInContext("state.games = [port]; state.mode[port.id] = 'local'; detailHtml(port)", context);
+    assert.doesNotMatch(html, /Lunacid|Unity Hub|SDK licenses|Local APK|setup guide/i);
+    assert.match(html, /Steam/);
+    if (platform === 'win32') {
+      assert.match(html, /buildToolsConsent/);
+      assert.match(html, /id="installButton"/);
+      assert.equal(vm.runInContext('state.mode[port.id]', context), 'interactive');
+    } else {
+      assert.doesNotMatch(html, /id="installButton"/);
+      assert.match(html, /Open this card on Windows/);
+    }
+  }
 });

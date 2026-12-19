@@ -270,3 +270,4 @@ These images identify the ports and original games. Rights remain with their res
 - Call of Duty 4: Modern Warfare uses [Activision's Steam store header](https://store.steampowered.com/app/7940/Call_of_Duty_4_Modern_Warfare/).
 - Paper Mario 64 Online VR uses [Nintendo's Paper Mario trailer artwork](https://www.youtube.com/watch?v=mZU9sbtU0mc).
 - MiSide VR uses [alferiko’s official MitaXR icon](https://github.com/alferiko/mitaxr-releases/blob/main/docs/images/mitavr.png). The preview shows [AIHASTO’s original MiSide trailer](https://www.youtube.com/watch?v=r-bgCU8a5CM).
+- Alien: Isolation VR uses [SEGA’s Steam store header](https://store.steampowered.com/app/214490/Alien_Isolation/) and [AMP GameDev’s native Quest 3 preview and setup video](https://www.youtube.com/watch?v=MgR13qJ8iQY).

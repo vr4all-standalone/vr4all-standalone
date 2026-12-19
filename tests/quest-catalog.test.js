@@ -5,13 +5,16 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 210);
+  assert.equal(cards.length, 211);
   assert.equal(cards.filter(c => c.updates.length).length, 176);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
   assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 188);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
   assert.equal(byId('deus-ex-quest-vr'), undefined);
+  assert.deepEqual(byId('alien-isolation-vr').pc, ['it.ampgames.aivr']);
+  assert.equal(byId('alien-isolation-vr').install, undefined);
+  assert.deepEqual(byId('alien-isolation-vr').updates, []);
   for (const id of ['bugdom-vr', 'bugdom2-vr', 'openarena-vr', 'scp-containment-breach-vr']) assert.ok(byId(id).install, id);
   for (const id of ['0ad-vr','animal-crossing-vr','black-vr','jkxr','jak-and-daxter-vr']) {
     assert.equal(byId(id).install, undefined, id);

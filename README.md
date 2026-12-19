@@ -12,9 +12,9 @@
 
 **[Download VR4ALL Quest](https://github.com/vr4all-standalone/vr4all-quest/releases)** or connect your headset and choose **Install VR4ALL on headset** in the desktop app. Open it from **Unknown Sources**. It checks for its own updates on launch. Use **Install games** for games that need no extra files or **Update all** to update compatible installed ports. Some games need a PC for initial setup. This first headset beta needs Quest 3 testers.
 
-## 🎮 Current catalog: 202 game projects and 8 emulator tools
+## 🎮 Current catalog: 203 game projects and 8 emulator tools
 
-The catalog has **202 game project cards, 8 emulator and runtime cards, and 225 port choices**, including alternate mods for Time Crisis, Pokémon, Halo, Max Payne, Virtua Cop, and The House of the Dead. Each card explains its setup requirements; Quest model support varies by port. Silent Hill VR, Silent Hill 3 Quest VR, Skate 3 AR, WarioWare: Twisted! VR, Futurama Quest, WolfSharp, and Birdman64VR have direct Quest APKs. Ace Combat Zero and Virtua Tennis 3 build personal Quest APKs from your own game files inside VR4ALL. BioShock Infinite runs its creator's stable Windows installer inside VR4ALL using your own Steam game folder. GTA III: Liberty City VR builds and installs from your complete PC game or original US Xbox ISO. Quest 3S and Quest 2 installs are experimental. Wario Land 4, Paper Mario Online, CoD 4 XR and The Simpsons Hit & Run MR now download their Quest apps and transfer your own files from VR4ALL. Lunacid can build and install on Windows and macOS with Steam and Unity sign-in.
+The catalog has **203 game project cards, 8 emulator and runtime cards, and 226 port choices**, including alternate mods for Time Crisis, Pokémon, Halo, Max Payne, Virtua Cop, and The House of the Dead. Each card explains its setup requirements; Quest model support varies by port. Silent Hill VR, Silent Hill 3 Quest VR, Skate 3 AR, WarioWare: Twisted! VR, Futurama Quest, WolfSharp, and Birdman64VR have direct Quest APKs. Ace Combat Zero and Virtua Tennis 3 build personal Quest APKs from your own game files inside VR4ALL. BioShock Infinite runs its creator's stable Windows installer inside VR4ALL using your own Steam game folder. GTA III: Liberty City VR builds and installs from your complete PC game or original US Xbox ISO. Quest 3S and Quest 2 installs are experimental. Wario Land 4, Paper Mario Online, CoD 4 XR and The Simpsons Hit & Run MR now download their Quest apps and transfer your own files from VR4ALL. Lunacid can build and install on Windows and macOS with Steam and Unity sign-in. Alien: Isolation VR uses AMP GameDev’s Beta 2 Windows setup with your installed Steam copy and a USB-connected Quest 3.
 
 Game Or Die’s Forsaken, Unreal Gold and Unreal Tournament 99 Quest ports are available as alternate developer choices. Their official setup can download and prepare the required data; optional local folders and each creator’s app remain separate.
 
@@ -22,7 +22,7 @@ Project Honeydew can be installed from its checksum-verified creator APK with yo
 
 ## What VR4ALL does
 
-- 🧭 **One hub for ALL standalone Quest VR ports.** Browse 202 game projects and 8 emulator tools in VR4ALL, search by game, console, or genre, and find each mod creator's project in one place.
+- 🧭 **One hub for ALL standalone Quest VR ports.** Browse 203 game projects and 8 emulator tools in VR4ALL, search by game, console, or genre, and find each mod creator's project in one place.
 - ⚡ **Simple, one-click installation.** Bring the game files or creator APK requested on the card, then click **Install**. VR4ALL handles the build, patch, and headset transfer steps in the app, so players do not need to follow a separate build guide.
 - 📋 **Know which game files you need.** Each file requirement has a copy button. Arcade cards show the known ROM set and revision, and VR4ALL checks documented chip identities where the creator provides them.
 - 🔄 **Auto update installed mods.** Scan your connected Quest to find new creator releases, then approve the updates you want VR4ALL to install on the headset.

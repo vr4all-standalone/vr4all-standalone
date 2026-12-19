@@ -633,3 +633,34 @@ test('JKXR setup passes a ZIP of Jedi game files to the creator installer', { sk
     assert.equal(received, 'owned Jedi data');
   } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });
+
+test('Alien: Isolation requires consent and verifies the selected Quest package and data before success', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-aivr-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  let stage = 0;
+  const options = { settingsPath: path.join(root, 'settings.json'), platform: 'win32',
+    adb: { listDevices: async () => [{ serial: 'QB', state: 'device' }],
+      run: async args => {
+        assert.equal(args[1], 'QB');
+        if (args.includes('pm') && stage >= 2) return 'package:it.ampgames.aivr';
+        if (args.includes('ls') && args.at(-1) === '/sdcard/Download/AlienIsolation' && stage === 3) return 'DATA';
+        return '';
+      } },
+    alienIsolationBuilder: async ({ serial }) => { assert.equal(serial, 'QB'); stage++; },
+  };
+  const app = createApp(options);
+  const input = { gameId: 'alien-isolation-vr', serial: 'QB', apkMode: 'interactive', acceptBuildTools: true };
+  const post = (payload = {}, instance = app) => request(instance, 'POST', '/api/install', { ...input, ...payload });
+  assert.equal((await post({ acceptBuildTools: false })).status, 400);
+  for (const apkMode of ['local', 'github', 'source']) assert.equal((await post({ apkMode })).status, 400);
+  for (const platform of ['linux', 'darwin']) assert.equal((await post({}, createApp({ ...options, platform }))).status, 400);
+  assert.equal(stage, 0);
+  for (let i = 1; i <= 3; i++) {
+    const start = await post();
+    assert.equal(start.status, 202, start.body.error);
+    const job = await settledJob(app, start.body.job.id);
+    assert.equal(stage, i);
+    if (i < 3) assert.match(job.error, /Could not verify AlienIsolationVR/);
+    else assert.equal(job.status, 'success');
+  }
+});

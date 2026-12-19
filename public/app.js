@@ -991,6 +991,18 @@ function buildRequirementCopyText(game) {
 function detailHtml(game) {
   const source = sourceFor(game);
   const values = state.inputs[game.id] || {};
+  if (game.id === 'alien-isolation-vr') {
+    state.mode[game.id] = 'interactive';
+    return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div>
+      <h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>
+      <div class="detail-divider"></div><div class="detail-step">Build from Steam · Windows</div>
+      <p class="field-help">${escapeHtml(game.guidance)}</p>
+      <a class="inline-link" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Creator’s release notes ↗</a>
+      ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>` : `
+      <label class="field-help"><input id="buildToolsConsent" type="checkbox"> Allow VR4ALL to download and run AMP GameDev’s unsigned Windows installer. VR4ALL checks both the ZIP and setup file against the Beta 2 hashes.</label>
+      <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button>
+      <p id="installSpace" class="install-space" role="status"></p>`}<div id="jobContainer"></div>`;
+  }
   const interactive = game.interactiveBuild && !game.support?.localApkOnly;
   const mode = interactive ? state.mode[game.id] || 'interactive' : game.buildFromSource ? state.mode[game.id] || 'source' : !source ? 'local' : state.mode[game.id] || (!game.manualRelease || game.playerInstall ? 'github' : 'local');
   state.mode[game.id] = mode;
@@ -1240,6 +1252,7 @@ function bulkCandidate(match) {
   if (game.localPlayerInstall === 'sclerosis') return { game, reason: match.apkPath && (match.files?.gamePath || device?.dataReady) ? '' : 'Add the creator APK and owned Amnesia folder' };
   if (game.communityDownload) return { game, reason: 'Confirm the community APK on its card' };
   if (isPreviewOnly(game)) return { game, reason: 'In development' };
+  if (game.id === 'alien-isolation-vr') return { game, reason: 'Open the game to run the Windows Steam installer' };
   if (game.interactiveBuild && !bulkUseLocalApk(game, match)) return { game, reason: 'Open the game to sign in and build' };
   if (game.buildApkOnWindows && !bulkUseLocalApk(game, match)) return { game, reason: 'Open the card to run the creator’s build' };
   if (!device && game.requireOneOf?.length && !game.requireOneOf.some((id) => match.files?.[id])) return { game, reason: 'Add one of the supported game-file options' };
@@ -1764,7 +1777,7 @@ async function install() {
   const values = state.inputs[game.id] || {};
   const mode = state.mode[game.id];
   if (game.communityDownload && mode === 'github' && !$('#communityConsent')?.checked) return toast('Confirm that you trust this community APK first.', true);
-  if (mode === 'interactive' && !$('#buildToolsConsent')?.checked) return toast('Review the build tools and Android SDK terms before starting.', true);
+  if (mode === 'interactive' && !$('#buildToolsConsent')?.checked) return toast(game.id === 'alien-isolation-vr' ? 'Review and approve the creator’s Windows installer first.' : 'Review the build tools and Android SDK terms before starting.', true);
   if (!state.selectedSerial) return toast('Connect and select an authorized Quest first.', true);
   if (game.playerInstall) {
     const localInput = game.playerInstall === 'road-rash' ? values.discImage : values.gamePath;

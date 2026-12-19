@@ -13,7 +13,7 @@ Use **Install VR4ALL on headset** in the VR4ALL desktop app or sideload the sign
 - **Install games → Needs PC** lists the desktop setup routes. A few of these also have a phone option.
 - **Update all** becomes available after the startup scan. You can also update a single game. VR4ALL processes one APK at a time, including installed companion apps. A shared package is checked once. You may be asked to allow installs from VR4ALL in the headset settings.
 
-The first catalog has 176 cards with a Quest update route and 34 that need a PC for updates. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
+The catalog has 176 cards with a Quest update route and 35 that need a PC for updates. Alien: Isolation VR appears under **Needs PC**. Its initial build requires Windows, the Steam game and a USB-connected Quest 3. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
 
 ## Install from phone · Experimental
 

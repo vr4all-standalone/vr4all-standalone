@@ -1,4 +1,10 @@
 const builds = new Map([
+  ['alien-isolation-setup', {
+    assetName: 'AlienIsolationVR_Native_Setup_Beta2.zip', title: 'Alien: Isolation VR native setup', tag: 'Beta2',
+    size: 17726563, digest: 'sha256:8ffaa8838ffe99e4a994599e8ea617cfeda28575720d7b3471dba6679969d3fd',
+    url: 'https://www.patreon.com/ampgamedev/posts/alien-isolation-177085354',
+    downloadUrl: 'https://www.patreon.com/file?h=177085354&m=798052036',
+  }],
   ['lsd-vr-beta', {
     id: 'oxc8xpqkqdv7av5', assetName: 'lsd-vr-beta.apk', title: 'LSD VR · community beta', tag: 'community-beta',
     size: 7623670, digest: 'sha256:3701df94b7b9602dd4ffd3f1c685873d93c2bac00894eeb7a586da988ec6ef9a',
@@ -61,6 +67,23 @@ async function mediaFireLink(page) {
 
 async function openCreatorAsset(release, request = fetch) {
   const build = validateCreatorRelease(release);
+  if (build.creatorKey === 'alien-isolation-setup') {
+    // The public attachment redirects to a short-lived Patreon download URL.
+    const page = await request(build.downloadUrl, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+    await page.body?.cancel();
+    const href = page.headers.get('location');
+    const link = URL.canParse(href) && new URL(href);
+    if (![301, 302, 303, 307, 308].includes(page.status) || !link || link.protocol !== 'https:'
+      || !/^c\d+\.patreonusercontent\.com$/i.test(link.hostname) || link.username || link.password || link.port) {
+      throw new Error('The public Alien: Isolation installer is unavailable on Patreon. Retry later or check the creator’s post.');
+    }
+    const response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
+    if (!response.ok || Number(response.headers.get('content-length')) !== build.size) {
+      await response.body?.cancel();
+      throw new Error('Patreon did not return the expected Alien: Isolation Beta 2 ZIP. Check for a VR4ALL update.');
+    }
+    return response;
+  }
   if (!build.id) return request(build.downloadUrl, { redirect: 'error', signal: AbortSignal.timeout(600000) });
   let response;
   try {

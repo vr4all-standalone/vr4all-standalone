@@ -8,6 +8,15 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'alien-isolation-vr', title: 'Alien: Isolation VR', gameName: 'Alien: Isolation',
+    series: 'AMP GameDev Italia', category: 'PC', color: '#a6d764',
+    description: 'Survive aboard Sevastopol with motion-controlled aiming and a handheld tracker. This native Quest 3 beta runs without a PC after installation.',
+    projectUrl: 'https://www.patreon.com/ampgamedev/posts/alien-isolation-177085354',
+    interactiveBuild: true, data: [],
+    guidance: 'Install Alien: Isolation in Steam on this Windows PC. Connect only your Quest 3 by USB and approve debugging. VR4ALL checks and opens AMP GameDev’s Beta 2 setup. Follow its prompts to build and transfer the game. Quest 3S compatibility is unverified.',
+    afterInstall: 'Open AlienIsolationVR in Unknown Sources on your Quest.',
+  },
+  {
     id: 'stalker-cop-vr', title: 'S.T.A.L.K.E.R.: Call of Pripyat VR', gameName: 'S.T.A.L.K.E.R.: Call of Pripyat',
     series: 'zondy1i', category: 'PC', color: '#b9a368',
     description: 'Explore the Zone in standalone STALKER VR with manual reloads and a wrist PDA. The creator tested this early alpha on Quest 3S.',
@@ -335,6 +344,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'alien-isolation-vr': ['PC', 'Horror'],
   'stalker-cop-vr': ['PC', 'Shooter'],
   'mafia-vr': ['PC', 'Adventure'],
   'ua-reforged-vr': ['PC', 'Strategy'],
