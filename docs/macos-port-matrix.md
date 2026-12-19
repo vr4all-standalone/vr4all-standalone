@@ -131,7 +131,6 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `rail-chase-2-vr` | Rail Chase 2 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `scud-race-vr` | Scud Race VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `project-honeydew` | Project Honeydew | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
-| `deus-ex-quest-vr` | Deus Ex Quest VR | external installer | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `ghost-squad-evolution-vr` | Ghost Squad Evolution VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `hotd4-vr` | The House of the Dead 4 VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |
 | `daytona-usa-vr` | Daytona USA VR | direct APK/data | Yes | Eligible; untested | Smoke test Mac tool lookup, inputs, ADB transfer, and game update. |

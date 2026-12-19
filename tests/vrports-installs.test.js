@@ -32,13 +32,50 @@ test('pinned downloads use known URLs, filenames, sizes and digests for cache an
   assert.throws(() => creatorRelease('random'), /Unknown/);
 });
 
+test('CoD 4 and Paper Mario accept a MediaFire 302 straight to the pinned ZIP', async () => {
+  for (const key of ['cod4-xr', 'paperboat-online']) {
+    const release = creatorRelease(key);
+    const url = 'https://download2276.mediafire.com/token/' + release.id + '/' + release.assetName;
+    const response = await openCreatorAsset(release, async (target, options) => {
+      if (String(target) === release.downloadUrl) {
+        if (options.redirect === 'error') throw new TypeError('fetch failed');
+        assert.equal(options.redirect, 'manual');
+        return Response.redirect(url, 302);
+      }
+      assert.equal(String(target), url);
+      assert.equal(options.redirect, 'error');
+      return new Response('zip', { headers: { 'content-length': String(release.size) } });
+    });
+    assert.equal(await response.text(), 'zip');
+  }
+});
+
+test('MediaFire redirects cannot switch protocol, credentials, port, host or file', async () => {
+  const release = creatorRelease('cod4-xr');
+  const url = 'https://download123.mediafire.com/token/' + release.id + '/' + release.assetName;
+  for (const target of [url.replace('https:', 'http:'), url.replace('//', '//user@'),
+    url.replace('.com/', '.com:8080/'), url.replace('.com/', '.com.example.org/'),
+    url.replace(release.id, 'other'), url + '.exe', 'invalid', null]) {
+    await assert.rejects(openCreatorAsset(release, async (source) => {
+      assert.equal(String(source), release.downloadUrl);
+      return new Response(null, { status: 302, headers: target ? { location: target } : {} });
+    }), /verified Quest/);
+  }
+});
+
+test('MediaFire connection failures identify the service, cause and local alternative', async () => {
+  await assert.rejects(openCreatorAsset(creatorRelease('paperboat-online'), async () => {
+    throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
+  }), /MediaFire.*ENOTFOUND.*Local APK/);
+});
+
 test('VRPorts allows only the expected MediaFire archive and refuses unexpected redirects or sizes', async () => {
   const release = creatorRelease('cod4-xr');
   const valid = 'https://download123.mediafire.com/temporary/' + release.id + '/' + release.assetName;
   const get = (link, size = release.size) => openCreatorAsset(release, async (url, options) => {
-    assert.equal(options.redirect, 'error');
-    if (String(url) === release.downloadUrl) return { ok: true, text: async () => '<a href="' + link + '" id="downloadButton">' };
+    if (String(url) === release.downloadUrl) return new Response('<a href="' + link + '" id="downloadButton">');
     assert.equal(String(url), valid);
+    assert.equal(options.redirect, 'error');
     return { ok: true, headers: { get: () => String(size) } };
   });
   assert.ok((await get(valid)).ok);

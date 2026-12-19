@@ -623,15 +623,85 @@ async function refreshDeviceLibrary(serial, { checkReleases = true } = {}) {
 
 let storageRefreshEpoch = 0;
 let storageSerial = '';
+let selectedStorage = null;
+let installMeasure = null;
 const storageGb = (bytes) => `${(bytes / 1e9).toFixed(1)} GB`;
+function installSizeLabel(bytes) {
+  if (bytes >= 1e9) return storageGb(bytes);
+  return bytes >= 1e6 ? Math.round(bytes / 1e6) + ' MB' : Math.ceil(bytes / 1e3) + ' KB';
+}
+
+function renderInstallSpace() {
+  const node = $('#installSpace');
+  const game = selectedGame();
+  if (!node || !game) return;
+  const mode = state.mode[game.id];
+  const values = state.inputs[game.id] || {};
+  const installed = state.deviceLibrary[state.selectedSerial]?.[game.id];
+  const build = game.personalBuild || mode === 'source' || mode === 'interactive' || mode === 'github' && game.buildApkOnWindows;
+  const release = mode === 'github' ? state.releases[game.id] : null;
+  const apkPath = mode === 'local' ? values.apkPath : '';
+  const files = Object.fromEntries(game.data.filter(item => values[item.id]).map(item => [item.id, values[item.id]]));
+  const missing = !installed?.dataReady && (game.data.some(item => !item.optional && !files[item.id])
+    || game.requireOneOf?.length && !game.requireOneOf.some(id => files[id]));
+  const lookupRelease = Boolean(release && !release.size);
+  const companion = Boolean(game.companionSource || game.id === 'jkxr');
+  const needed = !build && (lookupRelease || companion || apkPath || Object.keys(files).length);
+  const payload = { gameId: game.id, apkPath, files, lookupRelease, companion };
+  const key = needed && JSON.stringify([mode, release?.downloadUrl, payload]);
+  if (!needed) installMeasure = null;
+  else if (installMeasure?.key !== key) {
+    const current = installMeasure = { key };
+    api('/api/install-size', { method: 'POST', body: JSON.stringify(payload) })
+      .catch(() => ({ partial: true }))
+      .then(result => {
+        if (current !== installMeasure || state.selectedId !== game.id) return;
+        current.result = result;
+        renderInstallSpace();
+      });
+  }
+  const measured = installMeasure?.result;
+  const download = release?.size || measured?.releaseBytes || 0;
+  const bytes = download + (measured?.localBytes || 0) + (measured?.companionBytes || 0);
+  const archive = release && !/\.apk$/i.test(release.assetName || '');
+  const partial = missing || measured?.partial || (companion && !measured?.companionBytes)
+    || (mode === 'github' && !download) || (mode === 'local' && !apkPath);
+  const varies = game.playerInstall || game.headsetDownload || game.patchSource || game.id === '0ad-vr';
+  const storage = storageSerial === state.selectedSerial && selectedStorage;
+  const parts = [];
+  if (build) parts.push('Size depends on the build');
+  else if (needed && !measured) parts.push('Calculating size…');
+  else if (archive) {
+    parts.push(download ? installSizeLabel(download) + ' download' : 'Download size unknown');
+    if (measured?.localBytes) parts.push(installSizeLabel(measured.localBytes) + ' selected data');
+    parts.push('Install size varies');
+  }
+  else if (bytes) parts.push((partial || varies ? 'Known files ' : installed ? 'Update files ' : 'Est. install ') + installSizeLabel(bytes));
+  else parts.push(mode === 'local' && !apkPath ? 'Choose an APK for size' : 'Size unavailable');
+  if (!installed && !build && !archive && game.id === '0ad-vr') parts.push('Plus ~2 GB data download');
+  const short = Boolean(storage && !installed && !archive && !build && bytes > storage.freeBytes);
+  if (storage) {
+    parts.push(storageGb(storage.freeBytes) + ' free');
+    if (short) parts.push(installSizeLabel(bytes - storage.freeBytes) + ' short');
+    else if (!build && !archive && bytes && !partial && !varies && !installed && (!needed || measured)) {
+      parts.push('~' + storageGb(storage.freeBytes - bytes) + ' left after install');
+    }
+  } else if (state.selectedSerial) parts.push('Free space ' + (selectedStorage === undefined ? 'unavailable' : 'pending'));
+  else parts.push('Connect a Quest for free space');
+  node.classList.toggle('space-low', short);
+  node.textContent = parts.join(' · ');
+}
+
 async function refreshSelectedStorage() {
   const serial = state.selectedSerial;
   const epoch = ++storageRefreshEpoch;
   const panel = $('#headsetStorage');
   panel.hidden = !serial;
-  if (!serial) { storageSerial = ''; return; }
+  if (!serial) { storageSerial = ''; selectedStorage = null; renderInstallSpace(); return; }
   if (storageSerial !== serial) {
     storageSerial = serial;
+    selectedStorage = null;
+    renderInstallSpace();
     $('#headsetStorageFree').textContent = 'Reading…';
     $('#headsetStorageUsage').textContent = '';
     $('#headsetStorageFill').style.width = '0%';
@@ -641,18 +711,95 @@ async function refreshSelectedStorage() {
     const { storage } = await api(`/api/device-storage?serial=${encodeURIComponent(serial)}`);
     if (epoch !== storageRefreshEpoch || serial !== state.selectedSerial) return;
     const percent = Math.min(100, Math.max(0, Math.round(storage.usedBytes / storage.totalBytes * 100)));
+    selectedStorage = storage;
     $('#headsetStorageFree').textContent = `${storageGb(storage.freeBytes)} free`;
     $('#headsetStorageUsage').textContent = `${storageGb(storage.usedBytes)} used of ${storageGb(storage.totalBytes)} total`;
     $('#headsetStorageFill').style.width = `${percent}%`;
     $('#headsetStorageTrack').setAttribute('aria-valuenow', String(percent));
   } catch {
     if (epoch !== storageRefreshEpoch || serial !== state.selectedSerial) return;
+    selectedStorage = undefined;
     $('#headsetStorageFree').textContent = 'Unavailable';
     $('#headsetStorageUsage').textContent = 'Refresh the headset to try again';
     $('#headsetStorageFill').style.width = '0%';
     $('#headsetStorageTrack').setAttribute('aria-valuenow', '0');
   }
+  renderInstallSpace();
 }
+
+// Keep connection state across the four-second USB polls. Only the user's
+// explicit "don't ask" choice persists to the desktop settings file.
+const questConnections = new Map();
+let questPromptSerial = '';
+function questJobActive(serial) {
+  return state.jobs.some(j => j.kind === 'quest-app' && j.serial === serial && ['queued', 'running'].includes(j.status));
+}
+async function refreshQuestApp(ready, force = false) {
+  const serial = state.selectedSerial;
+  const button = $('#installQuestApp');
+  const dialog = $('#questAppDialog');
+  for (const key of questConnections.keys()) {
+    if (!ready.some(d => d.serial === key)) questConnections.delete(key);
+  }
+  if (questPromptSerial && questPromptSerial !== serial) {
+    questPromptSerial = '';
+    dialog.close();
+  }
+  const target = ready.find(d => d.serial === serial);
+  if (!target) { button.hidden = true; return; }
+  if (!questConnections.has(serial)) questConnections.set(serial, { checked: 0, asked: false });
+  const entry = questConnections.get(serial);
+  button.hidden = entry.installed !== false;
+  button.disabled = Boolean(entry.submitting || questJobActive(serial));
+  if (entry.checking || button.disabled) return;
+  if (force || Date.now() - entry.checked > 30000) {
+    entry.checking = true;
+    try {
+      const info = await api('/api/quest-app?serial=' + encodeURIComponent(serial));
+      if (typeof info.installed !== 'boolean') return;
+      entry.installed = info.installed;
+      entry.muted = info.muted;
+      entry.checked = Date.now();
+    } catch { return; }
+    finally { entry.checking = false; }
+  }
+  if (state.selectedSerial !== serial || questConnections.get(serial) !== entry) return;
+  button.hidden = entry.installed !== false;
+  if (entry.installed && questPromptSerial === serial) { questPromptSerial = ''; dialog.close(); }
+  if (button.hidden || entry.muted || entry.asked || document.hidden ||
+      document.querySelectorAll('dialog[open]').length || state.jobs.some(j => ['queued','running'].includes(j.status))) return;
+  entry.asked = true;
+  questPromptSerial = serial;
+  $('#muteQuestApp').checked = false;
+  $('#questAppTarget').textContent = target.model + ' · ' + serial.slice(-6);
+  dialog.showModal();
+}
+async function questAppChoice(install, fromPrompt = true) {
+  const serial = fromPrompt ? questPromptSerial : state.selectedSerial;
+  const entry = questConnections.get(serial);
+  if (!entry || entry.installed !== false || entry.submitting || serial !== state.selectedSerial) return;
+  const mute = fromPrompt && $('#muteQuestApp').checked;
+  entry.submitting = true;
+  entry.asked = true;
+  if (fromPrompt) { questPromptSerial = ''; $('#questAppDialog').close(); }
+  $('#installQuestApp').disabled = true;
+  const post = action => api('/api/quest-app', {method:'POST', body:JSON.stringify({serial,action})});
+  try {
+    if (mute) { await post('mute'); entry.muted = true; }
+    if (!install || state.selectedSerial !== serial || questConnections.get(serial) !== entry) return;
+    const {job} = await post('install');
+    state.jobs.unshift(job);
+    pollJob(job.id);
+  } catch (error) { toast(error.message, true); }
+  finally {
+    entry.submitting = false;
+    if (state.selectedSerial === serial) $('#installQuestApp').disabled = questJobActive(serial);
+  }
+}
+$('#installQuestApp').addEventListener('click', () => questAppChoice(true, false));
+$('#skipQuestApp').addEventListener('click', () => questAppChoice(false));
+$('#confirmQuestApp').addEventListener('click', () => questAppChoice(true));
+$('#questAppDialog').addEventListener('cancel', event => { event.preventDefault(); questAppChoice(false); });
 
 async function refreshDevices({ scanLibrary = true, checkReleases = true } = {}) {
   const result = await api('/api/devices');
@@ -711,6 +858,8 @@ async function refreshDevices({ scanLibrary = true, checkReleases = true } = {})
   if (state.selectedId) updateInstallEnabled();
   renderUninstallAction();
   void refreshSelectedStorage();
+  if (!result.error) void refreshQuestApp(ready, scanLibrary);
+  else $('#installQuestApp').hidden = true;
   if (state.selectedSerial && (scanLibrary || state.selectedSerial !== previousSelected || !wasReady)) return refreshDeviceLibrary(state.selectedSerial, { checkReleases });
   return null;
 }
@@ -727,6 +876,7 @@ function updateInstallEnabled() {
 }
 
 function renderExistingFilesNote() {
+  renderInstallSpace();
   const note = $('#existingFilesNote');
   const game = selectedGame();
   if (!note || !game) return;
@@ -803,7 +953,7 @@ function personalBuildHtml(game) {
   const build = game.personalBuild;
   const phoneExportCard = ['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(game.id) ? `<div class="sdk-setup-card"><strong>Game installed on your Android phone?</strong><p class="field-help">${game.id === 'rdr1-vr' ? 'Check your Google Play or Netflix installation over USB before copying. Complete phone APKs need no extra source. If world, cutscene or audio packs are private, you need matching Additional RDR game data or existing root access. VR4ALL does not supply a data download, and another edition is not guaranteed to fix missing files.' : 'Export the complete Google Play game over USB, then VR4ALL selects the saved folder for you.'}</p><button id="exportPhoneButton" type="button" class="small-button">Export game from phone</button></div>` : '';
   const inputBlock = (target, label, hint, value) => `<div class="requirement build-requirement"><div class="requirement-top"><span class="requirement-name">${escapeHtml(label)}</span><span class="format-chip">${build.foldersOnly ? 'FOLDER' : build.fileOnly && target === 'gamePackage' ? 'FILE' : 'FILE OR FOLDER'}</span></div><p class="field-help">${escapeHtml(hint)}</p>${target === 'audioSource' && build.audioDownloadUrl ? `<div class="build-pickers"><a class="small-button" href="${escapeHtml(build.audioDownloadUrl)}" target="_blank" rel="noopener noreferrer">Download required audio pack ↗</a></div><p class="field-help">Expected file: <code>${escapeHtml(build.audioFileName)}</code></p>` : ''}<input id="${target === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'}" class="text-input build-path-input" value="${escapeHtml(value || '')}" placeholder="Choose or drop your own ${escapeHtml(label.toLowerCase())}"><div class="build-pickers">${build.foldersOnly ? '' : `<button type="button" class="small-button build-browse-btn" data-build-kind="file" data-build-target="${target}">Choose file</button>`}${build.fileOnly && target === 'gamePackage' ? '' : `<button type="button" class="small-button build-browse-btn" data-build-kind="directory" data-build-target="${target}">Choose folder</button>`}</div><div class="drop-zone build-drop-zone" data-build-target="${target}">Drop ${escapeHtml(label.toLowerCase())} here</div>${state.savedPaths[game.id]?.[target] && state.pathAvailability[game.id]?.[target] === false ? '<p class="file-check error">Saved path is missing or has the wrong format. Reconnect its drive or choose it again.</p>' : ''}</div>`;
-  return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">1</span> ${escapeHtml(build.inputStep || 'Drop your original game export')}</div>${phoneExportCard}${inputBlock('gamePackage', build.gameLabel, build.gameHint, values.gamePackage)}${build.audioLabel ? `<div class="detail-step build-second-step"><span class="step-number">2</span> ${escapeHtml(build.audioStep || (game.id === 'fzero-x-virtuavr' ? 'Add the creator’s installer package' : 'Add the required audio pack'))}</div>${inputBlock('audioSource', build.audioLabel, build.audioHint, values.audioSource)}` : ''}<div class="guide-note">${escapeHtml(game.guidance)}</div><p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.id === 'fzero-x-virtuavr' ? 'Download official Quest R10 package' : game.id === 'splatquest' ? 'SplatQuest Builder releases on GitHub' : "Read the author's requirements"} ↗</a>${build.toolUrl ? ` · <a href="${escapeHtml(build.toolUrl)}" target="_blank" rel="noopener noreferrer">Official DeltaPatcher on GitHub ↗</a>` : ''}${build.decoderUrl ? ` · <a href="${escapeHtml(build.decoderUrl)}" target="_blank" rel="noopener noreferrer">xdelta3 decoder source ↗</a>` : ''}. ${escapeHtml(build.processDescription || 'VR4ALL downloads the author’s current source, validates your files through the official builder, and installs only to the selected Quest. First builds can download several GB of tools.')}</p>${game.releaseKind === 'patch' || game.releaseKind === 'installer' ? '<div id="releaseCard" class="release-card"></div>' : ''}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">${build.audioLabel ? '3' : '2'}</span> ${escapeHtml(build.actionLabel || 'Build and install')} to your Quest</div>${game.id === 'liberty-city-vr' ? '<label class="field-help"><input id="libertySdkConsent" type="checkbox"> I accept the Android SDK licenses if the creator’s manager needs to download build tools.</label>' : ''}<button type="button" id="personalBuildButton" class="primary-button install-button">${escapeHtml(build.actionLabel || 'Build and install')} <span>→</span></button>${game.afterInstall ? `<p class="after-note">${escapeHtml(game.afterInstall)}</p>` : ''}<div id="jobContainer"></div>`;
+  return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">1</span> ${escapeHtml(build.inputStep || 'Drop your original game export')}</div>${phoneExportCard}${inputBlock('gamePackage', build.gameLabel, build.gameHint, values.gamePackage)}${build.audioLabel ? `<div class="detail-step build-second-step"><span class="step-number">2</span> ${escapeHtml(build.audioStep || (game.id === 'fzero-x-virtuavr' ? 'Add the creator’s installer package' : 'Add the required audio pack'))}</div>${inputBlock('audioSource', build.audioLabel, build.audioHint, values.audioSource)}` : ''}<div class="guide-note">${escapeHtml(game.guidance)}</div><p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.id === 'fzero-x-virtuavr' ? 'Download official Quest R10 package' : game.id === 'splatquest' ? 'SplatQuest Builder releases on GitHub' : "Read the author's requirements"} ↗</a>${build.toolUrl ? ` · <a href="${escapeHtml(build.toolUrl)}" target="_blank" rel="noopener noreferrer">Official DeltaPatcher on GitHub ↗</a>` : ''}${build.decoderUrl ? ` · <a href="${escapeHtml(build.decoderUrl)}" target="_blank" rel="noopener noreferrer">xdelta3 decoder source ↗</a>` : ''}. ${escapeHtml(build.processDescription || 'VR4ALL downloads the author’s current source, validates your files through the official builder, and installs only to the selected Quest. First builds can download several GB of tools.')}</p>${game.releaseKind === 'patch' || game.releaseKind === 'installer' ? '<div id="releaseCard" class="release-card"></div>' : ''}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">${build.audioLabel ? '3' : '2'}</span> ${escapeHtml(build.actionLabel || 'Build and install')} to your Quest</div>${game.id === 'liberty-city-vr' ? '<label class="field-help"><input id="libertySdkConsent" type="checkbox"> I accept the Android SDK licenses if the creator’s manager needs to download build tools.</label>' : ''}<button type="button" id="personalBuildButton" class="primary-button install-button">${escapeHtml(build.actionLabel || 'Build and install')} <span>→</span></button><p id="installSpace" class="install-space" role="status" title="Estimated from the APK and selected files. Android may need extra space to install or unpack the game."></p>${game.afterInstall ? `<p class="after-note">${escapeHtml(game.afterInstall)}</p>` : ''}<div id="jobContainer"></div>`;
 }
 
 function romRequirementHelp(game, item) {
@@ -858,7 +1008,7 @@ function detailHtml(game) {
     ${interactive ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'interactive' ? 'active' : ''}" data-mode="interactive">Build in VR4ALL</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK + OBB</button></div>` : ''}
     ${mode === 'interactive' ? `<div class="guide-note">${escapeHtml(game.guidance)}</div>
       <label class="field-help"><input id="buildToolsConsent" type="checkbox"> Allow the creator’s builder to install missing tools including Unity Hub, Git, Python and SteamCMD. I accept the <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK licenses</a> for this build.</label>
-      <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button><div id="jobContainer"></div>` : standardInstallHtml(game, source, mode, values)}`;
+      <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button><p id="installSpace" class="install-space" role="status" title="Estimated from the APK and selected files. Android may need extra space to install or unpack the game."></p><div id="jobContainer"></div>` : standardInstallHtml(game, source, mode, values)}`;
 }
 
 function standardInstallHtml(game, source, mode, values) {
@@ -877,10 +1027,11 @@ function standardInstallHtml(game, source, mode, values) {
     ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>` : game.support?.experimental ? `<div class="guide-note">${escapeHtml(game.support.note)}</div>` : ''}
     ${game.communityDownload && mode === 'github' ? '<label class="field-help"><input id="communityConsent" type="checkbox"> I trust this community APK and want to install it.</label>' : ''}
     ${game.buildApkOnWindows && mode === 'github' ? '<label class="field-help"><input id="questGpSdkConsent" type="checkbox"> I accept the <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK licenses</a> if the compiler needs to install build tools.</label>' : ''}
-    <button type="button" id="installButton" class="primary-button install-button" ${game.support?.supported === false ? 'disabled' : ''}>${game.playerInstall ? 'Prepare & install' : mode === 'source' || mode === 'github' && game.buildApkOnWindows ? 'Build and install' : mode === 'github' ? 'Download & install' : 'Install port'} <span>→</span></button><div id="jobContainer"></div>`;
+    <button type="button" id="installButton" class="primary-button install-button" ${game.support?.supported === false ? 'disabled' : ''}>${game.playerInstall ? 'Prepare & install' : mode === 'source' || mode === 'github' && game.buildApkOnWindows ? 'Build and install' : mode === 'github' ? 'Download & install' : 'Install port'} <span>→</span></button><p id="installSpace" class="install-space" role="status" title="Estimated from the APK and selected files. Android may need extra space to install or unpack the game."></p><div id="jobContainer"></div>`;
 }
 
 function renderReleaseCard() {
+  renderInstallSpace();
   const game = selectedGame();
   if (!game) return;
   const card = $('#releaseCard');
@@ -1313,6 +1464,7 @@ function showFileCheck(game, itemId, message) {
   state.fileChecks[game.id][itemId] = message;
   if (state.selectedId !== game.id) return;
   const check = document.getElementById(`check-${itemId}`);
+  if (!message.startsWith('Checking')) renderInstallSpace();
   if (check) { check.textContent = message; check.classList.toggle('error', message.startsWith('Rejected:')); }
 }
 
@@ -1320,6 +1472,7 @@ function showApkCheck(game, message) {
   state.apkChecks[game.id] = message;
   if (state.selectedId !== game.id) return;
   const check = $('#apkCheck');
+  if (!message.startsWith('Checking')) renderInstallSpace();
   if (check) { check.textContent = message; check.classList.toggle('error', message.startsWith('Rejected:')); }
 }
 
@@ -1448,6 +1601,7 @@ async function uploadDroppedFile(game, item, file) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'File check failed');
     state.inputs[game.id][item.id] = result.path;
+    if (state.selectedId === game.id) renderInstallSpace();
     const saved = await saveLocalPath(game, item.id, result.path);
     state.inputs[game.id][item.id] = saved;
     state.staged[game.id][item.id] = saved;
@@ -1955,6 +2109,14 @@ async function pollJob(id) {
     if (index >= 0) state.jobs[index] = job;
     setActivity(`job:${id}`, `${job.title}: ${job.log?.at(-1) || job.status}`, ['queued', 'running'].includes(job.status), job.status === 'error');
     renderJob();
+    if (job.kind === 'quest-app') {
+      if (['queued','running'].includes(job.status)) setTimeout(() => pollJob(id), 900);
+      else {
+        toast(job.status === 'success' ? 'VR4ALL installed. Open Unknown Sources on your Quest.' : job.error || 'Install stopped', job.status !== 'success');
+        void refreshQuestApp(state.devices.filter(d => d.state === 'device'), true);
+      }
+      return;
+    }
     if (job.kind === 'phone-export') {
       renderPhoneExportJob(job);
       if (['queued', 'running'].includes(job.status)) setTimeout(() => pollJob(id), 900);
@@ -2316,7 +2478,7 @@ async function boot() {
     renderCategories(); renderGrid(); await refreshDevices();
     const active = state.jobs.filter((job) => ['queued', 'running'].includes(job.status));
     const visibleJob = active[0] || state.jobs[0];
-    if (visibleJob) selectGame(visibleJob.gameId);
+    if (visibleJob && visibleJob.kind !== 'quest-app') selectGame(visibleJob.gameId);
     for (const job of active) pollJob(job.id);
   } catch (error) { toast(error.message, true); }
 }

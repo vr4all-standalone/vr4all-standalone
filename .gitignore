@@ -1,5 +1,6 @@
 .cache/
 .questdesk/
+/src/quest-app.apk
 node_modules/
 dist/
 /.env

@@ -44,22 +44,43 @@ function validateCreatorRelease(release) {
   return build;
 }
 
+async function mediaFireLink(page) {
+  // MediaFire may redirect straight to the file instead of serving a download button.
+  if ([301, 302, 303, 307, 308].includes(page.status)) {
+    await page.body?.cancel();
+    return page.headers.get('location');
+  }
+  if (!page.ok) {
+    await page.body?.cancel();
+    throw new Error('MediaFire download page unavailable (HTTP ' + page.status + '). Use Local APK with the APK or ZIP.');
+  }
+  const html = await page.text();
+  const button = html.match(/<a\b[^>]*\bid=["']downloadButton["'][^>]*>/i)?.[0];
+  return button?.match(/\bhref=["'](https:\/\/[^"']+)["']/i)?.[1];
+}
+
 async function openCreatorAsset(release, request = fetch) {
   const build = validateCreatorRelease(release);
   if (!build.id) return request(build.downloadUrl, { redirect: 'error', signal: AbortSignal.timeout(600000) });
-  const page = await request(build.downloadUrl, { redirect: 'error', signal: AbortSignal.timeout(20000) });
-  if (!page.ok) throw new Error('MediaFire download page unavailable. Drop the Quest APK or ZIP under Local APK.');
-  const html = await page.text();
-  const button = html.match(/<a\b[^>]*\bid=["']downloadButton["'][^>]*>/i)?.[0];
-  const href = button?.match(/\bhref=["'](https:\/\/[^"']+)["']/i)?.[1];
-  const link = href && new URL(href);
-  if (!link || !/^download\d+\.mediafire\.com$/.test(link.hostname) || link.username || link.password || link.port
-    || !link.pathname.endsWith('/' + build.id + '/' + build.assetName)) {
-    throw new Error('MediaFire did not return the verified Quest file. Use Local APK with the APK or ZIP.');
+  let response;
+  try {
+    const page = await request(build.downloadUrl, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+    const href = await mediaFireLink(page);
+    const link = URL.canParse(href) && new URL(href);
+    if (!link || link.protocol !== 'https:' || !/^download\d+\.mediafire\.com$/.test(link.hostname)
+      || link.username || link.password || link.port || !link.pathname.endsWith('/' + build.id + '/' + build.assetName)) {
+      throw new Error('MediaFire did not return the verified Quest file. Use Local APK with the APK or ZIP.');
+    }
+    response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
+  } catch (error) {
+    if (!(error instanceof TypeError) && error.name !== 'TimeoutError') throw error;
+    const reason = error.cause?.code || error.cause?.message || error.message;
+    throw new Error('MediaFire download failed (' + reason + '). Retry or use Local APK with the APK or ZIP.', { cause: error });
   }
-  const response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
   if (!response.ok || Number(response.headers.get('content-length')) !== build.size) {
-    throw new Error('Unexpected MediaFire response. Use Local APK with the APK or ZIP.');
+    await response.body?.cancel();
+    const reason = response.ok ? 'wrong file size' : 'HTTP ' + response.status;
+    throw new Error('Unexpected MediaFire response (' + reason + '). Use Local APK with the APK or ZIP.');
   }
   return response;
 }

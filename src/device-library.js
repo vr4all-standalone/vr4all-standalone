@@ -210,7 +210,7 @@ const packages = {
   'xwing-revival-vr': 'com.bilko.xwingrevivalvr',
 };
 
-const packageAliases = { 'rdr1-vr': ['com.rockstargames.rdr', 'com.netflix.NGP.Kamo'] };
+const packageAliases = { quake3quest: ['com.drbeef.ioq3quest'], 'rdr1-vr': ['com.rockstargames.rdr', 'com.netflix.NGP.Kamo'] };
 
 const downloadPatterns = {
   'umbrella-chronicles-vr': /\.(?:iso|wbfs)$/i,

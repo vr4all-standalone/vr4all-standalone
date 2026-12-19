@@ -116,7 +116,7 @@ function buildInstallPlan(game, input) {
     if (item.kind === 'directory') {
       const entries = input.directoryEntries?.[item.id];
       if (!Array.isArray(entries) || entries.length === 0) throw new Error(`${item.label || item.id} folder is empty`);
-      const copiedEntries = entries.filter((entry) => (!item.copyEntries || item.copyEntries.includes(entry)) && (!item.copyExtensions || item.copyExtensions.includes(path.win32.extname(entry).toLowerCase())));
+      const copiedEntries = entries.filter(entry => copiesEntry(item, entry));
       if (!copiedEntries.length) throw new Error(`${item.label || item.id} folder has no supported game files`);
       for (const entry of copiedEntries) {
         if (!entry || entry === '.' || entry === '..' || /[\\/]/.test(entry)) throw new Error(`Invalid file in ${item.label || item.id}`);
@@ -132,4 +132,9 @@ function buildInstallPlan(game, input) {
   return steps;
 }
 
-module.exports = { parseDevices, questModel, selectRelease, safeDestination, buildInstallPlan };
+function copiesEntry(item, entry) {
+  return (!item.copyEntries || item.copyEntries.includes(entry))
+    && (!item.copyExtensions || item.copyExtensions.includes(path.win32.extname(entry).toLowerCase()));
+}
+
+module.exports = { parseDevices, questModel, selectRelease, safeDestination, buildInstallPlan, copiesEntry };

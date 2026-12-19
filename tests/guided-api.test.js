@@ -123,6 +123,34 @@ test('the community APK cannot be requested as an unattended download', async ()
   assert.match(response.body.error, /Confirm the community APK/);
 });
 
+test('CoD 4 recognizes the Steam folder, names the checked data and rejects empty or missing files', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-cod-data-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const app = createApp({ settingsPath: path.join(root, 'settings.json') });
+  const game = path.join(root, 'steamapps', 'common', 'Call of Duty 4');
+  const input = { gameId: 'cod4-vrports', itemId: 'game', path: game };
+  const validate = () => request(app, 'POST', '/api/validate-file', input);
+  const remember = () => request(app, 'POST', '/api/local-paths', { gameId: input.gameId, key: 'game', path: game });
+  await fs.mkdir(path.join(game, 'main'), { recursive: true });
+  await fs.mkdir(path.join(game, 'zone'));
+  await fs.writeFile(path.join(game, 'main', 'other.iwd'), 'other');
+  await fs.writeFile(path.join(game, 'zone', 'file.ff'), 'fixture');
+  assert.match((await validate()).body.error, /main\/iw_00\.iwd/);
+  const data = path.join(game, 'main', 'iw_00.iwd');
+  await fs.writeFile(data, '');
+  assert.equal((await validate()).status, 400);
+  assert.equal((await remember()).body.available, false);
+  await fs.writeFile(data, 'fixture');
+  const valid = await validate();
+  assert.equal(valid.status, 200, valid.body.error);
+  assert.match(valid.body.verification.message, /main\/iw_00\.iwd.*zone/);
+  assert.doesNotMatch(valid.body.verification.message, /\b0 (required|checked)/);
+  assert.equal((await remember()).body.available, true);
+  await fs.unlink(path.join(game, 'zone', 'file.ff'));
+  assert.match((await validate()).body.error, /empty zone folder/);
+  assert.equal((await remember()).body.available, false);
+});
+
 test('CoD 4 XR validates owned PC data before extracting the real APK and copying to the selected Quest', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-cod-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -158,6 +186,7 @@ test('CoD 4 XR validates owned PC data before extracting the real APK and copyin
   const job = await settledJob(app, start.body.job.id);
   assert.equal(job.status, 'success', job.error);
   assert.match(job.afterInstall, /import Download\/COD4\/Data/);
+  assert.ok(job.log.some(line => line.includes('Checking MediaFire')));
   assert.ok(calls.every((args) => args[1] === 'QB'));
   assert.equal(calls.filter((args) => args[2] === 'install').length, 1);
   assert.equal(calls.filter((args) => args[2] === 'push' && args.at(-1) === '/sdcard/Download/COD4/Data/').length, 2);
@@ -183,7 +212,6 @@ test('Lunacid build requires consent, uses the selected Quest and verifies the i
   assert.equal((await post(input)).status, 400);
   input.acceptBuildTools = true;
   assert.equal((await post({ ...input, gameId: 'ut99-quest' })).status, 400);
-  assert.equal((await post({ ...input, gameId: 'deus-ex-quest-vr', apkMode: 'local' })).status, 400);
   assert.deepEqual(calls, []);
   const first = await post(input);
   assert.equal(first.status, 202, first.body.error);

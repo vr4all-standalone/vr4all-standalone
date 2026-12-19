@@ -28,6 +28,7 @@
           <div id="headsetStorageTrack" class="headset-storage-track" role="progressbar" aria-label="Headset storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="headsetStorageFill"></span></div>
           <div id="headsetStorageUsage" class="headset-storage-usage"></div>
         </div>
+        <button id="installQuestApp" class="outline-button" type="button" hidden>Install VR4ALL on headset</button>
       </section>
       <label class="sidebar-label" for="libraryScope">LIBRARY</label>
       <select id="libraryScope" class="library-scope" aria-label="Library view"><option value="all">All games</option><option value="emulators">Emulators</option><option value="available">Ready to install</option></select>
@@ -94,6 +95,12 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="updateStatus" class="update-status" role="status" aria-live="polite" hidden></div>
 
+  <dialog id="questAppDialog" class="app-dialog" aria-labelledby="questAppHeading">
+    <div class="dialog-head"><div><div class="eyebrow muted">VR4ALL FOR QUEST</div><h2 id="questAppHeading">Install VR4ALL on your headset?</h2></div></div>
+    <p class="field-help">Install games and check for updates directly on <strong id="questAppTarget"></strong>. Some games still need a PC for setup. Quest may ask you to approve installs.</p>
+    <label class="quest-app-mute"><input id="muteQuestApp" type="checkbox"> Don’t ask again for this headset</label>
+    <div class="dialog-actions"><button id="skipQuestApp" type="button" class="outline-button">Not now</button><button id="confirmQuestApp" type="button" class="primary-button">Install on headset</button></div>
+  </dialog>
   <dialog id="uninstallDialog" class="app-dialog" aria-labelledby="uninstallHeading">
     <div class="dialog-head"><div><div class="eyebrow muted">SELECTED HEADSET</div><h2 id="uninstallHeading">Uninstall app?</h2></div><button id="cancelUninstallButton" type="button" class="close-button" aria-label="Cancel uninstall">×</button></div>
     <p class="field-help">Remove <strong id="uninstallName"></strong> from <strong id="uninstallHeadset"></strong>?</p>

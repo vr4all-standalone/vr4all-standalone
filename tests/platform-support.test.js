@@ -148,7 +148,7 @@ test('Linux accepts a plain creator-APK port', () => {
 });
 
 test('Linux accepts Node-only player installs and link-only external installers', () => {
-  for (const id of ['jkxr', 'descent3-vr', 'beef-raider-xr', 'astroquest', 'sclerosis-vr', 'deus-ex-quest-vr']) {
+  for (const id of ['jkxr', 'descent3-vr', 'beef-raider-xr', 'astroquest', 'sclerosis-vr']) {
     assert.ok(byId(id), id);
     assert.deepEqual(platformSupport(byId(id), 'linux'), { supported: true }, id);
   }

@@ -251,7 +251,23 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .card-art { height: 165px; }
 }
 
+.install-space {
+  margin: 9px 0 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.install-space.space-low { color: #ffab86; font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
   .game-card, .card-art img, .drop-zone { transition: none; }
   .update-status.checking::before, .update-status.checking::after, .bulk-dialog #bulkProgress::before { animation: none; }
 }
+#installQuestApp { width:100%; margin-top:10px; padding:9px 6px; min-height:36px; font-size:11px; white-space:normal; line-height:1.35; }
+#installQuestApp[hidden] { display:none; }
+#questAppDialog { max-width:min(430px,90vw); }
+#questAppDialog .field-help { font-size:14px; line-height:1.55; }
+.quest-app-mute { display:flex; gap:8px; align-items:center; margin:18px 0; font-size:13px; cursor:pointer; }

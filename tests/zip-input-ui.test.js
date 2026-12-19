@@ -119,6 +119,46 @@ test('manual headset scan waits for installed packages before reporting completi
   assert.equal(vm.runInContext("state.deviceLibrary.QUEST['hotd-vr'].packageId", context), 'io.port0r.houseofthedead');
 });
 
+test('install estimate shows the selected Quest free space and distinguishes updates, builds and missing data', async () => {
+  const { context, elements } = appHarness();
+  const port = getCatalog().find(g => g.id === 'bugdom-vr');
+  context.port = port;
+  vm.runInContext("state.games=[port]; state.selectedId=port.id; state.selectedSerial='Q'; state.mode[port.id]='github'; state.releases[port.id]={ size: 300000000, assetName:'test.apk' }", context);
+  context.fetch = async () => ({ ok: true, json: async () => ({ storage: { totalBytes: 128e9, usedBytes: 98e9, freeBytes: 30e9 } }) });
+  await vm.runInContext('refreshSelectedStorage()', context);
+  const message = () => elements.get('#installSpace').textContent;
+  assert.match(message(), /300 MB.*30\.0 GB free.*29\.7 GB/i);
+  vm.runInContext("state.deviceLibrary.Q = { [port.id]: { dataReady: true } }; renderInstallSpace()", context);
+  assert.match(message(), /300 MB.*30\.0 GB free/);
+  assert.doesNotMatch(message(), /29\.7/);
+  vm.runInContext("state.mode[port.id]='source'; renderInstallSpace()", context);
+  assert.match(message(), /build.*30\.0 GB free/i);
+  await vm.runInContext("state.selectedSerial=''; refreshSelectedStorage()", context);
+  assert.doesNotMatch(message(), /30\.0 GB free/);
+});
+
+test('space line includes selected data, warns about shortages and ignores late results on a different port', async () => {
+  const { context, elements, game } = appHarness();
+  let complete;
+  context.fetch = async url => {
+    if (url.startsWith('/api/device-storage')) return { ok: true, json: async () => ({ storage: { totalBytes: 128e9, usedBytes: 127e9, freeBytes: 1e9 } }) };
+    return { ok: true, json: () => new Promise(resolve => { complete = resolve; }) };
+  };
+  vm.runInContext("state.selectedSerial='Q';state.mode[game.id]='github';state.releases[game.id]={size:200000000,assetName:'test.apk'};state.inputs[game.id]={[game.data[0].id]:'owned.zip'}", context);
+  assert.match(vm.runInContext('detailHtml(game)', context), /id="installButton".*?<\/button><p id="installSpace"/);
+  await vm.runInContext('refreshSelectedStorage()', context);
+  complete({ localBytes: 1200000000, partial: false });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(elements.get('#installSpace').textContent, /1\.4 GB.*1\.0 GB free.*400 MB short/);
+  vm.runInContext("state.inputs[game.id][game.data[0].id]='another.zip'; renderInstallSpace()", context);
+  await new Promise(resolve => setImmediate(resolve));
+  context.other = getCatalog().find(g => g.id === 'bugdom-vr');
+  vm.runInContext("state.games.push(other);state.selectedId=other.id;state.mode[other.id]='github';state.releases[other.id]={size:20000000,assetName:'other.apk'};renderInstallSpace()", context);
+  complete({ localBytes: 9e9 });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(elements.get('#installSpace').textContent, /20 MB.*1\.0 GB free/);
+});
+
 test('selected headset shows total, used and free storage and clears on disconnect', async () => {
   const { context, elements } = appHarness();
   let connected = true;
@@ -412,15 +452,45 @@ test('Honeydew can update its APK without claiming the private disc import was v
   assert.equal(vm.runInContext('versionStatus(honeydew)', context), 'status-update');
 });
 
-test('Honeydew uses its creator download and Deus Ex is clearly a development project', () => {
+test('Quest prompt appears only once per connection, respects mute and keeps manual install until installed', async () => {
+  const {context, elements, listeners} = appHarness();
+  const shown=[], calls=[], muted = new Set();
+  let installed=false;
+  const dialog = elements.get('#questAppDialog');
+  dialog.showModal=()=>shown.push(elements.get('#questAppTarget').textContent);
+  context.fetch = async (url, options) => {
+    const data=options.body ? JSON.parse(options.body) : {serial:url.split('=')[1]};
+    calls.push(data);
+    if(data.action==='mute')muted.add(data.serial);
+    return {ok:true,json:async()=>({installed,muted:muted.has(data.serial)})};
+  };
+  const poll = serial => vm.runInContext("state.selectedSerial='"+serial+"'; refreshQuestApp("+(serial?"[{serial:state.selectedSerial,model:'Quest 3'}]":"[]")+",true)",context);
+  await poll('A'); await poll('A');
+  assert.deepEqual(shown,['Quest 3 · A']);
+  assert.equal(elements.get('#installQuestApp').hidden,false);
+  await listeners.get('#skipQuestApp:click')();
+  await poll('A');
+  assert.equal(shown.length,1);
+  await poll(''); await poll('A');
+  assert.equal(shown.length,2);
+  elements.get('#muteQuestApp').checked=true;
+  await listeners.get('#skipQuestApp:click')();
+  await poll(''); await poll('A');
+  assert.equal(shown.length,2);
+  assert.equal(elements.get('#installQuestApp').hidden,false);
+  await poll('B');
+  assert.equal(shown.at(-1),'Quest 3 · B');
+  installed=true;
+  await poll('B');
+  assert.equal(elements.get('#installQuestApp').hidden,true);
+  assert.equal(calls.some(call=>call.action==='install'),false);
+});
+
+test('Honeydew uses its creator download', () => {
   const { context } = appHarness();
   context.honeydew = getCatalog().find((game) => game.id === 'project-honeydew');
-  context.deus = getCatalog().find((game) => game.id === 'deus-ex-quest-vr');
   assert.match(vm.runInContext('detailHtml(honeydew)', context), /Latest from creator/);
   assert.doesNotMatch(vm.runInContext('detailHtml(honeydew)', context), /Edit GitHub source/);
-  assert.match(vm.runInContext('detailHtml(deus)', context), /Follow development/);
-  assert.doesNotMatch(vm.runInContext('detailHtml(deus)', context), /id="installButton"/);
-  assert.match(vm.runInContext('releaseLabel(deus)', context), /IN DEVELOPMENT/);
 });
 
 test('installed Pokémon ports with detected game data use the ready version-unverified style', () => {
@@ -595,13 +665,7 @@ test('all released catalog choices have in-app install controls, including the f
     context.port = game;
     const html = vm.runInContext('detailHtml(port)', context);
     assert.doesNotMatch(html, /Open official setup|setup guide|build \/ patch guide|guided setup/i, game.id);
-    if (game.id === 'deus-ex-quest-vr') {
-      assert.equal(game.developmentPreview, true);
-      assert.match(html, /Follow development/);
-      assert.doesNotMatch(html, /id="installButton"/);
-    } else {
-      assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
-    }
+    assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
   }
   context.port = context.ports.find((port) => port.id === 'cod4-vrports');
   assert.match(vm.runInContext('detailHtml(port)', context), /Verified VRPorts build/);

@@ -184,7 +184,7 @@ async function inspectSingleFileArchive(item, source) {
   }
   if (!matches.length) throw new Error(`${item.label || 'Game file'} archive is missing ${item.archiveMember || extensions.join(' or ')}`);
   if (matches.length > 1) throw new Error(`${item.label || 'Game file'} archive contains multiple possible files; extract it and select one`);
-  return { ...summary, member: matches[0].name };
+  return { ...summary, member: matches[0].name, memberBytes: matches[0].size };
 }
 
 async function extractSingleFileArchive(item, source, options = {}) {

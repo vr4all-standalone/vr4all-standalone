@@ -131,12 +131,6 @@ const newPorts = [
     afterInstall: 'Open Project Honeydew under Unknown Sources and choose the copied disc when prompted. Quest supports online co-op but not voice chat yet. Keep the app installed for updates; uninstalling deletes its imported game and saves.',
   },
   {
-    id: 'deus-ex-quest-vr', title: 'Deus Ex Quest VR', gameName: 'Deus Ex', series: 'MarekDedio', category: 'PC', color: '#7797bc',
-    description: 'In-development Quest 3 port of Deus Ex (2000); the full campaign is not yet playable.',
-    projectUrl: 'https://github.com/MarekDedio/Deus-Ex-2000-Meta-Quest-3-Standalone', developmentPreview: true,
-    data: [], guidance: 'Development preview only. The author has a source-built Quest smoke test for a limited Training route, but no public playable APK release or completed campaign. Follow the project for progress; VR4ALL will enable installation when the author publishes a playable Quest build.',
-  },
-  {
     id: 'ghost-squad-evolution-vr', title: 'Ghost Squad Evolution VR', gameName: 'Ghost Squad Evolution', series: 'lialan', category: 'Arcade', color: '#6fae9e',
     description: 'The Sega Lindbergh arcade shooter on Quest with tracked aiming.',
     projectUrl: 'https://github.com/lialan/lindbergh-recomp-ports/blob/main/docs/ghostsquadevolution/QUEST.md',
@@ -284,7 +278,7 @@ const newPortFacets = {
   'gunblade-ny-vr': ['Arcade', 'Rail shooter'], 'hotd-model2-vr': ['Arcade', 'Rail shooter'],
   'behind-enemy-lines-vr': ['Arcade', 'Rail shooter'], 'rail-chase-2-vr': ['Arcade', 'Rail shooter'],
   'scud-race-vr': ['Arcade', 'Racing'],
-  'project-honeydew': ['GameCube', 'Adventure'], 'deus-ex-quest-vr': ['PC', 'RPG'],
+  'project-honeydew': ['GameCube', 'Adventure'],
   'ghost-squad-evolution-vr': ['Arcade', 'Rail shooter'], 'hotd4-vr': ['Arcade', 'Rail shooter'],
   'daytona-usa-vr': ['Arcade', 'Racing'], 'mario-party-4-vr': ['GameCube', 'Party'],
   'ctr-turbocharged-vr': ['PlayStation', 'Racing'], 'iron-lung-vr': ['PC', 'Horror'],

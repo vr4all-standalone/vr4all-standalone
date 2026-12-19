@@ -63,7 +63,7 @@ The catalog includes **199 game cards, 8 emulator and runtime cards, and 222 por
 
 **Tomb Raider** uses the Beef Raider XR card. Install and launch the demo once to grant file access. On Windows, select the extraction option and use Team Beef’s tool to select your original PC files, extract them and download audio. Close the tool to continue the transfer. You can also add your already extracted folder.
 
-**Local APKs** are still needed for Rave Racer, Hexen II, Sclerosis and Iron Lung. Drop the Quest APK and any requested game files on the card to install. Sclerosis needs an existing copy because the old download page is offline. The LSD VR community APK requires confirmation on its own card. Deus Ex remains a development preview.
+**Local APKs** are still needed for Rave Racer, Hexen II, Sclerosis and Iron Lung. Drop the Quest APK and any requested game files on the card to install. Sclerosis needs an existing copy because the old download page is offline. The LSD VR community APK requires confirmation on its own card.
 
 **Ratchet & Clank Quest VR** installs the creator's experimental Quest APK and transfers your owned original PS2 ISO to Download. The creator accepts PAL SCES-50916 v2.00 or NTSC-U SCUS-97199 v1.00 only. Choose the ISO in the headset launcher; the creator's first-run conversion can take up to half an hour. Quest 3 and 3S are recommended by the creator. VR4ALL does not perform or verify the launcher conversion.
 

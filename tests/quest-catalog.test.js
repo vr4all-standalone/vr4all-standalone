@@ -1,0 +1,40 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { getCatalog } = require('../src/catalog');
+const { buildCatalog } = require('../quest/catalog');
+
+test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
+  const cards = buildCatalog(getCatalog());
+  assert.equal(cards.length, 210);
+  assert.equal(cards.filter(c => c.updates.length).length, 176);
+  assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 188);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
+  const byId = id => cards.find(c => c.id === id);
+  assert.equal(byId('deus-ex-quest-vr'), undefined);
+  for (const id of ['bugdom-vr', 'bugdom2-vr', 'openarena-vr', 'scp-containment-breach-vr']) assert.ok(byId(id).install, id);
+  for (const id of ['0ad-vr','animal-crossing-vr','black-vr','jkxr','jak-and-daxter-vr']) {
+    assert.equal(byId(id).install, undefined, id);
+    assert.ok(byId(id).updates.length, id);
+  }
+  for (const id of ['project-honeydew','18-wheeler-vr','questgp','lsd-vr-beta','rage-racer-vr','iron-lung-vr']) {
+    assert.equal(byId(id).updates.length, 0, id);
+    assert.equal(byId(id).install, undefined);
+  }
+  assert.equal(byId('quake3quest').updates[0].pkg, 'com.drbeef.ioq3quest');
+  for (const c of cards) {
+    if (c.install) assert.ok(c.updates.some(x => x.id === c.install && !x.companion));
+    for (const x of c.updates) {
+      assert.match(x.pkg, /^[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)+$/);
+      assert.match(x.url, /^https:\/\/(github\.com|gitlab\.com|projecthoneydew\.com)\//);
+      assert.match(x.sha, /^[0-9a-f]{64}$/);
+      assert.ok(x.bytes > 0);
+    }
+  }
+});
+
+test('new or unverified sources never inherit an automatic route', () => {
+  const [card] = buildCatalog([{ id: 'new', title: 'Unknown', source: {repo:'new/mod'}, data: [] }]);
+  assert.deepEqual(card.updates, []);
+  assert.equal(card.install, undefined);
+});

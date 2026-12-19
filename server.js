@@ -13,7 +13,9 @@ const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
 const { buildInstallPlan, safeDestination, questModel } = require('./src/core');
 const { createAdb } = require('./src/adb');
-const { parseDeviceStorage } = require('./src/device-storage');
+const { readDeviceStorage } = require('./src/device-storage');
+const questApp = require('./src/quest-app');
+const { measureInstallInputs, downloadBytes } = require('./src/install-size');
 const { inspectDevice, packages } = require('./src/device-library');
 const { verifyGameFile } = require('./src/file-verification');
 const { verifyPushedFile, verifyRequiredRemoteFiles } = require('./src/transfer-verification');
@@ -31,6 +33,7 @@ const { validateMgsDiscPairs } = require('./src/mgs-discs');
 const { inspectApkPackage } = require('./src/apk-verification');
 const { ManagedLibrary } = require('./src/managed-library');
 const { GitHubReleases, validateSource } = require('./src/releases');
+const { creatorRelease } = require('./src/creator-downloads');
 const { prepareReleaseApk } = require('./src/release-apk');
 const { matchesInstalledApk, matchesInstalledDigest } = require('./src/apk-match');
 const { validatePersonalBuildInput, runPersonalBuild } = require('./src/personal-build');
@@ -61,6 +64,7 @@ const { installAstroQuest, validateAstroGame } = require('./src/astroquest-runne
 const { installGalaxyQuest, validateGalaxyInput, chooseGalaxyWorkRoot } = require('./src/galaxyquest-runner');
 const { installSclerosis, validateSclerosisGame } = require('./src/sclerosis-runner');
 const { installJkxr } = require('./src/jkxr-runner');
+const jkxrCompanion = { repo: 'Team-Beef-Studios/JKXR', assetPattern: '^jkxrcompanion_[a-z0-9.]+meta\\.apk$' };
 const { validateBioShockGame, installBioShock } = require('./src/bioshock-runner');
 const { inspectBeefRaiderData, installBeefRaiderApk, transferBeefRaiderData, extractBeefRaiderData } = require('./src/beef-raider-runner');
 const { pickPath } = require('./src/picker');
@@ -389,7 +393,7 @@ function createApp(options = {}) {
       || ['.zip', '.7z', '.rar'].includes(path.extname(local).toLowerCase()) && Boolean(await inspectSingleFileArchive(localApkInput, local).catch(() => null)));
     const item = game.data.find((entry) => entry.id === key);
     if (!item) return false;
-    if (['stalker-cop-vr', 'mafia-vr', 'bully-vr'].includes(game.id)) {
+    if (['stalker-cop-vr', 'mafia-vr', 'bully-vr', 'cod4-vrports'].includes(game.id)) {
       const check = validateLocalItem(game, item, local).then(() => true);
       return explain ? check : check.catch(() => false);
     }
@@ -524,9 +528,16 @@ function createApp(options = {}) {
       const { message } = await verifyQuakeUnleashedPaks(local);
       return { verification: { level: 'format', message }, entries: entries.map((entry) => entry.name), path: local };
     }
-    const message = item.requiredEntries?.length || item.requiredDirectories?.length
-      ? `Found ${(item.requiredEntries || []).length} required game files, ${(item.requiredDirectories || []).length} asset folders, and ${(item.requiredPaths || []).length} checked paths; their identity and edition are not independently verified`
-      : `Folder found with ${entries.length} item${entries.length === 1 ? '' : 's'}; game contents are not independently verified`;
+    const files = (item.requiredEntries?.length || 0) + (item.requiredPaths?.length || 0);
+    const folders = item.requiredDirectories?.length || 0;
+    const checks = [
+      files && `${files} required game file${files === 1 ? '' : 's'}`,
+      folders && `${folders} asset folder${folders === 1 ? '' : 's'}`,
+    ].filter(Boolean);
+    const message = game.id === 'cod4-vrports'
+      ? 'CoD 4 folder recognized. Found main/iw_00.iwd and a non-empty zone folder.'
+      : checks.length ? `Found ${checks.join(' and ')}. Game identity and edition are not independently verified.`
+        : `Folder found with ${entries.length} item${entries.length === 1 ? '' : 's'}. Game contents are not independently verified.`;
     const namesToCopy = entries.map((entry) => entry.name);
     return { verification: { level: 'directory', message }, entries: game.id === 'stalker-cop-vr'
       ? namesToCopy.filter(name => !/^_userda[rt]a$/i.test(name)) : namesToCopy, path: local };
@@ -674,7 +685,10 @@ function createApp(options = {}) {
       if (input.apkMode === 'github') {
         const source = sourceFor(game);
         if (!source) throw new Error('No GitHub source configured');
-        log(`Checking ${source.repo || source.provider} for ${game.title}...`);
+        const provider = source.provider === 'pinned'
+          ? (creatorRelease(source.key).id ? 'MediaFire' : 'the creator’s download')
+          : source.repo || source.provider;
+        log(`Checking ${provider} for ${game.title}...`);
         const release = await releases.latest(source);
         if (!release) throw new Error('No matching creator release found');
         if (release.stale) throw new Error('GitHub could not be refreshed, so the latest creator release cannot be confirmed. Try again later or choose a local APK.');
@@ -731,7 +745,7 @@ function createApp(options = {}) {
         }
       }
       if (game.id === 'cod4-vrports' && input.files?.game) {
-        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, game.data[0].destination, ['main/iw_00.iwd']);
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, game.data[0].destination, game.data[0].requiredPaths);
         log('Verified the CoD 4 data transfer in Downloads.');
       }
       if (game.id === 'simpsons-hit-run-diorama-mr' && input.files?.game) {
@@ -1196,7 +1210,7 @@ function createApp(options = {}) {
     try {
       log('Checking official JKXR engine and Meta companion releases...');
       const engineRelease = await releases.latest(sourceFor(game), { force: true });
-      const companionRelease = await releases.latest({ repo: 'Team-Beef-Studios/JKXR', assetPattern: '^jkxrcompanion_[a-z0-9.]+meta\\.apk$' });
+      const companionRelease = await releases.latest(jkxrCompanion);
       if (!engineRelease || engineRelease.stale || !companionRelease || companionRelease.stale) throw new Error('Current official JKXR engine and companion APKs could not both be confirmed');
       const engineApkPath = await keepDownloadedApk(game, await releases.download(engineRelease));
       const companionApkPath = await keepDownloadedApk(game, await releases.download(companionRelease));
@@ -1424,14 +1438,55 @@ function createApp(options = {}) {
         if (!log.trim()) return json(res, 404, { error: 'No Battlefront log found. Launch the game once on this headset and try again.' });
         return json(res, 200, { log: log.slice(-16384).replaceAll(serial, '[headset]') });
       }
+      if (url.pathname === '/api/quest-app' && ['GET', 'POST'].includes(req.method)) {
+        const { serial, action } = req.method === 'GET' ? {serial: url.searchParams.get('serial')} : await body(req);
+        if (typeof serial !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(serial)
+            || !(await adb.listDevices()).some(d => d.serial === serial && d.state === 'device' && isHeadsetListing(d))) {
+          return json(res, 400, { error: 'Choose a connected, authorized Quest.' });
+        }
+        const muted = new Set(settings.mutedQuestAppPrompts || []);
+        if (req.method === 'GET') return json(res, 200, { installed: await questApp.installed(adb, serial), muted: muted.has(serial) });
+        if (action === 'mute') {
+          muted.add(serial);
+          settings.mutedQuestAppPrompts = [...muted];
+          await saveSettings();
+          return json(res, 200, { muted: true });
+        }
+        if (action !== 'install') throw new Error('Unknown VR4ALL Quest action.');
+        if (await questApp.installed(adb, serial)) return json(res, 409, { error: 'VR4ALL is already installed.' });
+        if (!canQueueInstall(serial) || [...jobs.values()].some(j => j.kind === 'quest-app' && j.serial === serial && ['queued','running'].includes(j.status))) {
+          return json(res, 409, {error: 'This headset is busy or VR4ALL is already queued.'});
+        }
+        const job = { id: crypto.randomUUID(), kind: 'quest-app', gameId: 'vr4all-quest', title: 'VR4ALL Quest', serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
+        jobs.set(job.id, job);
+        queueInstall(job, async () => {
+          job.status = 'running';
+          await (options.installQuestApp || questApp.install)(adb, serial, message => job.log.push(message));
+          job.status = 'success';
+          await rememberFinishedJob(job);
+        });
+        return json(res, 202, {job});
+      }
       if (url.pathname === '/api/device-storage' && req.method === 'GET') {
         const serial = url.searchParams.get('serial');
         if (!serial || !(await adb.listDevices()).some((device) => device.serial === serial && device.state === 'device' && isHeadsetListing(device))) {
           return json(res, 400, { error: 'Choose a connected, authorized headset' });
         }
-        const storage = parseDeviceStorage(await adb.run(['-s', serial, 'shell', 'df', '-k', '/data'], undefined, { timeoutMs: 10000 }));
+        const storage = await readDeviceStorage(adb, serial);
         if (!storage) return json(res, 503, { error: 'Headset storage is unavailable' });
         return json(res, 200, { storage });
+      }
+      if (url.pathname === '/api/install-size' && req.method === 'POST') {
+        const input = await body(req);
+        const game = gameById(input.gameId);
+        if (!game) return json(res, 404, { error: 'Unknown game' });
+        const companion = game.id === 'jkxr' ? jkxrCompanion : game.companionSource;
+        const [local, releaseBytes, companionBytes] = await Promise.all([
+          measureInstallInputs(game, input, localApkInput, wrappedGameFile),
+          input.lookupRelease && sourceFor(game) ? downloadBytes(releases, sourceFor(game)) : null,
+          input.companion && companion ? downloadBytes(releases, companion) : null,
+        ]);
+        return json(res, 200, { ...local, releaseBytes, companionBytes });
       }
       if (url.pathname === '/api/device-library' && req.method === 'GET') {
         const serial = url.searchParams.get('serial');

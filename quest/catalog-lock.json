@@ -1,0 +1,1727 @@
+{
+  "0ad-vr": {
+    "pkg": "com.bilko.zeroadvr",
+    "url": "https://github.com/SgtBilko76/0AD-VR/releases/download/v0.1.0-beta/0AD-VR-Quest-v0.1.0-beta.apk",
+    "sha": "5593b7d86147eb420f94b95cccd8dbb5f53af634307f5e5d88b58e50bd5a8352",
+    "bytes": 28521558,
+    "code": 1,
+    "published": "2026-10-18T10:34:33Z",
+    "tag": "v0.1.0-beta"
+  },
+  "age-of-joy": {
+    "pkg": "com.curif.AgeOfJoy",
+    "url": "https://github.com/curif/AgeOfJoy-2022.1/releases/download/v0.5.0-rc31/AgeOfJoy.apk",
+    "sha": "b4c37cd2bf445c6479bc0d59c01cd08e7fa046fa85e900a1d9e3d5f308ef1726",
+    "bytes": 1363711554,
+    "code": 1,
+    "published": "2026-10-15T21:24:44Z",
+    "tag": "v0.5.0-rc31"
+  },
+  "animal-crossing-vr": {
+    "pkg": "com.liquidazir.animalcrossingquest",
+    "url": "https://github.com/LiquidAzir/animal-crossing-vr/releases/download/v0.9.3-vr20/AnimalCrossing-Quest-v0.9.3-vr20.zip",
+    "sha": "089ba9e14682483d65640bbf0425deb1c17586b126ad9b7d522ef2ea746fb297",
+    "bytes": 19923053,
+    "apkSha": "78ac5edbd91b385c6c23f6619d59d53d26c971cf0e42b33744afef9d7af07086",
+    "apkBytes": 20222797,
+    "published": "2026-09-30T17:13:18Z",
+    "tag": "v0.9.3-vr20"
+  },
+  "ankh-vr": {
+    "pkg": "com.SwivelChairGames.ANKHVR",
+    "url": "https://github.com/plaidpants/ANKH-VR/releases/download/0.2.15/ANHK-VR.apk",
+    "sha": "847e3254f7973ceec7267b58a045a43aac2ab7cc0f49558ce4ae6d4e87741e1f",
+    "bytes": 24808423,
+    "code": 4,
+    "published": "2026-07-02T22:48:32Z",
+    "tag": "0.2.15"
+  },
+  "armsx2-3d": {
+    "pkg": "com.armsx2",
+    "url": "https://github.com/SgtBilko76/ARMSX2-3D/releases/download/v0.3-beta/ARMSX2-3D-0.3-beta.apk",
+    "sha": "8140f25f9e98acbef1d97fc67ef31d0bfaab756479c71595d35ea62bb1a2e0df",
+    "bytes": 44692254,
+    "code": 1088,
+    "published": "2026-09-23T11:45:33Z",
+    "tag": "v0.3-beta"
+  },
+  "arx-libertatis-vr": {
+    "pkg": "org.arxlibertatis.vr",
+    "url": "https://github.com/cmpayc/ArxLibertatisVR/releases/download/vr-v0.5.0/ArxLibertatisVR-0.5.0-android-arm64.apk",
+    "sha": "84808c43315f4ae007555745e1914fc8eade12b1548ccf02457a366b958dbea9",
+    "bytes": 4890830,
+    "code": 7,
+    "published": "2026-11-10T21:45:58Z",
+    "tag": "vr-v0.5.0"
+  },
+  "astroquest": {
+    "pkg": "com.astrobotquest.vrhost",
+    "url": "https://github.com/bigmak94/AstroQuest/releases/download/v0.25/AstroQuest-0.25-Quest3.apk",
+    "sha": "8fc3f4c5f0d151f6aa158d337f1bb32fae55a007988edfbb09df3154df5d3ea9",
+    "bytes": 46854903,
+    "code": 26,
+    "published": "2026-11-26T10:00:02Z",
+    "tag": "v0.25"
+  },
+  "avp-vr": {
+    "pkg": "com.bassquake.quest.avpvr",
+    "url": "https://github.com/Bassquake/Aliens-Versus-Predator-VR/releases/download/1.5/avpvr-1.5-quest-arm64-v8a-release.apk",
+    "sha": "06d2a626b989201a307cfd005b8aecbc01a2d47eda4f70b1cff8a44567996f60",
+    "bytes": 35032891,
+    "code": 162,
+    "published": "2026-12-13T21:24:58Z",
+    "tag": "1.5"
+  },
+  "battlefront-1-2-vr": {
+    "pkg": "com.bilko.openbfvr",
+    "url": "https://github.com/SgtBilko76/openbf-vr/releases/download/v0.1.2-beta/Battlefront-1-2-VR-v0.1.2-beta.apk",
+    "sha": "5968f156b56850f05f4cd57a0a78793d463cb71135725fb8147a7adbd59f2f58",
+    "bytes": 50201561,
+    "code": 3,
+    "published": "2026-12-04T22:20:51Z",
+    "tag": "v0.1.2-beta"
+  },
+  "behind-enemy-lines-vr": {
+    "pkg": "com.vrlightgunhub.bel",
+    "url": "https://github.com/vr4all-standalone/behind-enemy-lines-vr/releases/download/v0.1.2-beta/behind-enemy-lines-vr-quest.apk",
+    "sha": "1c8d882022f2c9da45efcabc0c3f8ade1b50f45e16ba7aef97a69ed68ed52c1f",
+    "bytes": 23727422,
+    "code": 3,
+    "published": "2026-11-03T17:50:57Z",
+    "tag": "v0.1.2-beta"
+  },
+  "birdman64-vr": {
+    "pkg": "app.birdman64vr",
+    "url": "https://github.com/CorrieDivitt/Birdman64VR/releases/download/v1.0.0/Birdman64VR-quest.apk",
+    "sha": "f67f5152a52ef54d073917197030720215732018682142de1c92d154418acc67",
+    "bytes": 62093589,
+    "code": 10000,
+    "published": "2026-11-19T01:53:44Z",
+    "tag": "v1.0.0"
+  },
+  "black-vr": {
+    "pkg": "com.bassquake.black.vr",
+    "url": "https://github.com/Bassquake/Black-VR/releases/download/v1.3.1/black-vr-1.3.1-quest-arm64-v8a-release.apk",
+    "sha": "f8f78d9abeeeaa845e71fe12b74d2fb427e785aba89efc84aa009d1c71c8ca4a",
+    "bytes": 24099261,
+    "code": 37,
+    "published": "2026-12-10T21:16:13Z",
+    "tag": "v1.3.1"
+  },
+  "bomberman-hero-vr": {
+    "pkg": "com.bmhero.recompiled",
+    "url": "https://github.com/VistaLargaGames/Bomberman-Hero-Quest-3-VR-Standalone/releases/download/n64/BombermanHeroQuest3.apk",
+    "sha": "27a8b1f300f03b173588305cff4e31df98fa737cfd84048f8871b214060b827f",
+    "bytes": 8649182,
+    "code": 7,
+    "published": "2026-10-12T23:37:18Z",
+    "tag": "n64"
+  },
+  "borderlands-2-vr-standalone": {
+    "pkg": "com.bl2vrport.borderlands2vr",
+    "url": "https://github.com/Charliebear31/borderlands2-vr-standalone/releases/download/v0.5/Borderlands2VR-Standalone-0.5.apk",
+    "sha": "5a40cd4abe780d74821795b3939d60f760cb7e296f358bec95ee557b0f191596",
+    "bytes": 91380974,
+    "code": 5,
+    "published": "2026-12-16T04:10:13Z",
+    "tag": "v0.5"
+  },
+  "bugdom-vr": {
+    "pkg": "io.jor.bugdom",
+    "url": "https://github.com/SgtBilko76/Bugdom/releases/download/v1.3.5-vr-beta1/Bugdom-VR-1.3.5-beta1.apk",
+    "sha": "06639a1f71cb7c02b1c75abb5c55dc1b3eb36c65d22d7cc7320d930786edc988",
+    "bytes": 64780326,
+    "code": 1,
+    "published": "2026-10-01T11:26:07Z",
+    "tag": "v1.3.5-vr-beta1"
+  },
+  "bugdom2-vr": {
+    "pkg": "io.jor.bugdom2",
+    "url": "https://github.com/SgtBilko76/Bugdom2/releases/download/v4.0.1-vr-beta1/Bugdom2-VR-4.0.1-beta1.apk",
+    "sha": "81a2cc24b72b5a54348575aec927ce6bb416cd5df7cf45c6a9d2be86dc5f26ef",
+    "bytes": 145451335,
+    "code": 1,
+    "published": "2026-10-01T12:47:54Z",
+    "tag": "v4.0.1-vr-beta1"
+  },
+  "bully-vr": {
+    "pkg": "org.dolphinemu.dolphinemu.quest.bully.recover2",
+    "url": "https://github.com/crtx01/BullyVR/releases/download/v0.0.1-r40/BullyVR-RecoveryPlus-r40.apk",
+    "sha": "59d3b4c6328e9bac140ec25d03c77266c9d2b4a9c6c4b656e5f02d278af2e48a",
+    "bytes": 45304982,
+    "code": 3,
+    "published": "2026-11-24T17:26:44Z",
+    "tag": "v0.0.1-r40"
+  },
+  "carnevil-vr": {
+    "pkg": "com.vrlightgunhub.carnevil",
+    "url": "https://github.com/vr4all-standalone/carnevil-vr/releases/download/v0.1.5/carnevil-vr-quest.apk",
+    "sha": "6d1ac2a2e706c35b06340d8b8b52d3e28ca0d2baa0821a685bfed3d00fdfa4af",
+    "bytes": 23043633,
+    "code": 6,
+    "published": "2026-11-03T22:52:08Z",
+    "tag": "v0.1.5"
+  },
+  "citravr": {
+    "pkg": "org.citra.citra_emu",
+    "url": "https://github.com/amwatson/CitraVR/releases/download/v0.6.0/CitraVR-v0.6.0.apk",
+    "sha": "116e92ef1a313aaaa9ad869778fed6b5aee9772f1ce9ea672087baa2bdf63ca2",
+    "bytes": 31880863,
+    "code": 33534238,
+    "published": "2026-08-17T06:44:44Z",
+    "tag": "v0.6.0"
+  },
+  "cnc-generals-xr": {
+    "pkg": "com.generalsx.zerohour.xr",
+    "url": "https://github.com/Cesarus85/Generals-Zero-Hour-XR/releases/download/v1.2.36-xr-preview/Generals-Zero-Hour-XR.apk",
+    "sha": "db595f429d3f287a18717666950537c98c1123a47894ac1694ae53f700904513",
+    "bytes": 57211062,
+    "code": 10236,
+    "published": "2026-09-30T10:49:28Z",
+    "tag": "v1.2.36-xr-preview"
+  },
+  "code-veronica-x-vr": {
+    "pkg": "org.recvx.vr",
+    "url": "https://github.com/neto1495mn-sudo/recvx-enhanced-port-pcvr/releases/download/v1.5.2/RE-Code-Veronica-X-VR-v1.5.2.apk",
+    "sha": "63b1dd1fb9087f020f4195b034b808f849764bc3f44ad3c0e22c3e90bce56976",
+    "bytes": 6275788,
+    "code": 152,
+    "published": "2026-11-22T22:12:17Z",
+    "tag": "v1.5.2"
+  },
+  "confidential-mission-vr": {
+    "pkg": "com.vrlightgunhub.confmiss",
+    "url": "https://github.com/vr4all-standalone/confidential-mission-vr/releases/download/v1.3.5/confidential-mission-vr-quest.apk",
+    "sha": "9cb3596920af2794f7660a220775cf309e79886228fc1ef973f69e1f9c43b3aa",
+    "bytes": 22817016,
+    "code": 27,
+    "published": "2026-11-03T03:09:46Z",
+    "tag": "v1.3.5"
+  },
+  "cop-vr": {
+    "pkg": "io.port0r.virtuacop",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/vcop-v0.2.5/Port0r-CopVR-v0.2.5-quest3.apk",
+    "sha": "73835bd86fbb65d94e15ddf0970a3cfd50ef9594dcdf2b1bd257bc54346f300c",
+    "bytes": 79422778,
+    "code": 205,
+    "published": "2026-11-20T17:25:17Z",
+    "tag": "vcop-v0.2.5"
+  },
+  "crash-bandicoot-vr": {
+    "pkg": "io.github.matteo842.crashlauncher.runtime",
+    "url": "https://github.com/SgtBilko76/CrashBandicoot-Launcher/releases/download/v2.0.0-beta.1/CrashBandicoot-2.0.0-beta.1.apk",
+    "sha": "8aa0a1ecce580ad3e5f07834b3a3603e0293738d45c982ad1c4558922c4814b4",
+    "bytes": 58428084,
+    "code": 15,
+    "published": "2026-09-27T07:57:45Z",
+    "tag": "v2.0.0-beta.1"
+  },
+  "crisis-zone-vr": {
+    "pkg": "org.crisiszone.vr",
+    "url": "https://github.com/DR-89/crisis-zone-vr/releases/download/v0.1.7/CrisisZoneVR-v0.1.7-quest3.apk",
+    "sha": "712f540206c16d6e8bf0673153ced2e8daf3fe51c32393b83adf2cf7e9c49124",
+    "bytes": 61623936,
+    "code": 8,
+    "published": "2026-10-20T16:04:48Z",
+    "tag": "v0.1.7"
+  },
+  "csvr": {
+    "pkg": "com.lvonasek.csvr",
+    "url": "https://github.com/SgtBilko76/csvr-site/releases/download/beta-0.6/CSVR-Beta0.6.apk",
+    "sha": "3016348540633b3fe5e347fbb19a6c977ac348a15d7976e87ae8a19d8eeacc66",
+    "bytes": 73839883,
+    "code": 105,
+    "published": "2026-10-01T09:12:43Z",
+    "tag": "beta-0.6"
+  },
+  "ctr-turbocharged-vr": {
+    "pkg": "com.bilko.ctrvr",
+    "url": "https://github.com/SgtBilko76/CTR-Turbocharged-VR/releases/download/v0.1.0/CTR-Turbocharged-VR-v0.1.0.apk",
+    "sha": "79cc1b46ff8f7e104102a1a8d4db36f8689d61d8938994383855fdf19fed96f1",
+    "bytes": 3698443,
+    "code": 1,
+    "published": "2026-10-22T11:39:34Z",
+    "tag": "v0.1.0"
+  },
+  "daggerfall-unity-vr": {
+    "pkg": "com.dfworkshop.dfuquest3",
+    "url": "https://github.com/rwcrosk-arch/dfu-quest3/releases/download/v0.1.0-beta3/DFU-Quest3VR-beta3.apk",
+    "sha": "1b67ebed989d3ee138b9f5264170e4f0f33c1aff943f3a34748b10b6d347aafd",
+    "bytes": 128351744,
+    "code": 1,
+    "published": "2026-10-02T15:27:21Z",
+    "tag": "v0.1.0-beta3"
+  },
+  "dark-forces-vr": {
+    "pkg": "com.tfe.game",
+    "url": "https://github.com/SoVRHere/TheForceEngineVR/releases/download/v0.9.57-quest/the-force-engine-quest.apk",
+    "sha": "f01b27afa5a2f28671dd55ed4d0dd4d035a980050e7c5fa19ed7a8fa46c31105",
+    "bytes": 33069488,
+    "code": 57,
+    "published": "2026-10-09T22:34:54Z",
+    "tag": "v0.9.57-quest"
+  },
+  "daytona-usa-vr": {
+    "pkg": "io.port0r.daytona",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/daytona-v0.2.5/Port0r-DaytonaUSAVR-v0.2.5-quest3.apk",
+    "sha": "22b56ed2bec50d178ee7d3b48be55b29726080c11f749398b642ea6d77e515b0",
+    "bytes": 79529625,
+    "code": 205,
+    "published": "2026-11-20T18:15:49Z",
+    "tag": "daytona-v0.2.5"
+  },
+  "death-crimson-ox-vr": {
+    "pkg": "com.vrlightgunhub.deathcrimsonox",
+    "url": "https://github.com/vr4all-standalone/death-crimson-ox-vr/releases/download/v1.0.7/death-crimson-ox-vr-quest.apk",
+    "sha": "36935240c9d2684dea7f70496b9a22086c40031e0732d6eb020b282d566dae64",
+    "bytes": 22808668,
+    "code": 8,
+    "published": "2026-11-03T04:02:53Z",
+    "tag": "v1.0.7"
+  },
+  "descent12-vr": {
+    "pkg": "net.gameordie.descentvr",
+    "url": "https://github.com/GameOrDie007/Descent-1-and-2-VR/releases/download/v1.2.1/Descent-1-and-2-VR-1.2.1-Quest.zip",
+    "sha": "9e6a3eea2508219a1a500eb7943174a9408e1bf437ec39e02848b34e84f60408",
+    "bytes": 41210099,
+    "apkSha": "17e751f54f7c891816fe39c9fc598175041b353862746f0eb58118b985b7697e",
+    "apkBytes": 60156861,
+    "published": "2026-10-23T22:13:18Z",
+    "tag": "v1.2.1"
+  },
+  "descent3-vr": {
+    "pkg": "com.descentdevelopers.descent3",
+    "url": "https://github.com/SgtBilko76/Descent3-VR/releases/download/quest-v0.3-beta/Descent3-VR-0.3-beta.apk",
+    "sha": "d003075606e30d83051c78bf2544083fc6ac1afd5f6b3c04c35898851b8e1b99",
+    "bytes": 8774433,
+    "code": 300,
+    "published": "2026-09-23T12:33:49Z",
+    "tag": "quest-v0.3-beta"
+  },
+  "dirt-dash-vr": {
+    "pkg": "io.port0r.dirtdash",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/dirtdash-v0.1.6/Port0r-DirtDashVR-v0.1.6-quest3.apk",
+    "sha": "80a1c2581f570704d4dbc83958346f5c7023ffec823babf2fad775a98ac30a14",
+    "bytes": 57058554,
+    "code": 106,
+    "published": "2026-11-20T17:35:39Z",
+    "tag": "dirtdash-v0.1.6"
+  },
+  "dolphinxr": {
+    "pkg": "org.dolphinemu.dolphinemu.quest.debug",
+    "url": "https://github.com/iChris4/dolphinXR/releases/download/v0.6/DolphinVR-Redux-v0.6-Quest.apk",
+    "sha": "27f997f465b521de080e84fdf2413a76943c255b4c5f5871728989c9c386450e",
+    "bytes": 40652257,
+    "code": 44639,
+    "published": "2026-12-05T21:19:02Z",
+    "tag": "v0.6"
+  },
+  "doom3quest": {
+    "pkg": "com.drbeef.doom3quest",
+    "url": "https://github.com/Team-Beef-Studios/Doom3Quest/releases/download/v1.4.8/doom3quest148.apk",
+    "sha": "070c5996d073291ba715c9d4110e664ab30c74f899c9ed6cfd977a550c7e4be7",
+    "bytes": 465109302,
+    "code": 48,
+    "published": "2026-09-30T08:30:56Z",
+    "tag": "v1.4.8"
+  },
+  "dr89-time-crisis": {
+    "pkg": "org.timecrisis.quest",
+    "url": "https://github.com/DR-89/time-crisis-vr/releases/download/v0.9.5/TimeCrisisVR-v0.9.5-quest3.apk",
+    "sha": "8fdf00205c001cec3f85b729c510c1f27a805774f5f2e56b41e5ae0760f9745b",
+    "bytes": 24658204,
+    "code": 27,
+    "published": "2026-11-13T16:27:59Z",
+    "tag": "v0.9.5"
+  },
+  "dr89-time-crisis-2": {
+    "pkg": "org.timecrisis2.arcadevr",
+    "url": "https://github.com/DR-89/time-crisis-2-vr/releases/download/v0.4.1/TimeCrisis2VR-v0.4.1-quest3.apk",
+    "sha": "52450b98e7846d308dee78a97162e0db88133301cf6d424eb0473b1b45a9a372",
+    "bytes": 54210424,
+    "code": 13,
+    "published": "2026-11-13T20:26:38Z",
+    "tag": "v0.4.1"
+  },
+  "fate-of-the-galaxy-vr": {
+    "pkg": "com.bilko.fotgvr",
+    "url": "https://github.com/SgtBilko76/FotG-VR/releases/download/v0.3.8-beta/FotG-VR-v0.3.8-beta.apk",
+    "sha": "ef41a2a1ceac3df38052ab1a9a2f715e2c605993068c9e7e1c9e5b829674f07c",
+    "bytes": 23342930,
+    "code": 12,
+    "published": "2026-11-14T08:48:55Z",
+    "tag": "v0.3.8-beta"
+  },
+  "flatout-2-vr": {
+    "pkg": "io.github.flatout2.quest",
+    "url": "https://github.com/zobnin/flatout2-vr/releases/download/v0.3.0/FlatOut2-VR-v0.3.0-arm64-v8a.apk",
+    "sha": "1ae780ff13c0554d4606745330f35ef346f2003e9d581bbdef63657edebd9d82",
+    "bytes": 74983125,
+    "code": 4,
+    "published": "2026-12-14T11:51:57Z",
+    "tag": "v0.3.0"
+  },
+  "forsaken-vr": {
+    "pkg": "com.bilko.forsakenvr",
+    "url": "https://github.com/SgtBilko76/Forsaken-VR/releases/download/v0.1.2/Forsaken-VR-v0.1.2-full.apk",
+    "sha": "e956a982015a3d9c99af4f96367d6409e20322a181b565b475546db42f75d6d4",
+    "bytes": 752625843,
+    "code": 3,
+    "published": "2026-10-31T16:41:20Z",
+    "tag": "v0.1.2"
+  },
+  "forza-horizon-vr": {
+    "pkg": "studio.deimos.pinyonshift",
+    "url": "https://github.com/SgtBilko76/ForzaHorizon-VR/releases/download/quest-v0.4.5-beta/ForzaHorizon-VR-0.4.5-beta.apk",
+    "sha": "1f297c5be134bb22a4aab6288db1381b27c0e60342b80880c44d528b5d472dae",
+    "bytes": 103383004,
+    "code": 4500,
+    "published": "2026-11-24T15:54:15Z",
+    "tag": "quest-v0.4.5-beta"
+  },
+  "freespace2-vr": {
+    "pkg": "com.bilko.fs2vr",
+    "url": "https://github.com/SgtBilko76/FreeSpace2-VR/releases/download/v0.1.8-beta/FreeSpace2-VR-v0.1.8-beta.apk",
+    "sha": "9b0593cb17d1e3e25fba1447646d68e7fc4a85a8d1154c32dea4521daf0e46ed",
+    "bytes": 23523455,
+    "code": 9,
+    "published": "2026-12-01T16:37:42Z",
+    "tag": "v0.1.8-beta"
+  },
+  "futurama-quest": {
+    "pkg": "com.futuramarecomp.app",
+    "url": "https://github.com/mrchrisster/futurama-quest/releases/download/v0.1.6/futurama-quest-v0.1.6.apk",
+    "sha": "343579e7f00a07d6338293a2441859a09d8844660ce8b94e58e7b6291c86c788",
+    "bytes": 9647527,
+    "code": 7,
+    "published": "2026-11-18T16:50:02Z",
+    "tag": "v0.1.6"
+  },
+  "galaxy-diorama-mr": {
+    "pkg": "com.galateainteractive.galaxyquest.tabletopmr",
+    "url": "https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/download/super-mario-galaxy-v0.1.42/Super-Mario-Galaxy-Diorama-MR.apk",
+    "sha": "52a2b38b84a19b7c9d90e91bb9788fac7122f325a3465864805747a929cdcb4b",
+    "bytes": 5452642,
+    "code": 37,
+    "published": "2026-12-16T00:13:35Z",
+    "tag": "super-mario-galaxy-v0.1.42"
+  },
+  "galaxyquest": {
+    "pkg": "com.galaxy.quest",
+    "url": "https://github.com/bigmak94/GalaxyQuest/releases/download/v0.1.12/GalaxyQuest.apk",
+    "sha": "7bb3bdcbb63c0e68427639d7442ce6c35eada58e5b349c5b6767aad3f5a501f1",
+    "bytes": 5170020,
+    "code": 13,
+    "published": "2026-11-26T12:09:55Z",
+    "tag": "v0.1.12"
+  },
+  "ghost-squad-evolution-vr": {
+    "pkg": "org.lindbergh.gse.vr",
+    "url": "https://github.com/lialan/lindbergh-recomp-ports/releases/download/v0.4.0/GhostSquadEvolutionVR-v0.4.0-quest3.apk",
+    "sha": "142e3ea8f9bb2777ed4b4bbf5fcf9e526c91e7b05e13dc7d6e191fc45ab9bd72",
+    "bytes": 23498965,
+    "code": 400,
+    "published": "2026-11-02T15:29:35Z",
+    "tag": "v0.4.0"
+  },
+  "goldeneye-vr": {
+    "pkg": "com.gevr.port",
+    "url": "https://github.com/MrSco/goldeneye-vr/releases/download/v0.6.4/GoldenEye-VR-v0.6.4.apk",
+    "sha": "bc4ff498d36aaca21389c941f80da9ce4556e73b7e9d983f256009b00a8323d3",
+    "bytes": 43146128,
+    "code": 152,
+    "published": "2026-12-18T12:46:50Z",
+    "tag": "v0.6.4"
+  },
+  "gothic2-vr": {
+    "pkg": "com.gothic2vr.quest",
+    "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gothic2-vr/releases/download/v0.2.0/Gothic-II-VR-0.2.0-PCVR-and-Quest.zip",
+    "sha": "e789e750da19323e723e066b494992b80c780f79b8f48bac887d74343ba74c57",
+    "bytes": 32454838,
+    "apkSha": "26e0fbb759ab7d73ff090258967212a89483a8ee8947b615d871a1af619bc30d",
+    "apkBytes": 13003002,
+    "published": "2026-09-23T19:43:19Z",
+    "tag": "v0.2.0"
+  },
+  "gt2-vr": {
+    "pkg": "io.github.gt2pc.quest",
+    "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gt-2-pc/releases/download/v1.2.0/GT2-VR-1.2.0.zip",
+    "sha": "249d76a5f5adce13cf261c0468b8a70b10289149746eac1ec6d0c53f16763450",
+    "bytes": 128419940,
+    "apkSha": "a8d3c9d0953123f073d401c844dd77437c0191db4c64ab689154fcb76c042b36",
+    "apkBytes": 18932455,
+    "published": "2026-12-16T08:19:36Z",
+    "tag": "v1.2.0"
+  },
+  "gt3-revisited": {
+    "pkg": "org.gt3revisited.gt3r",
+    "url": "https://github.com/matt-pulsipher/GT3-revisited/releases/download/v0.9.7/gt3r-quest.apk",
+    "sha": "d52597e1540a7271ba51d255fca647dfa8d14a23847dd3a811d33a216d4ef9fb",
+    "bytes": 19434681,
+    "code": 907,
+    "published": "2026-12-19T04:14:10Z",
+    "tag": "v0.9.7"
+  },
+  "gt4-online-vr": {
+    "pkg": "online.portroyale.gt4hd",
+    "url": "https://github.com/SgtBilko76/gt4-vr/releases/download/v0.3.2-beta-online/GT4-Online-VR-0.3.2-beta.apk",
+    "sha": "f57bcaaa80a6fde036dbd14a0ae0a07cef8aead737461c66ef3dfabc5529c618",
+    "bytes": 45129380,
+    "code": 11,
+    "published": "2026-11-13T08:19:09Z",
+    "tag": "v0.3.2-beta-online"
+  },
+  "gt4-revisited": {
+    "pkg": "org.gt4revisited.gt4r",
+    "url": "https://github.com/matt-pulsipher/GT4-revisited/releases/download/v0.2.2/gt4r-quest.apk",
+    "sha": "f163c1e54b82e23a2ccefd78a766b06d7905f36fe0da17ab334c4ec3c12c1f8b",
+    "bytes": 28248497,
+    "code": 202,
+    "published": "2026-12-19T06:06:49Z",
+    "tag": "v0.2.2"
+  },
+  "gt4-spec-ii-vr": {
+    "pkg": "online.portroyale.gt4vr",
+    "url": "https://github.com/SgtBilko76/gt4-vr/releases/download/v0.3.2-beta-specii/GT4-SpecII-VR-0.3.2-beta.apk",
+    "sha": "52501d3eb344620c42d3dcea21ad1f733647b5f4c29037d75f74bd36b7fee853",
+    "bytes": 45060772,
+    "code": 11,
+    "published": "2026-11-13T08:18:55Z",
+    "tag": "v0.3.2-beta-specii"
+  },
+  "gunblade-ny-vr": {
+    "pkg": "com.vrlightgunhub.gunbladeny",
+    "url": "https://github.com/vr4all-standalone/gunblade-ny-vr/releases/download/v0.1.9-beta/gunblade-ny-vr-quest.apk",
+    "sha": "1ed8df8fa75df2b7885146719809fde4390dced717a145ccfe12ac41b81bf2c4",
+    "bytes": 23759740,
+    "code": 10,
+    "published": "2026-11-03T03:08:51Z",
+    "tag": "v0.1.9-beta"
+  },
+  "halo-ce": {
+    "pkg": "com.halo.decomp.vr",
+    "url": "https://github.com/moistman42069/HaloCE-DecompRemix-VR-PC-Android/releases/download/v1.0.41/HaloCE-Quest-1.0.41.apk",
+    "sha": "8f7a10ddf25d89f20598f6526782606a7fd452677ffb6bc0877e6bb329255a1f",
+    "bytes": 76069753,
+    "code": 86,
+    "published": "2026-10-23T18:27:50Z",
+    "tag": "v1.0.41"
+  },
+  "homeworld-unbound": {
+    "pkg": "org.homeworldunbound.game",
+    "url": "https://github.com/bearstonem/Homeworld/releases/download/unbound-0.14/homeworld-unbound-vr.apk",
+    "sha": "cc91dfa10ddf6c931df997418a3184ea7fc08663cc3cb90092b5a6e8d5e6abc3",
+    "bytes": 102790498,
+    "code": 14,
+    "published": "2026-08-02T22:33:47Z",
+    "tag": "unbound-0.14"
+  },
+  "hotd-model2-vr": {
+    "pkg": "com.vrlightgunhub.hotdmodel2",
+    "url": "https://github.com/vr4all-standalone/hotd-model2-vr/releases/download/v0.1.8-beta/hotd-model2-vr-quest.apk",
+    "sha": "1b75fbd20de0208ccede280000b6f69e7f000588b0106a43677cfefac727885f",
+    "bytes": 23642364,
+    "code": 9,
+    "published": "2026-11-03T17:50:45Z",
+    "tag": "v0.1.8-beta"
+  },
+  "hotd-vr": {
+    "pkg": "io.port0r.houseofthedead",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/hotd-v0.1.4/Port0r-HouseOfTheDeadVR-v0.1.4-quest3.apk",
+    "sha": "0247eab9250b47d5c4be6ca9357902c5e1c5766404595f3df0c67f2a89a9e05f",
+    "bytes": 79418839,
+    "code": 104,
+    "published": "2026-11-20T17:25:41Z",
+    "tag": "hotd-v0.1.4"
+  },
+  "hotd2-dreamcast-vr": {
+    "pkg": "com.flycast.emulator.vr",
+    "url": "https://github.com/mikermak/hotd2-vr/releases/download/v0.4-test1/hotd2-vr-quest.apk",
+    "sha": "ab876af1957ae4338e96506b1a4e32e1897230ad5a0c5de97508db7c913f6b53",
+    "bytes": 19436121,
+    "code": 8,
+    "published": "2026-10-14T18:56:05Z",
+    "tag": "v0.4-test1"
+  },
+  "hotd2-vr": {
+    "pkg": "com.vrlightgunhub.hotd2arcade",
+    "url": "https://github.com/vr4all-standalone/hotd2-arcade-vr/releases/download/v1.0.12/hotd2-arcade-vr-quest.apk",
+    "sha": "64302015e143b2b7523e8cee52db3d80da456df6ed275484e74fa31d42a6ac05",
+    "bytes": 22832132,
+    "code": 13,
+    "published": "2026-11-03T06:56:13Z",
+    "tag": "v1.0.12"
+  },
+  "hotd4-special-vr": {
+    "pkg": "org.lindbergh.hotd4sp.vr",
+    "url": "https://github.com/lialan/lindbergh-recomp-ports/releases/download/v0.4.0/HouseOfTheDead4SpecialVR-v0.4.0-quest3.apk",
+    "sha": "bc343864a44cc62419af1b8414c84d3b7420fcff3b7d9e6a62c01c284859f436",
+    "bytes": 24087248,
+    "code": 400,
+    "published": "2026-11-02T15:29:35Z",
+    "tag": "v0.4.0"
+  },
+  "hotd4-vr": {
+    "pkg": "org.lindbergh.hotd4.vr",
+    "url": "https://github.com/lialan/lindbergh-recomp-ports/releases/download/v0.4.0/HouseOfTheDead4VR-v0.4.0-quest3.apk",
+    "sha": "3e5621294ddcbb0b62e81b64d9cf65f462e6213f84125cd1e732ad63bc9bb785",
+    "bytes": 23803105,
+    "code": 400,
+    "published": "2026-11-02T15:29:35Z",
+    "tag": "v0.4.0"
+  },
+  "jak-and-daxter-vr": {
+    "pkg": "dev.jakquest.vr",
+    "url": "https://github.com/moistman42069/JakAndDaxter-Quest-VR/releases/download/v0.1.9/JakQuestVR-0.1.9.apk",
+    "sha": "2ff79058f3bc0ed68a528afe74e07f4dc2870fcb41aa9ab175501091bd321fbf",
+    "bytes": 63571395,
+    "code": 10999,
+    "published": "2026-11-23T16:24:45Z",
+    "tag": "v0.1.9"
+  },
+  "jedi-academy-diorama-mr": {
+    "pkg": "com.galateainteractive.jkxrdioramamr",
+    "url": "https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/download/jedi-academy-v0.1.0-alpha.6/JKXR-Diorama-MR-0.1.0-alpha.6.apk",
+    "sha": "feddc90d61291c290ed075d44d25b9ee2f8cd8a63a81ce9d9bec614a516e9666",
+    "bytes": 55525394,
+    "code": 113,
+    "published": "2026-12-03T16:50:21Z",
+    "tag": "jedi-academy-v0.1.0-alpha.6"
+  },
+  "jkxr": {
+    "pkg": "com.drbeef.jkxr",
+    "url": "https://github.com/Team-Beef-Studios/JKXR/releases/download/v1.2.0/jkxr-1.2.0.apk",
+    "sha": "4a0414a831bf4e2d718e3d2fb981d5bd87df8b36178729eef8a54fa47395a8a5",
+    "bytes": 54646966,
+    "code": 70,
+    "published": "2026-09-29T20:37:24Z",
+    "tag": "v1.2.0"
+  },
+  "jkxr.companion": {
+    "pkg": "com.BaggyG.JKXR_Companion_App",
+    "url": "https://github.com/Team-Beef-Studios/JKXR/releases/download/v1.2.0/jkxrcompanion_115meta.apk",
+    "sha": "8ace07ce3dd6f9b4e7176515103a987c15a3009bf31d189bf7da92bf02bf3d3d",
+    "bytes": 106164707,
+    "code": 1,
+    "published": "2026-09-29T20:37:24Z",
+    "tag": "v1.2.0"
+  },
+  "kingdom-hearts-days-vr": {
+    "pkg": "com.khdays.vr",
+    "url": "https://github.com/brodan100105/KH-365-2-VR/releases/download/experimental/KH-Days-VR-experimental.apk",
+    "sha": "1af6a1f132be94416a769574a5b903e444b19f2cd30d6812189e3d28b23c1285",
+    "bytes": 48423057,
+    "code": 1,
+    "published": "2026-11-09T13:26:16Z",
+    "tag": "experimental"
+  },
+  "lambda1vr": {
+    "pkg": "com.drbeef.lambda1vr",
+    "url": "https://github.com/Team-Beef-Studios/Lambda1VR/releases/download/v1.7.4/lambda1vr-v1.7.4.apk",
+    "sha": "23e0d2ecb230ca49a4e23bead213735c3ac6097cf46aa741fac76b184adece48",
+    "bytes": 39233327,
+    "code": 39,
+    "published": "2026-09-29T18:28:44Z",
+    "tag": "v1.7.4"
+  },
+  "lba2-quest": {
+    "pkg": "org.lbalab.lba2cc",
+    "url": "https://github.com/simsas-experiments/lba2-classic-quest/releases/download/v0.0.4/lba2cc-0.0.4-quest-arm64-v8a.apk",
+    "sha": "2f37ca6d241cb837f40483fae9abf42c9a8604cdda06909f541ccec213d342f3",
+    "bytes": 26411786,
+    "code": 1,
+    "published": "2026-11-09T10:19:13Z",
+    "tag": "v0.0.4"
+  },
+  "lets-go-jungle-vr": {
+    "pkg": "org.lindbergh.lgj.vr",
+    "url": "https://github.com/lialan/lindbergh-recomp-ports/releases/download/v0.2.7/LetsGoJungleVR-v0.2.7-quest3.apk",
+    "sha": "f8bcaddf91dfb6eae60ccfd8054ea27ed2e6c1a056a680a1e138311a8477dfec",
+    "bytes": 16067019,
+    "code": 207,
+    "published": "2026-10-31T17:41:34Z",
+    "tag": "v0.2.7"
+  },
+  "lupin-the-third-vr": {
+    "pkg": "com.vrlightgunhub.lupin",
+    "url": "https://github.com/vr4all-standalone/lupin-the-third-vr/releases/download/v1.0.9/lupin-the-third-vr-quest.apk",
+    "sha": "a8f115b6041673eec5d42086177bd269207f60e2ea8a4163b5d744393a464403",
+    "bytes": 22809724,
+    "code": 10,
+    "published": "2026-11-03T03:06:43Z",
+    "tag": "v1.0.9"
+  },
+  "m64plus-quest": {
+    "pkg": "org.mupen64plusae.v3.quest",
+    "url": "https://github.com/maxnau89/mupen64plus-ae-quest/releases/download/v1.2-quest/M64PlusQuest-1.2.apk",
+    "sha": "5783c1090877bdf9f83cec68b8fe4b217d44153b2a474ba07222d02f0bd8086e",
+    "bytes": 18808370,
+    "code": 252,
+    "published": "2026-09-28T17:54:24Z",
+    "tag": "v1.2-quest"
+  },
+  "mafia-vr": {
+    "pkg": "io.github.thefamilia.quest",
+    "url": "https://github.com/zobnin/mafia-vr/releases/download/v0.1.0/TheFamilia-Quest-v0.1.0-arm64-v8a.apk",
+    "sha": "faf6335dc21b493c3045a198d7ab9427359453dece86a83eb8804242ea27a668",
+    "bytes": 62020700,
+    "code": 1,
+    "published": "2026-12-18T03:38:16Z",
+    "tag": "v0.1.0"
+  },
+  "magic-carpet-vr": {
+    "pkg": "technology.master.mc.vr",
+    "url": "https://github.com/NathanaelA/mgcarpet-vr/releases/download/0.1.0/mgcarpet-vr.apk",
+    "sha": "8805076012ec64a2c1db26f1ece6baf573c50401280993a9a62530498f1de3ed",
+    "bytes": 5153323,
+    "code": 100,
+    "published": "2026-08-18T20:52:02Z",
+    "tag": "0.1.0"
+  },
+  "mareshinequest": {
+    "pkg": "io.github.them3dium.mareshine.quest",
+    "url": "https://github.com/Trastorillo/mareshinequest/releases/download/v2.5.1-quest/mareshine-2.5.1.apk",
+    "sha": "f7d73ea8e53af2467f00e8668eaf787965cd27328c8a9c04e1b6af8622982a0b",
+    "bytes": 21847604,
+    "code": 68,
+    "published": "2026-12-12T16:47:52Z",
+    "tag": "v2.5.1-quest"
+  },
+  "mario-party-4-vr": {
+    "pkg": "com.mariopartyrd.partyboard",
+    "url": "https://github.com/zeranemesis/Marioparty4/releases/download/v0.21.1/PartyBoard-v0.21.1-quest-arm64-v8a.apk",
+    "sha": "d5aac4c77358927f283469d5ffdcc95922907b5755c813daa5e5fa385cb98fbb",
+    "bytes": 52732480,
+    "code": 283,
+    "published": "2026-11-06T20:26:33Z",
+    "tag": "v0.21.1"
+  },
+  "max-payne-mpvr": {
+    "pkg": "io.gitlab.gandork.mpvr",
+    "url": "https://gitlab.com/gandork/mpvr/-/releases/v0.2.3/downloads/mpvr-0.2.3.apk",
+    "sha": "47a1b657fd77ff2fe1065b1b6fd70cfd3561abf264d3a5f511dfedf78ff3ee83",
+    "bytes": 2347550,
+    "code": 8,
+    "published": "2026-10-12T19:43:03.392Z",
+    "tag": "v0.2.3"
+  },
+  "max-payne-nightmare-vr": {
+    "pkg": "com.MPQ.HaveliSkywalker",
+    "url": "https://github.com/HavelisCZ/max-payne-vr/releases/download/v1.4.1/MP_N_HaveliSkywalker_1.4.1.apk",
+    "sha": "5ff92660953eb14a7df9f25a237ded3a76bef5d9e7bdc516fbecf95ab4d72c2d",
+    "bytes": 1034782056,
+    "code": 1298,
+    "published": "2026-12-18T06:57:34Z",
+    "tag": "v1.4.1"
+  },
+  "mega-man-64-vr": {
+    "pkg": "com.megaman64recomp.vr",
+    "url": "https://github.com/randygil/MegaMan64RecompiledVR/releases/download/v0.9.1-vr1/MegaMan64RecompiledVR-Quest.apk",
+    "sha": "71606dbdbf04f436af288f95bcf24d813456525fa69f45aa9614dcf5a1817806",
+    "bytes": 16229433,
+    "code": 1,
+    "published": "2026-10-01T02:44:48Z",
+    "tag": "v0.9.1-vr1"
+  },
+  "mgs-vr": {
+    "pkg": "org.baywilly.mgsvr",
+    "url": "https://github.com/Baywilly/Metal-Gear-Solid-VR-Standalone/releases/download/V0.1-beta/MGSVR-Quest.apk",
+    "sha": "2208842066feeb46949f62dc9a5b5b668520b80cc576a53f3d8ec79d38c3154a",
+    "bytes": 194120515,
+    "code": 63,
+    "published": "2026-09-15T22:51:01Z",
+    "tag": "V0.1-beta"
+  },
+  "mitaxr": {
+    "pkg": "com.miside.quest",
+    "url": "https://github.com/alferiko/mitaxr-releases/releases/download/v0.6.4/MitaXR-0.6.4.apk",
+    "sha": "3ea6a9c6ef687c1b2641a7b1eb506683a2ba28e4ef01c693d8b4fc287ab796ff",
+    "bytes": 177057691,
+    "code": 604,
+    "published": "2026-12-16T20:40:43Z",
+    "tag": "v0.6.4"
+  },
+  "mjolnir-vr": {
+    "pkg": "io.github.cesarus85.ringfall",
+    "url": "https://github.com/Cesarus85/mjolnir-vr/releases/download/build-328/MjolnirVR.apk",
+    "sha": "4f19274d811907d7cebf249fdc105d7907ad063db75609e36741a13358ff3581",
+    "bytes": 49658189,
+    "code": 328,
+    "published": "2026-12-19T07:29:10Z",
+    "tag": "build-328"
+  },
+  "mm-vr": {
+    "pkg": "com.fulldivegames.majorasmaskvr",
+    "url": "https://github.com/fulldivegames/Majoras-Mask-VR/releases/download/v0.37/MMVR-Quest-0.37.apk",
+    "sha": "40c42d4f1c090d9a7d8a037b725d77fe785993ea0608bb1ce565805c07556ead",
+    "bytes": 30509576,
+    "code": 282,
+    "published": "2026-12-05T21:09:56Z",
+    "tag": "v0.37"
+  },
+  "mok-upstream-vr": {
+    "pkg": "com.flycast.emulator.vr",
+    "url": "https://github.com/mikermak/hotd2-vr/releases/download/v0.4-test1/hotd2-vr-quest.apk",
+    "sha": "ab876af1957ae4338e96506b1a4e32e1897230ad5a0c5de97508db7c913f6b53",
+    "bytes": 19436121,
+    "code": 8,
+    "published": "2026-10-14T18:56:05Z",
+    "tag": "v0.4-test1"
+  },
+  "mok-vr": {
+    "pkg": "com.vrlightgunhub.mok",
+    "url": "https://github.com/vr4all-standalone/mok-vr/releases/download/v1.0.8/mok-vr-quest.apk",
+    "sha": "ac301df9e27f21695a98ebc7b13991ae1864c4ad1e2bfbfa9a71dc7ca603845c",
+    "bytes": 22846608,
+    "code": 9,
+    "published": "2026-11-03T06:56:58Z",
+    "tag": "v1.0.8"
+  },
+  "mystical-ninja-vr": {
+    "pkg": "com.goemon64.recompiled",
+    "url": "https://github.com/VistaLargaGames/Mystical-Ninja-VR/releases/download/v0.1.20/MysticalNinjaVR-Quest-0.1.20.apk",
+    "sha": "d622c6ec852a84fb86b9a93693cafeeec8829165f7c986ac20d8dc45d067ae80",
+    "bytes": 15628282,
+    "code": 1,
+    "published": "2026-10-18T23:09:28Z",
+    "tag": "v0.1.20"
+  },
+  "nfl-blitz-2000-vr": {
+    "pkg": "com.blitz2000.recompiled",
+    "url": "https://github.com/VistaLargaGames/NFL-Blitz-2000-Quest-VR/releases/download/v0.1.56/NFL-Blitz-VR-0.1.56.apk",
+    "sha": "37252fc19e48b015a1613095f72ad53b5677c90b7cfde92e155f7f6fb74bc5e4",
+    "bytes": 8117565,
+    "code": 57,
+    "published": "2026-10-28T19:18:44Z",
+    "tag": "v0.1.56"
+  },
+  "nfsu-vr": {
+    "pkg": "org.nfsu1.quest",
+    "url": "https://github.com/DR-89/nfsu-vr/releases/download/v0.6.0-preview.1/NFSU-VR-Quest3-v0.6.0-preview.1.apk",
+    "sha": "34d8c0017c4415aeffc04a218771f0bcecc544d08655313c927dff9a026acd6c",
+    "bytes": 36293643,
+    "code": 7,
+    "published": "2026-11-06T20:32:42Z",
+    "tag": "v0.6.0-preview.1"
+  },
+  "nfsu2-vr": {
+    "pkg": "org.nfsu2.quest",
+    "url": "https://github.com/DR-89/nfsu2-vr/releases/download/dev-2026-11-10-r3/NFSU2VR-Quest3-dev-2026-11-10-r3.apk",
+    "sha": "542c146a4abf638f9103fa437d1ebf91531df225135f9392d38827a722b25e27",
+    "bytes": 46275183,
+    "code": 12,
+    "published": "2026-11-10T20:15:32Z",
+    "tag": "dev-2026-11-10-r3"
+  },
+  "ninja-assault-vr": {
+    "pkg": "com.vrlightgunhub.ninjaassault",
+    "url": "https://github.com/vr4all-standalone/ninja-assault-vr/releases/download/v1.0.8/ninja-assault-vr-quest.apk",
+    "sha": "0450320eb9afa397f492b41879aa4785f109b38cbdba73e0fd7b9f97d07c4ab8",
+    "bytes": 22795392,
+    "code": 9,
+    "published": "2026-11-03T04:02:48Z",
+    "tag": "v1.0.8"
+  },
+  "no-gravity-vr": {
+    "pkg": "com.bilko.nogravityvr",
+    "url": "https://github.com/SgtBilko76/NoGravity-VR/releases/download/v0.1.1-beta/NoGravity-VR-v0.1.1-beta.apk",
+    "sha": "1b12108b0ac692095e7bf5eee454df1e8df5fe5e49b5e3cbaf76479c98d28da8",
+    "bytes": 39840801,
+    "code": 3,
+    "published": "2026-10-26T16:09:07Z",
+    "tag": "v0.1.1-beta"
+  },
+  "no-one-lives-forevr": {
+    "pkg": "net.relith.nolf",
+    "url": "https://github.com/alex-nax/relith/releases/download/v0.4.0/relith-nolf-quest-0.4.0.apk",
+    "sha": "6492423546dcdfe7d0d52f6529a2b4f6ff9a1415871e1e076e30b997c7d142d9",
+    "bytes": 30169401,
+    "code": 2253,
+    "published": "2026-09-25T13:40:37Z",
+    "tag": "v0.4.0"
+  },
+  "oot-vr": {
+    "pkg": "org.oot.vr",
+    "url": "https://github.com/gibranfelix/oot-vr/releases/download/v0.9.9-beta/oot-vr-v0.9.9-beta.apk",
+    "sha": "fe8effda9e58780ff04efd0b985a6796ec3ca7187d39f01334982b1d99d5f6c3",
+    "bytes": 33151126,
+    "code": 23,
+    "published": "2026-11-16T03:03:17Z",
+    "tag": "v0.9.9-beta"
+  },
+  "openarena-vr": {
+    "pkg": "com.bilko.openarenavr",
+    "url": "https://github.com/SgtBilko76/OpenArena-VR/releases/download/v1.1.0/OpenArena-VR-v1.1.0.apk",
+    "sha": "dcbd0fa7387cc4cb5d2e282103ba7e42662e6f6afbed7588f727bde75d4e564e",
+    "bytes": 420509660,
+    "code": 9,
+    "published": "2026-10-25T09:46:44Z",
+    "tag": "v1.1.0"
+  },
+  "opencmr2-vr": {
+    "pkg": "org.opencmr2.vr",
+    "url": "https://github.com/DR-89/opencmr2-vr/releases/download/v0.1.0/OpenCMR2-VR-Quest-arm64-v0.1.0.apk",
+    "sha": "93b261c495b3d48932921fdb8399eeff60a433151dc63de516b0594cd34071b2",
+    "bytes": 2848602,
+    "code": 4,
+    "published": "2026-10-13T01:15:29Z",
+    "tag": "v0.1.0"
+  },
+  "openmohaa-vr": {
+    "pkg": "org.openmoh.openmohaa",
+    "url": "https://github.com/bearstonem/openmohaa-vr/releases/download/vr-quest3-0.2.0/openmohaa-vr-quest3-0.2.0.apk",
+    "sha": "d43d0dccebe45fb27cd34cc51f5848c49b77542d79e092478fa6932c33285d5d",
+    "bytes": 22675991,
+    "code": 2,
+    "published": "2026-10-14T21:52:47Z",
+    "tag": "vr-quest3-0.2.0"
+  },
+  "openmw-quest-vr": {
+    "pkg": "org.openmw.vr",
+    "url": "https://github.com/tomups/openmw-vr-quest/releases/download/v0.51/com.openmw.vr-0-51-release.apk",
+    "sha": "6ac4563a13be1a6c3674d35f5174317991b84373b405ae4ec0cade2f4c6f0960",
+    "bytes": 86476642,
+    "code": 1,
+    "published": "2026-07-05T16:48:06Z",
+    "tag": "v0.51"
+  },
+  "opentie-vr": {
+    "pkg": "com.bilko.opentievr",
+    "url": "https://github.com/SgtBilko76/OpenTIE-VR/releases/download/v0.1.8-beta/OpenTIE-VR-v0.1.8-beta.apk",
+    "sha": "d2b41e176ef6f8e6d91285a8f7b88c06109245677abef2af4666930f191d0672",
+    "bytes": 42865810,
+    "code": 9,
+    "published": "2026-10-28T15:46:36Z",
+    "tag": "v0.1.8-beta"
+  },
+  "openxvt-vr": {
+    "pkg": "com.bilko.openxvtvr",
+    "url": "https://github.com/SgtBilko76/OpenXvT-VR/releases/download/v0.1.1-beta/OpenXvT-VR-v0.1.1-beta.apk",
+    "sha": "6d6135e0657032cedab2e2dbb4991cf7daa3573ed213cb839bc8168c15bc4728",
+    "bytes": 15090977,
+    "code": 2,
+    "published": "2026-10-28T16:58:01Z",
+    "tag": "v0.1.1-beta"
+  },
+  "openxw-vr": {
+    "pkg": "com.bilko.openxwvr",
+    "url": "https://github.com/SgtBilko76/OpenXW-VR/releases/download/v0.1.3-beta/OpenXW-VR-v0.1.3-beta.apk",
+    "sha": "be08a1e69cb202c6556e8102ff1ada3219552e9778bc975de6d4b0b73f1636f0",
+    "bytes": 64570792,
+    "code": 4,
+    "published": "2026-10-28T15:46:53Z",
+    "tag": "v0.1.3-beta"
+  },
+  "openxwa-vr": {
+    "pkg": "com.bilko.openxwavr",
+    "url": "https://github.com/SgtBilko76/OpenXWA-VR/releases/download/v0.1.8-beta/OpenXWA-VR-v0.1.8-beta.apk",
+    "sha": "8e3b8498bfe6dd5eca36ffbdc0fcac05aa22c6377dc40918b4b3c4f29e0f6949",
+    "bytes": 92169281,
+    "code": 9,
+    "published": "2026-10-28T10:28:59Z",
+    "tag": "v0.1.8-beta"
+  },
+  "outlaws-vr": {
+    "pkg": "com.outlawsvr.OutlawsUE",
+    "url": "https://github.com/outlawshub-arch/OutlawsVR/releases/download/v0.96/OutlawsVR-v0.96-1984db7.zip",
+    "sha": "e0a1eb15f6f10aaa78cb669339676d37eda14b2d175f97f49ebdbbd0f7577af0",
+    "bytes": 319012123,
+    "apkSha": "a0c9d83e6cff05c84a6c1343a1a9d9d7c2c8d49cbdb546ea73a5f1487899c2d2",
+    "apkBytes": 80858915,
+    "published": "2026-11-08T04:52:35Z",
+    "tag": "v0.96"
+  },
+  "perfect-dark-vr": {
+    "pkg": "com.perfectdark.port",
+    "url": "https://github.com/Alex-LeTux/perfect_dark_VR/releases/download/v2.1/Perfect_Dark_VR_Standalone_NTSC_v2.1.apk",
+    "sha": "34eda47b7c3bb1a8099dd7af53a8a83ec97311216beee0b97b77b5a54bdee061",
+    "bytes": 10453180,
+    "code": 1,
+    "published": "2026-10-11T15:49:31Z",
+    "tag": "v2.1"
+  },
+  "pokemon-gen1-recomp": {
+    "pkg": "com.theboisclub.pokemonred",
+    "url": "https://github.com/HimioneGranger/Gen1recomp-Quest-Standalone/releases/download/v0.1.81-quest/Gen1Recomp-VR-Unplugged-v0.1.81-Quest.apk",
+    "sha": "8e6e8274a70bcb20f92662fe338dc2c16a6fb16213d6fa8445bbd78555ec5ceb",
+    "bytes": 15573085,
+    "code": 181,
+    "published": "2026-08-14T19:31:25Z",
+    "tag": "v0.1.81-quest"
+  },
+  "pokemon-gen1-vr": {
+    "pkg": "com.heurazy.gen1pokemonvr.quest",
+    "url": "https://github.com/heurazy/1GenPokemonVr/releases/download/v0.2.46/1GenPokemonVR-Quest3-v0.2.46.apk",
+    "sha": "882a88c91442506474d62e3282cc4f475747e34cd5e93009b34891889c7c7956",
+    "bytes": 14200369,
+    "code": 246,
+    "published": "2026-08-10T10:01:55Z",
+    "tag": "v0.2.46"
+  },
+  "preyvr": {
+    "pkg": "com.lvonasek.preyvr",
+    "url": "https://github.com/Team-Beef-Studios/PreyVR/releases/download/v1.2.4/preyvr-v124.apk",
+    "sha": "cb33c49ef7037e2f28c030f257429677db1f4e608ca3f53ac272740111c1d1f6",
+    "bytes": 1187244730,
+    "code": 124,
+    "published": "2026-03-24T17:18:41Z",
+    "tag": "v1.2.4"
+  },
+  "primedgun-2": {
+    "pkg": "org.primedgun.v2",
+    "url": "https://github.com/iChris4/MetroidPrimePortVR/releases/download/v2.0.0-beta.11/PrimedGun-v2.0.0-beta.11-Quest.apk",
+    "sha": "47f6b5c9c12301d6c57f61e2e7519c5bfd923f2bf9c774e973dc22287e1f8df2",
+    "bytes": 31997657,
+    "code": 16,
+    "published": "2026-12-12T23:39:13Z",
+    "tag": "v2.0.0-beta.11"
+  },
+  "primedgun-echoes": {
+    "pkg": "org.primedgun.echoes",
+    "url": "https://github.com/iChris4/MetroidPrime2PortVR/releases/download/v1.0.0-beta.3/PrimedGunEchoes-v1.0.0-beta.3-Quest.apk",
+    "sha": "99fdf6d71a27a504908d6bb981f6f968f733c323afaa3411834c1fa77321adce",
+    "bytes": 31470862,
+    "code": 7,
+    "published": "2026-11-21T13:08:04Z",
+    "tag": "v1.0.0-beta.3"
+  },
+  "project-honeydew-2": {
+    "pkg": "org.projecthoneydew.honeydew2",
+    "url": "https://projecthoneydew.com/downloads/ProjectHoneydew2-0.1.0-quest.apk",
+    "sha": "bdf0bcdae3d0b3df529cc0816ed6fec1440481df8696c3338ebedaf21af97b77",
+    "bytes": 13077470,
+    "code": 1000,
+    "tag": "0.1.0"
+  },
+  "project06-vr": {
+    "pkg": "com.p06.quest",
+    "url": "https://github.com/moistman42069/Project06-VR/releases/download/v0.1.15/p06-quest-0.1.15.apk",
+    "sha": "36d814590be4463c14115ee4049f0425d967ec6605c33da12e0fc12abfa2de4c",
+    "bytes": 1762045083,
+    "code": 115,
+    "published": "2026-09-27T06:11:12Z",
+    "tag": "v0.1.15"
+  },
+  "quake-vr-unleashed": {
+    "pkg": "com.vittorioromeo.quakevr",
+    "url": "https://github.com/vittorioromeo/quakevr/releases/download/v1.2.0-beta11/QuakeVR.apk",
+    "sha": "28f49547dfc0f362db54c4a07cb5e7728a84447a5e244753a529d7477a435651",
+    "bytes": 42648254,
+    "code": 1020011,
+    "published": "2026-12-15T09:52:24Z",
+    "tag": "v1.2.0-beta11"
+  },
+  "quake2quest": {
+    "pkg": "com.drbeef.quake2quest",
+    "url": "https://github.com/Team-Beef-Studios/Quake2Quest/releases/download/v1.1.1/quake2quest-v1.1.1.apk",
+    "sha": "33c461dacae77060b4655bfe31bc11513a6bb6528ca5c2fcc3a49cc619651f7d",
+    "bytes": 182671166,
+    "code": 21,
+    "published": "2026-09-29T20:43:23Z",
+    "tag": "v1.1.1"
+  },
+  "quake3quest": {
+    "pkg": "com.drbeef.ioq3quest",
+    "url": "https://github.com/Team-Beef-Studios/ioq3quest/releases/download/1.2.0/ioq3quest-release-1.2.0.apk",
+    "sha": "ad94a9c0eeed8a2fda21b7620a3417fb088abae52e79b2e673ca48d819775cff",
+    "bytes": 57174632,
+    "code": 59,
+    "published": "2026-09-29T18:21:34Z",
+    "tag": "1.2.0"
+  },
+  "quakequest": {
+    "pkg": "com.drbeef.quakequest",
+    "url": "https://github.com/Team-Beef-Studios/QuakeQuest/releases/download/v1.6.0/quakequest-v1.6.0.apk",
+    "sha": "b971cd3d34dcaceae549eba71355a047cbea8105beaf84886bff6b5156aae1fc",
+    "bytes": 11559585,
+    "code": 27,
+    "published": "2026-09-29T18:33:22Z",
+    "tag": "v1.6.0"
+  },
+  "qualyx": {
+    "pkg": "org.hlvr.quest",
+    "url": "https://github.com/tinsarfal/Qualyx/releases/download/1.0.87/Qualyx-1.0.87.apk",
+    "sha": "89681d46c6a2b6e7558e552285057357879c76efbae63a1dd43fa027d8e6ede3",
+    "bytes": 157022849,
+    "code": 88,
+    "published": "2026-12-02T09:58:25Z",
+    "tag": "1.0.87"
+  },
+  "quest-strikers": {
+    "pkg": "io.github.newcoke.strikers",
+    "url": "https://github.com/LanceSweatpants/Strikers-Quest-MR/releases/download/v0.1.20-alpha1/QuestStrikers-alpha1.20.apk",
+    "sha": "a3ccc34479134c99156c33366aab121a426019d34febed49269c72f990863475",
+    "bytes": 257814925,
+    "code": 7066,
+    "published": "2026-11-13T17:13:45Z",
+    "tag": "v0.1.20-alpha1"
+  },
+  "questcarnage": {
+    "pkg": "com.github.maranone.questcarnage",
+    "url": "https://github.com/maranone/carnage/releases/download/b003/QuestCarnage-Meta-Quest-release.apk",
+    "sha": "8a7abe9625c7d7f27f572baa489c6c8a4c846c18ad8925f020742ef354f5dbdb",
+    "bytes": 7212825,
+    "code": 1,
+    "published": "2026-09-17T20:30:08Z",
+    "tag": "b003"
+  },
+  "questcraft": {
+    "pkg": "com.qcxr.qcxr",
+    "url": "https://github.com/QuestCraftPlusPlus/QuestCraft/releases/download/6.0.0/QCXR-6.0.0.apk",
+    "sha": "4d474dff57ba131a8719e073078c9212c739c18841716f37968dfee6732b783c",
+    "bytes": 48300541,
+    "code": 40,
+    "published": "2025-05-31T19:00:02Z",
+    "tag": "6.0.0"
+  },
+  "questsam": {
+    "pkg": "com.github.maranone.questsam",
+    "url": "https://github.com/maranone/QuestSam/releases/download/b004/questsam.apk",
+    "sha": "c79714988384547155e3596bc50c2ecf81cdb70cea5bd62253a5d37ab735b95a",
+    "bytes": 24521868,
+    "code": 1040,
+    "published": "2026-09-20T16:39:29Z",
+    "tag": "b004"
+  },
+  "questzdoom": {
+    "pkg": "com.drbeef.questzdoom",
+    "url": "https://github.com/Team-Beef-Studios/QuestZDoom/releases/download/1.6.2/questzdoom-1.6.2.apk",
+    "sha": "aec417fbfb894f8daa8e6bc9a241296daf6c59fc64e10a165c971972fc1b92eb",
+    "bytes": 33630172,
+    "code": 35,
+    "published": "2026-09-30T08:01:52Z",
+    "tag": "1.6.2"
+  },
+  "questzdoom.companion": {
+    "pkg": "com.Baggyg.QuestZDoom_Launcher",
+    "url": "https://github.com/Team-Beef-Studios/QuestZDoom/releases/download/1.6.2/questzdoom_launcher_106.apk",
+    "sha": "ad6e0eb2276b995f23fb262da9e23957c4172dedcaf8f4c4b59e357d9cc512d3",
+    "bytes": 58047069,
+    "code": 101,
+    "published": "2026-09-30T08:01:52Z",
+    "tag": "1.6.2"
+  },
+  "rail-chase-2-vr": {
+    "pkg": "com.vrlightgunhub.rchase2",
+    "url": "https://github.com/vr4all-standalone/rail-chase-2-vr/releases/download/v0.1.1-beta/rail-chase-2-vr-quest.apk",
+    "sha": "814bdbcf35405ea64a2080b844c94feba9e064a8686d729c857e298410fa340c",
+    "bytes": 23743078,
+    "code": 10,
+    "published": "2026-11-03T17:50:44Z",
+    "tag": "v0.1.1-beta"
+  },
+  "rally-vr": {
+    "pkg": "io.port0r.segarally",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/v0.2.14/Port0r-RallyVR-v0.2.14-quest3.apk",
+    "sha": "151647cb2080c506ad9dc64ac1b442585c9d0eae3b8e5c2ea0aac7458739168c",
+    "bytes": 366421398,
+    "code": 214,
+    "published": "2026-11-20T17:24:08Z",
+    "tag": "v0.2.14"
+  },
+  "ratchet-clank-quest-vr": {
+    "pkg": "dev.ratchetquest.vr",
+    "url": "https://github.com/moistman42069/RatchetAndClank-Quest-VR/releases/download/v0.1.26/RatchetQuestVR-0.1.26.apk",
+    "sha": "3b3ebde7ffb7c788761850b63d4858b5c5251ad9535aff16c66a93b859cefb79",
+    "bytes": 58375487,
+    "code": 27,
+    "published": "2026-11-19T03:44:33Z",
+    "tag": "v0.1.26"
+  },
+  "razexr": {
+    "pkg": "com.drbeef.razexr",
+    "url": "https://github.com/Team-Beef-Studios/RazeXR/releases/download/v1.0.0/razexr-1.0.0.apk",
+    "sha": "8f96c57b111766c77e5bd5d9684138959a9386101cfe296a450ab7030e1426d1",
+    "bytes": 19631825,
+    "code": 23,
+    "published": "2023-09-30T15:30:26Z",
+    "tag": "v1.0.0"
+  },
+  "razexr.companion": {
+    "pkg": "com.BaggyG.RazeXR_Launcher",
+    "url": "https://github.com/Team-Beef-Studios/RazeXR/releases/download/v1.0.0/razexrlauncher_oculus.apk",
+    "sha": "dbeb1ad48599e079018063c6d4939dcf1ed300fc4c6971eca976a08495ebba3f",
+    "bytes": 77120452,
+    "code": 1,
+    "published": "2023-09-30T15:30:26Z",
+    "tag": "v1.0.0"
+  },
+  "redriver-vr-enhanced": {
+    "pkg": "io.github.opendriver2.quest",
+    "url": "https://github.com/zobnin/redriver-vr-enhanced/releases/download/v0.3.3/redriver-vr-enhanced-quest3-v0.3.3.apk",
+    "sha": "9a967842d7518ddc8bdd366e05588a33e5b2e515dd33d7a83ea5ec10e2894280",
+    "bytes": 13919196,
+    "code": 7,
+    "published": "2026-12-14T02:45:00Z",
+    "tag": "v0.3.3"
+  },
+  "revolt-vr": {
+    "pkg": "com.baywilly.rvglquestlab",
+    "url": "https://github.com/Baywilly/ReVoltVR-Standalone/releases/download/v0.1-beta/ReVolt-QuestVR-0.18-Sin-Juego-ARM64.apk",
+    "sha": "4e82eb48da89dad20ede51222604587589428770ba9c6693a9230111a5a6d255",
+    "bytes": 8278729,
+    "code": 18,
+    "published": "2026-09-20T15:02:17Z",
+    "tag": "v0.1-beta"
+  },
+  "ridge-racer-v-vr": {
+    "pkg": "com.bilko.rr5vr",
+    "url": "https://github.com/SgtBilko76/ridgeracer5-vr/releases/download/v0.3.0/RidgeRacerV-VR-0.3.0.apk",
+    "sha": "ba5baa37a424b7cbe16e355fd1a6cfb2740d25e88edc37ecbef8a1df92d3b826",
+    "bytes": 21610612,
+    "code": 31,
+    "published": "2026-11-23T16:24:31Z",
+    "tag": "v0.3.0"
+  },
+  "rtcwquest": {
+    "pkg": "com.drbeef.rtcwquest",
+    "url": "https://github.com/Team-Beef-Studios/RTCWQuest/releases/download/v1.4.1/rtcwquest-1.4.1.apk",
+    "sha": "991113a6b6e3657369187755df4a7258c8b7dc3c3fedb135f3097ef9f06c2e1d",
+    "bytes": 125411264,
+    "code": 52,
+    "published": "2026-09-29T20:49:29Z",
+    "tag": "v1.4.1"
+  },
+  "scp-containment-breach-vr": {
+    "pkg": "org.scpcb.questvr",
+    "url": "https://github.com/lauti8483/SCP-CONTAINMENT-BREACH-VR-STANDALONE-ANDROID/releases/download/VR1/scp-cb-quest3-vr-2.6.apk",
+    "sha": "8f777521c0406ff3f8ce47615b6dd208beafceffe01d4fbec45162c15875c7f7",
+    "bytes": 256898505,
+    "code": 26,
+    "published": "2026-11-21T12:37:45Z",
+    "tag": "VR1"
+  },
+  "scud-race-vr": {
+    "pkg": "io.port0r.scudrace",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/scud-v0.2.7/Port0r-ScudRaceVR-v0.2.7-quest3.apk",
+    "sha": "5bf10312ccf634ff630c7fcf2dc306a9eb902e33cbedb14bf3665afbd68c52dd",
+    "bytes": 237004059,
+    "code": 207,
+    "published": "2026-11-20T18:16:25Z",
+    "tag": "scud-v0.2.7"
+  },
+  "silent-hill-1999-vr": {
+    "pkg": "com.sh1vr.quest",
+    "url": "https://github.com/renangto15722-arch/Silent-Hill-1999-Quest-Standalone/releases/download/v0.5/SilentHillVR-Quest-0.5.apk",
+    "sha": "6caad772d67c8a334bdd40e5e02482a06512fd195e2f34d15bbad84a26f98051",
+    "bytes": 12369184,
+    "code": 5,
+    "published": "2026-12-18T17:55:38Z",
+    "tag": "v0.5"
+  },
+  "silent-hill-3-quest-vr": {
+    "pkg": "dev.sh3quest.vr",
+    "url": "https://github.com/moistman42069/SilentHill3-Quest-VR/releases/download/v0.1.18/SH3QuestVR-0.1.18.apk",
+    "sha": "9ec39e5d8aeaf414d63f717ac1450f428107ef2731d35a71966ac342eb2ca40a",
+    "bytes": 9858390,
+    "code": 19,
+    "published": "2026-12-06T22:14:09Z",
+    "tag": "v0.1.18"
+  },
+  "silent-scope-vr": {
+    "pkg": "com.vrlightgunhub.silentscope",
+    "url": "https://github.com/vr4all-standalone/silent-scope-vr/releases/download/v0.0.71/silent-scope-vr-quest.apk",
+    "sha": "1f1dee8bfe5f7f49e5da9ced72555fc2019cdc1fce1352d4315b32bfb7a8cd4b",
+    "bytes": 19886652,
+    "code": 73,
+    "published": "2026-11-27T23:24:22Z",
+    "tag": "v0.0.71"
+  },
+  "simpsons-hit-run-diorama-mr": {
+    "pkg": "com.galateainteractive.simpsonshitrun.mr",
+    "url": "https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/download/simpsons-hit-and-run-v1.00/SimpsonsHitRun-DioramaMR-v1.00.apk",
+    "sha": "24cd4e7f1229da8672a1b887ecf123bc1c180ca481a9d556fe7e4fbe75ac0998",
+    "bytes": 52028371,
+    "code": 100,
+    "published": "2026-12-13T01:33:35Z",
+    "tag": "simpsons-hit-and-run-v1.00"
+  },
+  "simpsons-hit-run-vr": {
+    "pkg": "com.simpsonsHitAndRun.vr",
+    "url": "https://github.com/kote2345/The-Simpsons-Hit-and-Run-VR/releases/download/1.2/SimpsonsHitRun_1.2.apk",
+    "sha": "f839daca87619222a09150cc3d5a5e332b3041378167dd35af86967f443cef3e",
+    "bytes": 51333123,
+    "code": 93,
+    "published": "2026-08-27T20:58:20Z",
+    "tag": "1.2"
+  },
+  "sin-and-punishment-vr": {
+    "pkg": "com.sinandpunishment.recompiled",
+    "url": "https://github.com/VistaLargaGames/Sin-and-Punishment-Quest-VR/releases/download/v0.1.1/Sin-and-Punishment-VR-0.1.1.apk",
+    "sha": "a6497381dda7cc9a3d4bf39edaa4b0d7bc57f0711add50493881e10596bd1525",
+    "bytes": 8786663,
+    "code": 2,
+    "published": "2026-10-31T00:47:10Z",
+    "tag": "v0.1.1"
+  },
+  "skate3-quest-ar": {
+    "pkg": "com.andrewnakas.skate3ar",
+    "url": "https://github.com/andrewnakas/skate3-quest-ar/releases/download/v0.1.0/skate3ar.apk",
+    "sha": "c3338e142aa990c18d87f91a55f4d12cd91078a83c8a77c3ba51483b680e831c",
+    "bytes": 58671622,
+    "code": 16777472,
+    "published": "2026-10-27T23:27:20Z",
+    "tag": "v0.1.0"
+  },
+  "sm64-diorama-mr": {
+    "pkg": "com.galateainteractive.sm64dioramamr",
+    "url": "https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/download/super-mario-64-v0.9.1/SM64-Diorama-MR-v0.9.1.apk",
+    "sha": "be5b023918b617ca027027494e0f9744a3ec48ce5f5a96e843b87b25fa401041",
+    "bytes": 90814634,
+    "code": 34,
+    "published": "2026-11-25T18:43:16Z",
+    "tag": "super-mario-64-v0.9.1"
+  },
+  "sm64-vr": {
+    "pkg": "com.fulldivegames.sm64coopdxvr",
+    "url": "https://github.com/fulldivegames/sm64coopdx-VR-Standalone-Physics-based/releases/download/v0.9.26/SM64-Co-Op-DX-VR-Quest-v0.9.26.apk",
+    "sha": "1718bc55b4f461e9091a9936abc9f7e9ab617ea7d4cf1886283a207099e92f39",
+    "bytes": 97777079,
+    "code": 45,
+    "published": "2026-11-08T13:35:50Z",
+    "tag": "v0.9.26"
+  },
+  "smash-remix-vr": {
+    "pkg": "com.ssb64.recompiled",
+    "url": "https://github.com/VistaLargaGames/Smash-Remix-VR/releases/download/v0.8.5/SmashRemixVR-Quest-0.8.5.apk",
+    "sha": "39d069c4dd50833453cfabede4215693a3744e674e77fdb412ef70952ef33067",
+    "bytes": 14300717,
+    "code": 43,
+    "published": "2026-10-20T20:56:05Z",
+    "tag": "v0.8.5"
+  },
+  "sourcevr": {
+    "pkg": "com.sourcevrport.hl2vr",
+    "url": "https://github.com/tinsarfal/SourceVR/releases/download/0.1.28/SourceVR-0.1.28.apk",
+    "sha": "865bc5848e9a193618b8c6fd0b35b91942ac23824f1c47b267d358f1c7826ab5",
+    "bytes": 771974420,
+    "code": 50501348,
+    "published": "2026-10-02T09:32:10Z",
+    "tag": "0.1.28"
+  },
+  "south-park-vr": {
+    "pkg": "com.southpark.recompiled",
+    "url": "https://github.com/VistaLargaGames/South-Park-Quest-VR/releases/download/v0.1.0/SouthParkVR-Quest-0.1.0.apk",
+    "sha": "cee9df3286ff452ca24f643ae8b5d1e461cb586e5b2b953b747c22f364dc48a5",
+    "bytes": 16373607,
+    "code": 1,
+    "published": "2026-11-02T20:58:22Z",
+    "tag": "v0.1.0"
+  },
+  "speed-dreams-vr": {
+    "pkg": "com.speeddreamsvr",
+    "url": "https://github.com/SgtBilko76/SpeedDreams-VR/releases/download/v0.10.0-beta/Speeddreams.0.10.0-beta.apk",
+    "sha": "5ef569772736cdad201e470c5f46895b7a0b55052ca224e225a8a6918ae6da05",
+    "bytes": 232674984,
+    "code": 6,
+    "published": "2026-10-20T16:13:22Z",
+    "tag": "v0.10.0-beta"
+  },
+  "stalker-cop-vr": {
+    "pkg": "org.openxray",
+    "url": "https://github.com/zondy1i/stalker-cop-vr-quest/releases/download/v0.1.0-alpha.1/CoPVR-Quest-Alpha1.apk",
+    "sha": "df75d473dc60506716b14358a8c1c46636d6ad370ffba7c64d3019d56c37359d",
+    "bytes": 39553225,
+    "code": 1,
+    "published": "2026-12-18T19:52:41Z",
+    "tag": "v0.1.0-alpha.1"
+  },
+  "star-fox-enhanced-vr": {
+    "pkg": "com.starfox.enhanced.quest",
+    "url": "https://github.com/kandowontu2/starfox-enhanced/releases/download/v0.0.8.8.3/StarFoxEnhanced-0.0.8.8.3-quest-arm64.zip",
+    "sha": "4d2a5f282e2729b93fb76081b76c3c105f07e33ff391aabd53da0f77ef4da3b9",
+    "bytes": 65288852,
+    "apkSha": "02c84c67323e139deb27d9f369c554ba096e77a7e4e6a84aed3a5f58ec8bfb53",
+    "apkBytes": 73187821,
+    "published": "2026-11-01T19:05:56Z",
+    "tag": "v0.0.8.8.3"
+  },
+  "star-wars-arcade-vr": {
+    "pkg": "com.cyberheater.starwars",
+    "url": "https://github.com/cyberheater/Quest-SWVR/releases/download/v0.3.2/StarWarsQuest.apk",
+    "sha": "81726c7bb79f44c5d9e731421c0488f493c946a686a37f5706aa2fa15eeaf2ec",
+    "bytes": 926260,
+    "code": 5,
+    "published": "2026-10-15T07:23:45Z",
+    "tag": "v0.3.2"
+  },
+  "starship-vr": {
+    "pkg": "com.starship.vr",
+    "url": "https://github.com/SgtBilko76/Starship-VR/releases/download/v1.0-beta1/Starship-VR-1.0-beta1.apk",
+    "sha": "d92961d7b50d9e485fdab37120df3dd758b2ec74ec7f215118a7f014bf95fd41",
+    "bytes": 6407336,
+    "code": 2,
+    "published": "2026-09-23T17:38:54Z",
+    "tag": "v1.0-beta1"
+  },
+  "strikers-charged-vr": {
+    "pkg": "io.github.lancesweatpants.strikerscharged",
+    "url": "https://github.com/LanceSweatpants/Quest-3-Strikers-CHARGED/releases/download/v0.1.1-alpha1.1/QuestStrikersCharged-alpha1.1.apk",
+    "sha": "32981836a40368ffae6b4ddff9a6202c0a929dcfd24d8a78965346601d5d64d6",
+    "bytes": 16377893,
+    "code": 20,
+    "published": "2026-10-16T01:02:57Z",
+    "tag": "v0.1.1-alpha1.1"
+  },
+  "supertuxkart-vr": {
+    "pkg": "portroyale.online.supertuxkart",
+    "url": "https://github.com/SgtBilko76/SuperTuxKart-VR/releases/download/v1.0.1/SuperTuxKart-VR-1.0.1.apk",
+    "sha": "7d1f94298c9ef3fbe0fa090970ec115507f8d2601b7b582cf66d9bcb0b8f1aef",
+    "bytes": 736296958,
+    "code": 101,
+    "published": "2026-10-11T17:39:23Z",
+    "tag": "v1.0.1"
+  },
+  "surgeon-simulator-vr": {
+    "pkg": "com.lauti8483.surgeonquest3",
+    "url": "https://github.com/lauti8483/SURGEON-SIMULATOR-QUEST-3-STANDALONE/releases/download/Surgeonsimulator1.0/Surgeon-Simulator-2.2-Quest3-Launcher-Integrado.apk",
+    "sha": "94a4c0c9bb3c06ee43857796721e13daf76513bee5a1b9de18484e6760d58129",
+    "bytes": 473516149,
+    "code": 16,
+    "published": "2026-11-30T20:08:31Z",
+    "tag": "Surgeonsimulator1.0"
+  },
+  "survivor2-code-veronica-vr": {
+    "pkg": "com.vrlightgunhub.survivor2",
+    "url": "https://github.com/vr4all-standalone/survivor2-code-veronica-vr/releases/download/v1.0.11/survivor2-code-veronica-vr-quest.apk",
+    "sha": "994a17936ca5b44701032356fef5758d24572125ad88331183522e5dbee36bc8",
+    "bytes": 22866288,
+    "code": 12,
+    "published": "2026-11-03T03:08:03Z",
+    "tag": "v1.0.11"
+  },
+  "teraburst-vr": {
+    "pkg": "com.vrlightgunhub.teraburst",
+    "url": "https://github.com/vr4all-standalone/teraburst-vr/releases/download/v0.1.3/teraburst-vr-quest.apk",
+    "sha": "f288d033212305dfcc5bbf2aee6f887fdb20e04114cc48df563cfeafd33af535",
+    "bytes": 23076830,
+    "code": 5,
+    "published": "2026-11-03T22:51:59Z",
+    "tag": "v0.1.3"
+  },
+  "tes3mp-vr": {
+    "pkg": "xyz.morrowind.tes3mpvr",
+    "url": "https://github.com/Nikman17/tes3mp-vr-quest/releases/download/v0.9.0/TES3MP-VR-Quest2.apk",
+    "sha": "e55aa90c9d74c9ab19961ff1ac9f93cfcfb4082df01e1b49e42fde9c4ef596cd",
+    "bytes": 26576128,
+    "code": 46,
+    "published": "2026-09-02T11:11:41Z",
+    "tag": "v0.9.0"
+  },
+  "tiberian-dawn-mr": {
+    "pkg": "org.tiberiandawn.android",
+    "url": "https://github.com/Cesarus85/Tiberian-Dawn-for-Android-and-Meta-Quest/releases/download/v0.2.3-preview.20/Tiberian-Dawn-Meta-Quest-3-3S-Spatial-preview.apk",
+    "sha": "e89d873fdb34e22bfb98c25a05c66b02c5bb2b6aa40a25ffad23eae5eebdf90b",
+    "bytes": 82903236,
+    "code": 223,
+    "published": "2026-09-12T15:19:03Z",
+    "tag": "v0.2.3-preview.20"
+  },
+  "time-crisis-2-vr": {
+    "pkg": "io.port0r.timecrisis2",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/timecrs2-v0.1.4/Port0r-TimeCrisisIIVR-v0.1.4-quest3.apk",
+    "sha": "f5f34078c2ccffe48e9565f8783cf91f3707f3e750cfc057a376d01e53eb0774",
+    "bytes": 71787834,
+    "code": 104,
+    "published": "2026-11-20T17:28:19Z",
+    "tag": "timecrs2-v0.1.4"
+  },
+  "time-crisis-vr": {
+    "pkg": "io.port0r.timecrisis",
+    "url": "https://github.com/jacquesdupontd/port0r/releases/download/timecris-v0.2.5/Port0r-TimeCrisisVR-v0.2.5-quest3.apk",
+    "sha": "d1bfaba66447a1c0e3311027d6505ba08d0f29d96341ae6a3832a16192ed2431",
+    "bytes": 67237178,
+    "code": 205,
+    "published": "2026-11-20T17:28:06Z",
+    "tag": "timecris-v0.2.5"
+  },
+  "timesplitters-2-vr": {
+    "pkg": "org.ts2vr.timesplitters2",
+    "url": "https://github.com/koolandfresh/TimeSplitters-2-VR/releases/download/v1.2.1/ts2vr-1.2.1.apk",
+    "sha": "e35122ca792df1b40cebbc2710726fc37be5ece57abde5fff08615893826f32e",
+    "bytes": 91186616,
+    "code": 41,
+    "published": "2026-12-15T12:36:02Z",
+    "tag": "v1.2.1"
+  },
+  "timesplitters-future-perfect-vr": {
+    "pkg": "org.tsfp.quest",
+    "url": "https://github.com/Yurgil/timesplitters-future-perfect-quest3/releases/download/quest-v0.3.111/timesplitters-quest3-release.apk",
+    "sha": "d653ac26a810b57f9b8ada6c1b3028af05ee70a75952d191a981efe4b5eb4670",
+    "bytes": 180032117,
+    "code": 115,
+    "published": "2026-12-18T16:14:06Z",
+    "tag": "quest-v0.3.111"
+  },
+  "twilight-vr": {
+    "pkg": "com.joeyaw.tpvr",
+    "url": "https://github.com/JoeyAW/TPVR/releases/download/2.5.0/tpvr-quest-arm64.apk",
+    "sha": "d95788e2ed587053f4f14def77b66190b3cfa12d8f902805b9fde62a0b7cf863",
+    "bytes": 59804030,
+    "code": 20200071,
+    "published": "2026-11-18T08:09:25Z",
+    "tag": "2.5.0"
+  },
+  "ua-reforged-vr": {
+    "pkg": "io.github.ameliaaura.uareforged.vr",
+    "url": "https://github.com/ameliaaura/uareforged/releases/download/v0.9.2/UA-Reforged-VR-0.9.2-Quest3.apk",
+    "sha": "9cd744e2899e4b320cb66324ed4258a2df240fca9401950e4b30071ffcd31897",
+    "bytes": 14393723,
+    "code": 920,
+    "published": "2026-11-11T05:18:40Z",
+    "tag": "v0.9.2"
+  },
+  "umbrella-chronicles-vr": {
+    "pkg": "org.uc.umbrellachronicles.vr",
+    "url": "https://github.com/lialan/reuc-vr/releases/download/quest-v0.1.6/UmbrellaChroniclesVR-0.1.6.apk",
+    "sha": "03626bdf72d87d5cb693dcb17843ce2a59cb3553c163139b35ee11825888491a",
+    "bytes": 38504502,
+    "code": 106,
+    "published": "2026-11-12T14:24:50Z",
+    "tag": "quest-v0.1.6"
+  },
+  "unreal-gold-vr": {
+    "pkg": "com.dpjudas.surrealengine",
+    "url": "https://github.com/SgtBilko76/Unreal-Gold-VR/releases/download/v1.0.0-beta12/UnrealGoldVR-1.0.0-beta12.apk",
+    "sha": "5bf9a0548fc99ba3738d78889f9ffbfc96649fcdcd974eb3d74918e87cb7d97c",
+    "bytes": 12310475,
+    "code": 15,
+    "published": "2026-10-19T12:53:20Z",
+    "tag": "v1.0.0-beta12"
+  },
+  "urban-terror-vr": {
+    "pkg": "com.bilko.urtquest",
+    "url": "https://github.com/SgtBilko76/UrbanTerror4-VR/releases/download/v1.0.2/UrbanTerror4-VR-v1.0.2.apk",
+    "sha": "e99c15bf73f6950b08c8d096f865e73523318056ef7c57bd9b37fe5fddcdaec5",
+    "bytes": 11224293,
+    "code": 102,
+    "published": "2026-11-29T19:48:48Z",
+    "tag": "v1.0.2"
+  },
+  "ut99-portroyale": {
+    "pkg": "com.dpjudas.surrealengine.ut99",
+    "url": "https://github.com/SgtBilko76/Unreal-Tournament-VR/releases/download/v1.0.0-beta12-ut99/UnrealTournamentVR-1.0.0-beta12.apk",
+    "sha": "9af30efa61a00e7d8be748ceb57a79afa5720ac01bb31db41c7c517491da7e1b",
+    "bytes": 12310483,
+    "code": 15,
+    "published": "2026-10-19T12:46:47Z",
+    "tag": "v1.0.0-beta12-ut99"
+  },
+  "vcop-vr": {
+    "pkg": "com.vrlightgunhub.vcop",
+    "url": "https://github.com/vr4all-standalone/vcop-vr/releases/download/v0.1.10/vcop-vr-quest.apk",
+    "sha": "c7c44a4893e6c7727eb110422a5480617d9fcf94dd940b73c0fd82d2a8d46dee",
+    "bytes": 23652369,
+    "code": 11,
+    "published": "2026-11-03T19:21:35Z",
+    "tag": "v0.1.10"
+  },
+  "vcop2-vr": {
+    "pkg": "com.vrlightgunhub.vcop2",
+    "url": "https://github.com/vr4all-standalone/vcop2-vr/releases/download/v0.2.15/vcop2-vr-quest.apk",
+    "sha": "ef6ffd63cebd385353f9736e11320f3e43a682e262fe6c93d0224845369247c3",
+    "bytes": 23640722,
+    "code": 17,
+    "published": "2026-11-03T19:21:35Z",
+    "tag": "v0.2.15"
+  },
+  "vdrift-vr": {
+    "pkg": "com.vdriftvr",
+    "url": "https://github.com/SgtBilko76/VDrift-QuestVR/releases/download/v0.2.0/VDriftVR-0.2.0.apk",
+    "sha": "f65dcd229881a2497169f3d862664cff3fac6a6263603c7d1911c746a29f6afd",
+    "bytes": 1800905973,
+    "code": 2,
+    "published": "2026-09-24T21:11:07Z",
+    "tag": "v0.2.0"
+  },
+  "vib-ribbon-vr": {
+    "pkg": "io.github.corriedivitt.vibribbonvr",
+    "url": "https://github.com/CorrieDivitt/Ultimate-Vib-Ribbon/releases/download/v1.3.0/Vib-Ribbon-VR-Quest-1.3.0.zip",
+    "sha": "2383be827718d93ed65216f55e09ca52e7b82e8db51bfe8ee56e2b86932a2823",
+    "bytes": 3124864,
+    "apkSha": "2765f2202cc59a49d0efb38427df8a5ac0e62878dfe060363f546a52606a2f07",
+    "apkBytes": 7543706,
+    "published": "2026-12-15T21:49:24Z",
+    "tag": "v1.3.0"
+  },
+  "vpinball-vr": {
+    "pkg": "org.vpinball.vpinball_bgfx",
+    "url": "https://github.com/SgtBilko76/VPinball-VR/releases/download/v0.53-beta/VPinball-VR-Beta-0.53.apk",
+    "sha": "861f7099d69ced2d868d2d73a49680177bc2ebb873ccf843ef683b380e1e212b",
+    "bytes": 93901686,
+    "code": 100810055,
+    "published": "2026-12-17T16:11:33Z",
+    "tag": "v0.53-beta"
+  },
+  "vtmb-resource": {
+    "pkg": "diy.resource.vtmb.vulkan",
+    "url": "https://github.com/alex-nax/resource/releases/download/v0.1.2/vtmb-re_source-0-1-2.apk",
+    "sha": "5424f3a03d57dbb56d6250066e8041e063a85786593029cfd440d233061f5550",
+    "bytes": 24486298,
+    "code": 12,
+    "published": "2026-11-06T18:32:50Z",
+    "tag": "v0.1.2"
+  },
+  "wakerquest": {
+    "pkg": "io.github.wakerquest",
+    "url": "https://github.com/Trastorillo/wakerquest/releases/download/v2.61/WakerQuest-2.61.apk",
+    "sha": "bf88c48ae3116f7d6c0d4e91b0e97b430894415e0d367323aac2f2f9a2d1d443",
+    "bytes": 42127436,
+    "code": 67,
+    "published": "2026-12-11T16:04:20Z",
+    "tag": "v2.61"
+  },
+  "wario-land-4-vr": {
+    "pkg": "com.wl4recomp.quest",
+    "url": "https://github.com/mrchrisster/wario-land-4-vr/releases/download/v0.1.0/wario-land-4-vr-quest.apk",
+    "sha": "eaacf6fc401f30e51c6a8258ff3124e3999253f05ddf7a055c71425d05b5c71c",
+    "bytes": 61499543,
+    "code": 1,
+    "published": "2026-11-21T00:36:59Z",
+    "tag": "v0.1.0"
+  },
+  "warioware-twisted-vr": {
+    "pkg": "com.wariowaretwistedrecomp.quest",
+    "url": "https://github.com/mrchrisster/WarioWareTwistedRecomp/releases/download/v0.2.0-quest/warioware_twisted-quest-release.apk",
+    "sha": "4fdf0afda29346339e41e46de857f58d5909b99821f41b08d66b4b5231d3b405",
+    "bytes": 93874548,
+    "code": 3,
+    "published": "2026-11-20T16:23:01Z",
+    "tag": "v0.2.0-quest"
+  },
+  "warzone-2100-vr": {
+    "pkg": "net.wz2100.warzone2100.quest",
+    "url": "https://github.com/SgtBilko76/Warzone2100-VR/releases/download/v0.1.1-beta/Warzone2100-VR-Quest-v0.1.1-beta.apk",
+    "sha": "a5f8ff9c882237a2da7059cf1ac4bb1df51000675154504b1808e3af9553fd4f",
+    "bytes": 1005226712,
+    "code": 2,
+    "published": "2026-10-19T07:20:29Z",
+    "tag": "v0.1.1-beta"
+  },
+  "wave-race-vr": {
+    "pkg": "com.waverace64.questvr",
+    "url": "https://github.com/VistaLargaGames/WaveRace64-QuestVR/releases/download/v0.1.5/WaveRace64VR-Quest-0.1.8.apk",
+    "sha": "d62c7627e3bba9264d3e32a81f787e27f1285b0bef6ef52c94907db897a71741",
+    "bytes": 65077026,
+    "code": 9,
+    "published": "2026-10-15T21:07:48Z",
+    "tag": "v0.1.5"
+  },
+  "wii-compiled": {
+    "pkg": "org.wiicompiled.quest",
+    "url": "https://github.com/iChris4/Wiicompiled_VR/releases/download/0.2.47/WiiCompiledVR-Quest-0.8.0.apk",
+    "sha": "c14798eb24f3780a3265cc1774f9af138b863b0bf7c78da6d3bd767b911d4a38",
+    "bytes": 132467557,
+    "code": 8,
+    "published": "2026-11-14T16:51:14Z",
+    "tag": "0.2.47"
+  },
+  "wing-commander-1-vr": {
+    "pkg": "com.bilko.wc1vr",
+    "url": "https://github.com/SgtBilko76/wc1-re-vr/releases/download/quest-vr-1.0.1/WingCommanderVR-1.0.1.apk",
+    "sha": "1128ded61d193214d85cfd8f3d40599ac53bbee1019302471804e7e0910a40fe",
+    "bytes": 1757414,
+    "code": 3,
+    "published": "2026-10-24T10:19:02Z",
+    "tag": "quest-vr-1.0.1"
+  },
+  "wing-commander-2-vr": {
+    "pkg": "com.bilko.wc2vr",
+    "url": "https://github.com/SgtBilko76/wc2-re-vr/releases/download/quest-vr-1.0.1/WingCommanderIIVR-1.0.1.apk",
+    "sha": "2ee1cbc9a404c74e8cf3ff0fe7ffab34d7913b4b5c61147508a74bb2510e28d3",
+    "bytes": 1708710,
+    "code": 3,
+    "published": "2026-10-24T10:19:10Z",
+    "tag": "quest-vr-1.0.1"
+  },
+  "wing-commander-saga-vr": {
+    "pkg": "com.bilko.wcsagavr",
+    "url": "https://github.com/SgtBilko76/WCSaga-VR/releases/download/v0.1.7-beta/WCSaga-VR-v0.1.7-beta.apk",
+    "sha": "5ee6229afcccb26ff8e84c080b053e1cc2fe61b6eb49c3a02af69594c7e2a09e",
+    "bytes": 23159537,
+    "code": 8,
+    "published": "2026-11-05T10:20:08Z",
+    "tag": "v0.1.7-beta"
+  },
+  "winlatorxr": {
+    "pkg": "com.winlator.cmod",
+    "url": "https://github.com/WinlatorXR/WinlatorXR/releases/download/winlatorxr_dawn42/WinlatorXR-dawn-42.apk",
+    "sha": "94416eafc629a3a6a8937d0098c577b6020f7a5f9e25f47e3338d5accdf7eedb",
+    "bytes": 971495156,
+    "code": 24,
+    "published": "2026-10-09T17:41:05Z",
+    "tag": "winlatorxr_dawn42"
+  },
+  "wipeout-pure-vr": {
+    "pkg": "online.portroyale.wipeoutpurevr",
+    "url": "https://github.com/SgtBilko76/WipeoutPure-VR/releases/download/v0.1.0-beta/WipeoutPure-VR-v0.1.0-beta.apk",
+    "sha": "e0186270693c2b10f3fdf3a2ea7de03a3ba45f2db1373cdfc818ff91321e6f48",
+    "bytes": 19807654,
+    "code": 1100,
+    "published": "2026-10-30T16:39:47Z",
+    "tag": "v0.1.0-beta"
+  },
+  "wipeout-vr": {
+    "pkg": "online.portroyale.wipeoutrewritevr",
+    "url": "https://github.com/SgtBilko76/Wipeout-Rewrite-VR/releases/download/v0.1.0-beta1/WipeoutRewriteVR-0.1.0-beta1-quest.apk",
+    "sha": "8a5eb56d0cf9a3d89d96a1a4b02dbe33bb4a69881e05fc068e2ef8dde015b70f",
+    "bytes": 1147461,
+    "code": 1,
+    "published": "2026-09-25T08:36:47Z",
+    "tag": "v0.1.0-beta1"
+  },
+  "wolfsharp": {
+    "pkg": "net.benmclean.wolf3d",
+    "url": "https://github.com/BenMcLean/WolfSharp/releases/download/v1.2026.10.17/BenMcLean.Wolf3D.VR_android-meta-quest_v1.2026.10.17.apk",
+    "sha": "7e520011ca0699fc099456e4ae28e6cb4b91efe1f801c7c5b0777300c02e5ae7",
+    "bytes": 101308554,
+    "code": 13,
+    "published": "2026-10-17T15:41:17Z",
+    "tag": "v1.2026.10.17"
+  },
+  "wwf-no-mercy-vr": {
+    "pkg": "com.nomercyrecomp.questvr",
+    "url": "https://github.com/VistaLargaGames/WWF-No-Mercy-Quest-3-Standalone-/releases/download/n64/WWFNoMercyVR-Quest.apk",
+    "sha": "06c3c31574fd27684bfeb752380736927e3e8eb0cbae0fb01e05d39e3a331581",
+    "bytes": 9067808,
+    "code": 21,
+    "published": "2026-10-13T18:26:06Z",
+    "tag": "n64"
+  },
+  "xelee": {
+    "pkg": "dev.melee.game",
+    "url": "https://github.com/rhythmerc/xelee/releases/download/v0.4.1-beta/Xelee-Quest-arm64.apk",
+    "sha": "fc6c655b8dcfd925eb51dbae65169fcdfb63b27500a09db413c1cbe251d8436b",
+    "bytes": 76208222,
+    "code": 4101,
+    "published": "2026-11-05T06:17:06Z",
+    "tag": "v0.4.1-beta"
+  },
+  "xonotic-vr": {
+    "pkg": "com.sgtbilko.xonoticquest",
+    "url": "https://github.com/SgtBilko76/Xonotic-VR/releases/download/Beta-0.5/Xonotic-VR-full-release.apk",
+    "sha": "65cd30e9c168e2fc2e1270173c8f0d8b23c923688409772bb7be6c548a92ed2b",
+    "bytes": 1196771346,
+    "code": 11,
+    "published": "2026-10-05T09:38:53Z",
+    "tag": "Beta-0.5"
+  },
+  "xrkart-64": {
+    "pkg": "com.n64vr.spaghettikart",
+    "url": "https://github.com/ArtfulRascal8/XRKart-64/releases/download/v0.2.0/XRKart-64-v0.2.0-Quest.apk",
+    "sha": "0d6e847470769140a0fe1a92b5ae46e1ee056112b2d4c66160e6718029ac8615",
+    "bytes": 45120795,
+    "code": 4,
+    "published": "2026-07-29T19:09:31Z",
+    "tag": "v0.2.0"
+  },
+  "xwing-revival-vr": {
+    "pkg": "com.bilko.xwingrevivalvr",
+    "url": "https://github.com/SgtBilko76/X-Wing-Revival-VR/releases/download/v1.0.3/X-Wing-Revival-VR-v1.0.3-full.apk",
+    "sha": "cb758b2ad8f91bff0ccaab44608a3a7f0f3856ad250ebaff4c4b69386d4d74ff",
+    "bytes": 244498408,
+    "code": 5,
+    "published": "2026-10-19T17:36:27Z",
+    "tag": "v1.0.3"
+  }
+}

@@ -27,6 +27,49 @@ function request(app, method, url, payload, authorized = true, headers = {}) {
   });
 }
 
+test('VR4ALL Quest prompt preferences persist per device and install only the signed companion on the chosen Quest', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-quest-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const calls = [];
+  const present = new Set();
+  const adb = { listDevices: async () => ['A', 'B'].map(serial => ({ serial, model: 'Quest 3', state: 'device' })),
+    run: async (args) => {
+      calls.push(args);
+      if (args[2] === 'install') {
+        assert.equal(args[1], 'A');
+        if (args.at(-1) !== 'fixture.apk') assert.equal(await require('../src/apk-verification').readManifestPackage(args.at(-1)), 'app.vr4all.quest');
+        present.add(args[1]); return 'Success';
+      }
+      assert.deepEqual(args.slice(2), ['shell','pm','list','packages','--user','current','app.vr4all.quest']);
+      return present.has(args[1]) ? 'package:app.vr4all.quest' : 'package:app.vr4all.quest.other';
+    } };
+  const settingsPath = path.join(root,'settings.json');
+  // A clean checkout contains the pinned checksum but no pre-release APK.
+  // Exercise the real verification path whenever a local build exists.
+  const local = require('node:fs').existsSync(path.join(__dirname, '../src/quest-app.apk'));
+  const installQuestApp = local ? undefined : (bridge, serial) => bridge.run(['-s',serial,'install','fixture.apk']);
+  const make = () => { const a = createApp({ settingsPath, adb, installQuestApp }); t.after(() => a.server.close()); return a; };
+  const app = make(), route = '/api/quest-app';
+  assert.equal((await request(app, 'POST', route, {serial:'A',action:'install'},false)).status,403);
+  assert.equal((await request(app, 'POST', route, {serial:'UNKNOWN',action:'install'})).status,400);
+  assert.equal((await request(app, 'GET', route+'?serial=A')).body.installed,false);
+  assert.equal((await request(app, 'POST', route, {serial:'A',action:'mute'})).status,200);
+  const next = make();
+  assert.equal((await request(next, 'GET', route+'?serial=A')).body.muted,true);
+  assert.equal((await request(next, 'GET', route+'?serial=B')).body.muted,false);
+  const result = await request(next,'POST',route,{serial:'A',action:'install',url:'https://invalid.example/app.apk'});
+  assert.equal(result.status,202);
+  for(let n=0;n<100;n++){
+    const {job}= (await request(next,'GET','/api/jobs/'+result.body.job.id)).body;
+    if(job.status==='success')break;
+    assert.notEqual(job.status,'error',job.error);
+    await new Promise(resolve=>setTimeout(resolve,20));
+  }
+  assert.equal((await request(next,'GET',route+'?serial=A')).body.installed,true);
+  assert.equal((await request(next,'POST',route,{serial:'A',action:'install'})).status,409);
+  assert.equal(calls.filter(args => args[2] === 'install').length,1);
+});
+
 test('Battlefront diagnostics read only the selected Quest game log with explicit local authorization', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-bf-log-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -123,6 +166,58 @@ test('headset storage reads only the selected authorized Quest', async () => {
     assert.deepEqual(response.body.storage, { totalBytes: 102400000000, usedBytes: 40960000000, freeBytes: 61440000000 });
     assert.deepEqual(runs, [['-s', 'READY', 'shell', 'df', '-k', '/data']]);
   } finally { app.server.close(); }
+});
+
+test('storage falls back on the same Quest and uses available blocks, excluding reserved space', async () => {
+  const app = createApp({ adb: {
+    listDevices: async () => [{ serial: 'READY', state: 'device' }],
+    run: async args => {
+      assert.equal(args[1], 'READY');
+      if (args.includes('df')) throw new Error('cannot read mount');
+      return '4096:26896051:8560617:8523753';
+    },
+  } });
+  const response = await request(app, 'GET', '/api/device-storage?serial=READY');
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.storage, { totalBytes: 107584204 * 1024, usedBytes: 73341736 * 1024, freeBytes: 34095012 * 1024 });
+});
+
+test('install sizes count selected game files and local APKs without opening an install job', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-space-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const apk = path.join(root, 'app.apk');
+  const dir = path.join(root, 'Call of Duty 4');
+  await fs.mkdir(path.join(dir, 'main'), { recursive: true });
+  await fs.mkdir(path.join(dir, 'zone'));
+  await fs.writeFile(path.join(dir, 'main', 'iw_00.iwd'), '12345678');
+  await fs.writeFile(path.join(dir, 'zone', 'data.ff'), '1234');
+  await fs.writeFile(apk, '55555');
+  const app = createApp({ adb: {}, releases: {} });
+  const check = (args, auth) => request(app, 'POST', '/api/install-size', { gameId: 'cod4-vrports', ...args }, auth);
+  assert.equal((await check({ apkPath: apk }, false)).status, 403);
+  const result = await check({ files: { game: dir }, apkPath: apk });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.localBytes, 17);
+  assert.equal(result.body.partial, false);
+  const missing = await check({ files: { game: dir }, apkPath: apk + 'missing' });
+  assert.equal(missing.body.partial, true);
+  assert.equal(missing.body.localBytes, 12);
+});
+
+test('space estimates count the extracted ROM and both JKXR APKs without downloading any packages', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-size-zip-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.writeFile(path.join(root, 'owned.z64'), Buffer.alloc(4096));
+  await fs.writeFile(path.join(root, 'readme.txt'), 'excluded');
+  const archive = path.join(root, 'original.zip');
+  await runFile(sevenZip, ['a', archive, 'owned.z64', 'readme.txt'], { cwd: root });
+  const app = createApp({ adb: {}, releases: { latest: async source => ({ size: source.assetPattern.includes('companion') ? 300 : 800 }) } });
+  const check = payload => request(app, 'POST', '/api/install-size', payload);
+  const rom = await check({ gameId: 'paper-mario-online-vr', files: { rom: archive } });
+  assert.equal(rom.body.localBytes, 4096);
+  const pair = await check({ gameId: 'jkxr', lookupRelease: true, companion: true });
+  assert.equal(pair.body.releaseBytes, 800);
+  assert.equal(pair.body.companionBytes, 300);
 });
 
 test('library shell shows the current app version beside its top-left brand', async () => {

@@ -34,13 +34,11 @@ test('Honeydew resolves only the checksum-verified Quest APK from the creator si
   assert.throws(() => releases.targetFor({ ...release, downloadUrl: 'https://other.example/downloads/ProjectHoneydew-0.3.1-quest.apk' }), /Untrusted/);
 });
 
-test('Deus Ex remains a development preview while Honeydew requires an owned disc', () => {
+test('Exclude unreleased Deus Ex while Honeydew requires an owned disc', () => {
   const games = getCatalog();
   const deus = games.find((game) => game.id === 'deus-ex-quest-vr');
   const honeydew = games.find((game) => game.id === 'project-honeydew');
-  assert.equal(deus.developmentPreview, true);
-  assert.equal(deus.source, undefined);
-  assert.match(deus.guidance, /smoke.test|in development/i);
+  assert.equal(deus, undefined);
   assert.equal(honeydew.source.provider, 'project-honeydew');
   assert.equal(honeydew.data.length, 1);
   const plan = buildInstallPlan(honeydew, { serial: 'Q3', apkPath: 'C:\\Mods\\Honeydew.apk', files: { disc: 'C:\\Games\\Pikmin.iso' } });
