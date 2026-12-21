@@ -600,7 +600,15 @@ test('failed install activity remains available after the desktop app restarts',
     const first = createApp(options);
     const started = await request(first, 'POST', '/api/personal-build', { gameId: 'rdr1-vr', serial: 'Q3', gamePackage });
     assert.equal(started.status, 202);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    // A finished job includes its persisted history. Restart only after the app
+    // reports completion, even when CI takes longer than one scheduling slice.
+    let completed;
+    for (let attempt = 0; attempt < 200; attempt++) {
+      completed = (await request(first, 'GET', '/api/jobs/' + started.body.job.id)).body.job;
+      if (!['queued', 'running'].includes(completed.status)) break;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(completed.status, 'error');
     first.server.close();
     const reopened = createApp(options);
     const jobs = await request(reopened, 'GET', '/api/jobs');
