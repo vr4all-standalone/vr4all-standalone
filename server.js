@@ -28,7 +28,7 @@ const { packageAvpData, transferAvpData } = require('./src/avp-data');
 const { prepareResourcePatch, transferResourcePatch } = require('./src/resource-patch');
 const { prepareZeroAdData, transferZeroAdData } = require('./src/zero-ad-data');
 const { prepareQuakeUnleashedData, transferQuakeUnleashedData, verifyQuakeUnleashedPaks } = require('./src/quake-unleashed-data');
-const { transferBattlefrontData, transferQuestDataDirectories } = require('./src/battlefront-data');
+const { transferBattlefrontData, transferQuestDataDirectories, readBattlefrontLog } = require('./src/battlefront-data');
 const { isWipeoutDisc, isWipeoutArchive, inspectWipeoutDisc, inspectWipeoutArchive, extractWipeoutArchive, inspectWipeoutFolder } = require('./src/wipeout-disc');
 const { validateMgsDiscPairs } = require('./src/mgs-discs');
 const { inspectApkPackage } = require('./src/apk-verification');
@@ -1433,14 +1433,9 @@ function createApp(options = {}) {
             || !(await adb.listDevices()).some((device) => device.serial === serial && device.state === 'device' && isHeadsetListing(device))) {
           return json(res, 400, { error: 'Choose a connected, authorized headset' });
         }
-        const file = '/sdcard/Android/data/com.bilko.openbfvr/files/openbf_data/logs/quest.log';
-        const log = await adb.run(['-s', serial, 'shell', 'tail', '-c', '16384', file], undefined, { timeoutMs: 10000 })
-          .catch((error) => {
-            if (/no such file/i.test(error.message)) return '';
-            throw new Error('Cannot read the Battlefront log. Check the headset connection and USB authorization.');
-          });
-        if (!log.trim()) return json(res, 404, { error: 'No Battlefront log found. Launch the game once on this headset and try again.' });
-        return json(res, 200, { log: log.slice(-16384).replaceAll(serial, '[headset]') });
+        const log = await readBattlefrontLog(adb, serial);
+        if (!log) return json(res, 404, { error: 'No Battlefront log found. Leave the game open on the loading screen, keep the Quest connected by USB and try again.' });
+        return json(res, 200, { log });
       }
       if (url.pathname === '/api/quest-app' && ['GET', 'POST'].includes(req.method)) {
         const { serial, action } = req.method === 'GET' ? {serial: url.searchParams.get('serial')} : await body(req);

@@ -2,6 +2,31 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { shellQuote, verifyRequiredRemoteFiles } = require('./transfer-verification');
 
+async function readBattlefrontLog(adb, serial) {
+  const run = (...args) => adb.run(['-s', serial, ...args], undefined, { timeoutMs: 10000 });
+  const file = '/sdcard/Android/data/com.bilko.openbfvr/files/openbf_data/logs/quest.log';
+  const sanitize = text => text.replaceAll(serial, '[headset]').replaceAll('\0', '').trim().slice(-16384);
+  let text;
+  try {
+    text = await run('shell', 'tail', '-c', '16384', file);
+  } catch (error) {
+    if (!/no such file|permission denied/i.test(error.message)) {
+      throw new Error('Cannot read the Battlefront log. Check the headset connection and USB authorization.');
+    }
+  }
+  if (text?.trim()) return sanitize(text);
+
+  // A crash or hang can happen before quest.log is opened. Only read the game's
+  // own process and startup tags. Never fall back to the whole device log.
+  const getPid = async () => (await run('shell', 'pidof', 'com.bilko.openbfvr').catch(() => '')).trim();
+  const pid = await getPid();
+  if (!/^[1-9]\d{0,7}$/.test(pid)) return '';
+  const recent = await run('logcat', '-d', '--pid=' + pid, '-t', '300', '-v', 'brief',
+    '-s', 'openbf:V', 'OpenXR:V', 'OpenXR_SessionImpl:V', 'AndroidRuntime:E', 'libc:F').catch(() => '');
+  if (!recent || await getPid() !== pid) return '';
+  return sanitize(recent.replace(/^--------- beginning of .*$/gm, ''));
+}
+
 async function transferBattlefrontData(adb, serial, localRoot, item, log = () => {}) {
   const files = await transferQuestDataDirectories(adb, serial, localRoot, item.destination, item.copyEntries, log, item.requiredPaths);
   log(`Verified the sizes of ${files.length} Battlefront files on the headset, including missions from both games.`);
@@ -88,4 +113,4 @@ async function transferQuestDataDirectories(adb, serial, localRoot, remoteRoot, 
   return files;
 }
 
-module.exports = { transferBattlefrontData, transferQuestDataDirectories };
+module.exports = { transferBattlefrontData, transferQuestDataDirectories, readBattlefrontLog };

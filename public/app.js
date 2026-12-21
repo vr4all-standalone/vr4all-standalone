@@ -89,9 +89,11 @@ function uninstallActionHtml(game) {
     ? `<section class="battlefront-diagnostics">
         <div class="detail-divider"></div>
         <div class="detail-step">Stuck on the loading screen?</div>
-        <p class="field-help">Read the end of Battlefront’s latest log on this headset. Review it before sharing. Nothing is sent automatically.</p>
+        <p class="field-help">Leave Battlefront open and connect your Quest by USB. Read the latest startup messages from the game. Review before sharing. Nothing is sent automatically.</p>
         <button id="battlefrontLogButton" type="button" class="outline-button">View startup log</button>
-        <textarea id="battlefrontLog" aria-label="Battlefront startup log" rows="9" readonly hidden></textarea>
+        <textarea id="battlefrontLog" aria-label="Battlefront startup log" rows="9" spellcheck="false" readonly hidden></textarea>
+        <button id="battlefrontCopy" type="button" class="outline-button" hidden>Copy startup log</button>
+        <button id="battlefrontDiscordCopy" type="button" class="outline-button" hidden>Copy last 1,900 characters for Discord</button>
       </section>` : '';
   return diagnostics + `<section class="uninstall-section"><div class="detail-divider"></div><div class="detail-step">Installed on this headset</div><p class="field-help">Remove the Quest app if you no longer want this port installed. Your saved PC file paths remain available for a later reinstall.</p><button id="uninstallButton" type="button" class="outline-button uninstall-button" ${state.uninstallSubmitting ? 'disabled' : ''}>Uninstall from headset</button></section>`;
 }
@@ -99,14 +101,23 @@ async function showBattlefrontLog() {
   const serial = state.selectedSerial;
   const button = $('#battlefrontLogButton');
   const output = $('#battlefrontLog');
-  if (!serial || state.selectedId !== 'battlefront-1-2-vr' || !button || !output) return;
+  if (!serial || state.selectedId !== 'battlefront-1-2-vr' || !button || button.disabled || !output) return;
+  const copy = $('#battlefrontCopy');
+  const excerpt = $('#battlefrontDiscordCopy');
+  copy.hidden = excerpt.hidden = true;
+  output.logSerial = '';
   button.disabled = true;
   output.hidden = false;
   output.value = 'Reading Battlefront log…';
   try {
     const { log } = await api('/api/battlefront-log', { method: 'POST', body: JSON.stringify({ serial }) });
-    if (state.selectedSerial !== serial || output !== $('#battlefrontLog')) return;
+    if (state.selectedSerial !== serial || state.selectedId !== 'battlefront-1-2-vr' || output !== $('#battlefrontLog')) return;
+    if (!log?.trim()) throw new Error('No Battlefront startup log found. Keep the game open and try again.');
     output.value = log;
+    output.logSerial = serial;
+    button.textContent = 'Refresh startup log';
+    copy.hidden = false;
+    excerpt.hidden = log.length <= 1900;
     output.scrollTop = output.scrollHeight;
   } catch (error) {
     output.value = error.message;
@@ -114,9 +125,51 @@ async function showBattlefrontLog() {
     button.disabled = false;
   }
 }
+async function copyPlainText(value) {
+  if (window.vr4allDesktop?.copyText) await window.vr4allDesktop.copyText(value);
+  else {
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(value); copied = true; }
+      catch { /* Try the selection-based browser fallback. */ }
+    }
+    if (!copied) {
+      const field = document.createElement('textarea');
+      field.value = value;
+      document.body.appendChild(field);
+      try {
+        field.select();
+        if (!document.execCommand('copy')) throw new Error('Clipboard access unavailable');
+      } finally { field.remove(); }
+    }
+  }
+}
+
+async function copyBattlefrontLog(excerpt) {
+  const output = $('#battlefrontLog');
+  if (state.selectedId !== 'battlefront-1-2-vr' || !state.selectedSerial || output?.logSerial !== state.selectedSerial || !output.value) return;
+  const start = excerpt ? Math.max(0, output.value.length - 1900) : 0;
+  try {
+    await copyPlainText(output.value.slice(start));
+    toast(excerpt ? 'Latest Battlefront messages copied for Discord.' : 'Battlefront startup log copied.');
+  } catch {
+    output.focus();
+    output.setSelectionRange(start, output.value.length);
+    toast('Log selected. Press Ctrl+C or Command+C to copy it.', true);
+  }
+}
+
+let lastUninstallPanel;
 function renderUninstallAction() {
   const game = selectedGame();
-  $('#uninstallArea').innerHTML = game ? uninstallActionHtml(game) : '';
+  const area = $('#uninstallArea');
+  const html = game ? uninstallActionHtml(game) : '';
+  // Device polling runs every four seconds. Keep the log and any text selection
+  // alive while this exact game and headset are still displayed.
+  if (lastUninstallPanel?.area === area && lastUninstallPanel.serial === state.selectedSerial &&
+    lastUninstallPanel.id === game?.id && lastUninstallPanel.html === html) return;
+  area.innerHTML = html;
+  lastUninstallPanel = { area, serial: state.selectedSerial, id: game?.id, html };
 }
 function openUninstallDialog() {
   const game = selectedGame();
@@ -2269,23 +2322,7 @@ document.addEventListener('click', async (event) => {
     if (!game || !item && copyRequirement.dataset.copyBuild !== 'gamePackage') return;
     const value = item ? requirementCopyText(game, item) : buildRequirementCopyText(game);
     try {
-      if (window.vr4allDesktop?.copyText) await window.vr4allDesktop.copyText(value);
-      else {
-        let copied = false;
-        if (navigator.clipboard?.writeText) {
-          try { await navigator.clipboard.writeText(value); copied = true; }
-          catch { /* Try the selection-based browser fallback. */ }
-        }
-        if (!copied) {
-          const field = document.createElement('textarea');
-          field.value = value;
-          document.body.appendChild(field);
-          try {
-            field.select();
-            if (!document.execCommand('copy')) throw new Error('Clipboard access unavailable');
-          } finally { field.remove(); }
-        }
-      }
+      await copyPlainText(value);
       toast('Game-file requirement copied.');
     } catch (error) { toast(`Could not copy: ${error.message}`, true); }
     return;
@@ -2311,6 +2348,8 @@ document.addEventListener('click', async (event) => {
   if (buildBrowse) { browse(buildBrowse.dataset.buildKind, buildBrowse.dataset.buildTarget === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'); return; }
   if (event.target.closest('#installButton')) { install(); return; }
   if (event.target.closest('#battlefrontLogButton')) { await showBattlefrontLog(); return; }
+  if (event.target.closest('#battlefrontCopy')) { await copyBattlefrontLog(false); return; }
+  if (event.target.closest('#battlefrontDiscordCopy')) { await copyBattlefrontLog(true); return; }
   if (event.target.closest('#uninstallButton')) { openUninstallDialog(); return; }
   if (event.target.closest('#confirmUninstallButton')) { confirmUninstall(); return; }
   if (event.target.closest('#cancelUninstallButton') || event.target.closest('#cancelUninstallAction')) { $('#uninstallDialog').close(); state.uninstallTarget = null; return; }

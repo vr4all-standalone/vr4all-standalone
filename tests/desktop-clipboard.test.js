@@ -9,6 +9,9 @@ test('desktop clipboard accepts requirement text only from its own app page', as
   await handler(ownPage, 'timecris.zip MAME 0.289');
   assert.deepEqual(writes, ['timecris.zip MAME 0.289']);
   assert.throws(() => handler({ senderFrame: { url: 'https://example.com/' } }, 'bad'), /page/i);
-  assert.throws(() => handler(ownPage, 'x'.repeat(8193)), /text/i);
-  assert.equal(writes.length, 1);
+  const log = 'x'.repeat(16384);
+  assert.equal(handler(ownPage, log), true);
+  assert.equal(writes[1], log);
+  assert.throws(() => handler(ownPage, 'x'.repeat(16385)), /text/i);
+  assert.equal(writes.length, 2);
 });

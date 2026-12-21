@@ -11,7 +11,37 @@ const { selectRelease } = require('../src/core');
 const { createApp } = require('../server');
 const { inspectDevice } = require('../src/device-library');
 const { sevenZipBinary } = require('./helpers/seven-zip');
-const { validateLibertyInput, checkedRelease, buildManagerRequest, installLibertyCity } = require('../src/liberty-city-runner');
+const { validateLibertyInput, checkedRelease, buildManagerRequest, invokeCreatorManager, installLibertyCity } = require('../src/liberty-city-runner');
+const { prepareQuestManager, managerProject } = require('../src/liberty-headset');
+
+test('Liberty City reports the manager cause instead of hiding it behind download progress', async () => {
+  const script = 'console.log("Cloning into " + "x".repeat(800)); console.log("Manager failed: missing test resource"); process.exitCode = 1';
+  await assert.rejects(invokeCreatorManager(process.execPath, ['-e', script], () => {}, os.tmpdir()), {
+    message: 'Official Liberty City VR build failed (exit 1): Manager failed: missing test resource',
+  });
+});
+
+test('Liberty City adapted builds include the resources read by AuxiliaryTools and OriginalXboxModels', () => {
+  // The ordinary Quest 3 uses the vendor DLL. Only the rebuilt manager links sources
+  // outside its project, where SDK resource auto-discovery cannot find EmbeddedTools.
+  assert.match(managerProject, /<EmbeddedResource Include="\.\.\/tools\/manager\/EmbeddedTools\.resx" LogicalName="LibertyManager\.EmbeddedTools\.resources"/);
+  assert.match(managerProject, /LogicalName="LibertyManager\.VehicleBridge\.py"/);
+  assert.match(managerProject, /Link="xbox-disc\.json"/);
+});
+
+test('Liberty City stops before modifying the manager or downloading an SDK if the tool resource is missing or empty', async t => {
+  const kit = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-liberty-tools-'));
+  t.after(() => fs.rm(kit, { recursive: true, force: true }));
+  const dir = path.join(kit, 'tools', 'manager');
+  await fs.mkdir(dir, { recursive: true });
+  const source = 'model.Output.Trim().Equals("Quest 3", StringComparison.OrdinalIgnoreCase)';
+  await fs.writeFile(path.join(dir, 'Execution.cs'), source);
+  for (const model of ['Quest 3S', 'Quest 2']) {
+    await assert.rejects(prepareQuestManager({ kit, serial: 'test', model }), /EmbeddedTools\.resx/);
+    assert.equal(await fs.readFile(path.join(dir, 'Execution.cs'), 'utf8'), source);
+    await fs.writeFile(path.join(dir, 'EmbeddedTools.resx'), '');
+  }
+});
 
 async function ownedPcFolder(root) {
   const game = path.join(root, 'GTA III');

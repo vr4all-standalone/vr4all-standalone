@@ -76,6 +76,50 @@ test('Battlefront startup log is opt-in, shown as plain text and scoped to the c
   assert.deepEqual(JSON.parse(requests[0].options.body), { serial: 'TEST3S' });
   assert.equal(elements.get('#battlefrontLog').value, 'openbf quest: error <example>');
   assert.equal(elements.get('#battlefrontLog').innerHTML, '');
+  assert.equal(elements.get('#battlefrontCopy').hidden, false);
+  assert.equal(elements.get('#battlefrontDiscordCopy').hidden, true);
+  const writes = [];
+  context.window.vr4allDesktop = { copyText: async text => writes.push(text) };
+  const click = selector => listeners.get('document:click')({ target: { closest: s => s === selector ? {} : null } });
+  await click('#battlefrontCopy');
+  assert.deepEqual(writes, ['openbf quest: error <example>']);
+  const log = 'old line\n'.repeat(1500) + 'OpenXR: last line';
+  context.fetch = async () => ({ ok: true, json: async () => ({ log }) });
+  await click('#battlefrontLogButton');
+  assert.equal(elements.get('#battlefrontDiscordCopy').hidden, false);
+  await click('#battlefrontCopy');
+  await click('#battlefrontDiscordCopy');
+  assert.equal(writes[1], log);
+  assert.equal(writes[2], log.slice(-1900));
+  vm.runInContext("renderUninstallAction()", context);
+  const area = elements.get('#uninstallArea');
+  area.innerHTML = 'log is selected';
+  vm.runInContext('renderUninstallAction()', context);
+  assert.equal(area.innerHTML, 'log is selected');
+  vm.runInContext("state.selectedSerial = 'OTHER'; renderUninstallAction()", context);
+  assert.equal(area.innerHTML, '');
+  await click('#battlefrontCopy');
+  assert.equal(writes.length, 3);
+});
+
+test('Battlefront copy failure selects the text manually and a failed refresh cannot copy a stale log', async () => {
+  const { context, elements } = appHarness();
+  vm.runInContext("state.selectedId = 'battlefront-1-2-vr'; state.selectedSerial = 'TEST3S'", context);
+  context.fetch = async () => ({ ok: true, json: async () => ({ log: 'hello' }) });
+  await vm.runInContext('showBattlefrontLog()', context);
+  const output = elements.get('#battlefrontLog');
+  const selected = [];
+  output.focus = () => {};
+  output.setSelectionRange = (a, b) => selected.push([a, b]);
+  context.window.vr4allDesktop = { copyText: async () => { throw Error('Denied'); } };
+  await vm.runInContext('copyBattlefrontLog(false)', context);
+  assert.deepEqual(selected, [[0, 5]]);
+  context.fetch = async () => ({ ok: false, json: async () => ({ error: 'Launch the game' }) });
+  await vm.runInContext('showBattlefrontLog()', context);
+  assert.equal(elements.get('#battlefrontCopy').hidden, true);
+  assert.equal(output.value, 'Launch the game');
+  await vm.runInContext('copyBattlefrontLog(false)', context);
+  assert.equal(selected.length, 1);
 });
 
 test('installed port offers a confirmed headset uninstall and clears shared cards after success', async () => {

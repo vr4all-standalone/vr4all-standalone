@@ -89,6 +89,32 @@ test('Battlefront diagnostics read only the selected Quest game log with explici
   assert.deepEqual(calls, [['-s', '3S-DEVICE', 'shell', 'tail', '-c', '16384', '/sdcard/Android/data/com.bilko.openbfvr/files/openbf_data/logs/quest.log']]);
 });
 
+test('Battlefront uses only its running process if quest.log is unavailable and never accepts an ambiguous or changed PID', async () => {
+  const { readBattlefrontLog } = require('../src/battlefront-data');
+  const calls = [];
+  const pids = ['313', '313', '313 314', '313', '411', ''];
+  const adb = { run: async args => {
+    assert.deepEqual(args.slice(0, 2), ['-s', 'Q3S-TEST']);
+    if (args.includes('tail')) throw Error('No such file or directory');
+    if (args.includes('pidof')) {
+      assert.equal(args.at(-1), 'com.bilko.openbfvr');
+      return pids.shift();
+    }
+    calls.push(args);
+    return '--------- beginning of main\nOpenXR: Q3S-TEST startup';
+  } };
+  assert.equal(await readBattlefrontLog(adb, 'Q3S-TEST'), 'OpenXR: [headset] startup');
+  for (let i = 0; i < 3; i++) assert.equal(await readBattlefrontLog(adb, 'Q3S-TEST'), '');
+  assert.equal(calls.length, 2);
+  for (const args of calls) {
+    assert.ok(args.includes('--pid=313') && args.includes('-d') && args.includes('-s') && args.includes('openbf:V'));
+    assert.ok(!args.includes('-c'));
+  }
+  const full = await readBattlefrontLog({ run: async () => 'Q3S-TEST\n'.repeat(3000) }, 'Q3S-TEST');
+  assert.equal(full.length, 16384);
+  assert.doesNotMatch(full, /Q3S-TEST/);
+});
+
 test('saving a Jurassic Park dump discovers its nested PhysX folder without a second drop', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-jp-path-'));
   const app = createApp({ settingsPath: path.join(root, 'settings.json') });

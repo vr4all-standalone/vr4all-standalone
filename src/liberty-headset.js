@@ -11,6 +11,7 @@ const { sevenZipPath, runSevenZip } = require('./archive-conversion');
 async function prepareQuestManager({ kit, serial, model, rawModel = model, staging, root, onLog }) {
   if (!/^[A-Za-z0-9._:-]+$/.test(serial || '') || !model || questModel(rawModel) !== model) throw new Error('Invalid Quest serial or model');
   const manager = path.join(kit, 'tools', 'manager');
+  await validateManagerResources(manager);
   const sourcePath = path.join(manager, 'Execution.cs');
   const source = await fs.readFile(sourcePath, 'utf8');
   const check = 'model.Output.Trim().Equals("Quest 3", StringComparison.OrdinalIgnoreCase)';
@@ -32,21 +33,7 @@ async function prepareQuestManager({ kit, serial, model, rawModel = model, stagi
   const build = path.join(kit, 'vr4all-headset');
   await fs.mkdir(build);
   await fs.writeFile(path.join(build, 'NuGet.Config'), '<configuration><packageSources><clear /></packageSources></configuration>');
-  await fs.writeFile(path.join(build, 'LibertyManager.csproj'), `<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-      <TargetFramework>net10.0</TargetFramework>
-      <OutputType>Exe</OutputType>
-      <ImplicitUsings>enable</ImplicitUsings>
-      <Nullable>enable</Nullable>
-    </PropertyGroup>
-    <ItemGroup>
-      <Compile Include="../tools/manager/*.cs" />
-      <Reference Include="Terminal.Gui" HintPath="../Setup/Terminal.Gui.dll" />
-      <Reference Include="../Setup/*IO.Abstractions*.dll;../Setup/Testably.*.dll;../Setup/Microsoft.Extensions.*.dll" />
-      <EmbeddedResource Include="../tools/modelsets/xbox-disc.json" Link="xbox-disc.json" />
-      <EmbeddedResource Include="../tools/vehicle-editor/device_bridge.py" LogicalName="LibertyManager.VehicleBridge.py" />
-    </ItemGroup>
-  </Project>`);
+  await fs.writeFile(path.join(build, 'LibertyManager.csproj'), managerProject);
   onLog('Compiling the temporary Quest manager...');
   const result = await runLogged(path.join(sdk, 'dotnet.exe'), ['build', 'LibertyManager.csproj', '--configuration', 'Release',
     '--disable-build-servers', '--configfile', 'NuGet.Config', '--output', 'out', '--nologo', '-p:ImportDirectoryBuildProps=false',
@@ -58,4 +45,28 @@ async function prepareQuestManager({ kit, serial, model, rawModel = model, stagi
   await fs.copyFile(path.join(build, 'out', 'LibertyManager.dll'), path.join(kit, 'Setup', 'LibertyManager.dll'));
 }
 
-module.exports = { prepareQuestManager };
+async function validateManagerResources(manager) {
+  const tools = await fs.lstat(path.join(manager, 'EmbeddedTools.resx')).catch(() => null);
+  if (!tools?.isFile() || !tools.size) throw new Error('The Liberty City VR kit is missing EmbeddedTools.resx. Retry with the complete official setup kit.');
+}
+
+// SDK default resource discovery only covers the project directory. The original
+// manager source is linked from outside it, and AuxiliaryTools loads this exact name.
+const managerProject = `<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+      <TargetFramework>net10.0</TargetFramework>
+      <OutputType>Exe</OutputType>
+      <ImplicitUsings>enable</ImplicitUsings>
+      <Nullable>enable</Nullable>
+    </PropertyGroup>
+    <ItemGroup>
+      <Compile Include="../tools/manager/*.cs" />
+      <EmbeddedResource Include="../tools/manager/EmbeddedTools.resx" LogicalName="LibertyManager.EmbeddedTools.resources" />
+      <Reference Include="Terminal.Gui" HintPath="../Setup/Terminal.Gui.dll" />
+      <Reference Include="../Setup/*IO.Abstractions*.dll;../Setup/Testably.*.dll;../Setup/Microsoft.Extensions.*.dll" />
+      <EmbeddedResource Include="../tools/modelsets/xbox-disc.json" Link="xbox-disc.json" />
+      <EmbeddedResource Include="../tools/vehicle-editor/device_bridge.py" LogicalName="LibertyManager.VehicleBridge.py" />
+    </ItemGroup>
+  </Project>`;
+
+module.exports = { prepareQuestManager, managerProject };

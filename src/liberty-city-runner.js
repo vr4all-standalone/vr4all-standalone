@@ -77,7 +77,11 @@ function buildManagerRequest(input, kitRoot, workplace, adbPath) {
 async function invokeCreatorManager(exe, args, onLog, settingsDir) {
   const result = await runLogged(exe, args, { cwd: path.dirname(exe), env: { ...process.env, LCVR_SETTINGS_DIR: settingsDir },
     timeoutMs: 6 * 60 * 60 * 1000, onLine: onLog });
-  if (result.code !== 0) throw new Error(`Official Liberty City VR build failed (exit ${result.code}): ${result.tail.slice(-8).join(' | ')}`);
+  if (result.code !== 0) {
+    // Put the actual failure ahead of git progress, which can fill the UI's error preview.
+    const cause = result.tail.findLast(line => /^Manager failed:/i.test(line));
+    throw new Error(`Official Liberty City VR build failed (exit ${result.code}): ${cause || result.tail.slice(-8).join(' | ')}`);
+  }
   return result;
 }
 
