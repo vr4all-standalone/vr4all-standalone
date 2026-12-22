@@ -12,6 +12,7 @@ const zipPatterns = {
   'gt2-vr': '(?:.*/)?GT2-VR-[0-9.]+\\.apk',
 };
 const notes = {
+  'tasm2-quest-vr': 'Allow 3.5 GB free. Open TASM2 Quest VR and choose Play in VR. First launch takes a minute or two.',
   'wolfsharp': 'Includes shareware. Full game files are optional.',
   'homeworld-unbound': 'Includes the demo. The full game needs your PC files.',
   'unreal-gold-vr': 'Choose the in-headset download on first launch.',

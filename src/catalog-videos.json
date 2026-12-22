@@ -224,5 +224,8 @@
   "ua-reforged-vr": { "youtubeId": "sg0zA4EQeqQ", "originalGame": true },
   "stalker-cop-vr": { "youtubeId": "kcGZX1VSG1Y", "relatedFootage": true },
   "mafia-vr": { "youtubeId": "io8E9F4fD0o" },
-  "alien-isolation-vr": { "youtubeId": "MgR13qJ8iQY" }
+  "alien-isolation-vr": { "youtubeId": "MgR13qJ8iQY" },
+  "screamer2-vr": { "youtubeId": "GFdQ4INRp6M" },
+  "tasm2-quest-vr": { "youtubeId": "ij1U1dTwzH0" },
+  "slime-rancher-vr": { "youtubeId": "jDZUhN8pU9c", "originalGame": true }
 }

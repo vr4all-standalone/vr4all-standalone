@@ -22,6 +22,7 @@ const { verifyGameFile } = require('./src/file-verification');
 const { verifyPushedFile, verifyRequiredRemoteFiles } = require('./src/transfer-verification');
 const { missingLocalRequiredPaths, stalkerVoicePath } = require('./src/required-paths');
 const { mafiaGameRoot, verifyMafiaData } = require('./src/mafia-data');
+const { slimeRancherDataRoot } = require('./src/slime-rancher-data');
 const { stageLowercaseDirectory } = require('./src/lowercase-directory');
 const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data');
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
@@ -495,6 +496,7 @@ function createApp(options = {}) {
       return { verification: { level: 'archive', message: `Archive contains ${inspected.files} game files; identity and edition are not independently verified` }, entries: null, path: local };
     }
     if (game.id === 'mafia-vr') local = await mafiaGameRoot(local);
+    if (game.id === 'slime-rancher-vr') local = await slimeRancherDataRoot(local);
     const entries = await fs.readdir(local, { withFileTypes: true });
     if (!entries.length) throw new Error(`${item.label || item.id} folder is empty`);
     if (entries.some((entry) => entry.isSymbolicLink())) throw new Error(`${item.label || item.id} folder contains a link; choose a regular folder`);
@@ -535,7 +537,8 @@ function createApp(options = {}) {
       files && `${files} required game file${files === 1 ? '' : 's'}`,
       folders && `${folders} asset folder${folders === 1 ? '' : 's'}`,
     ].filter(Boolean);
-    const message = game.id === 'cod4-vrports'
+    const message = game.id === 'slime-rancher-vr' ? 'Original Slime Rancher game data recognized. The Quest launcher will check the folder again.'
+      : game.id === 'cod4-vrports'
       ? 'CoD 4 folder recognized. Found main/iw_00.iwd and a non-empty zone folder.'
       : checks.length ? `Found ${checks.join(' and ')}. Game identity and edition are not independently verified.`
         : `Folder found with ${entries.length} item${entries.length === 1 ? '' : 's'}. Game contents are not independently verified.`;
@@ -555,6 +558,9 @@ function createApp(options = {}) {
     if (path.extname(local).toLowerCase() !== '.apk') throw new Error('Select an APK file or ZIP, 7z, or RAR containing one APK');
     const stat = await fs.stat(local).catch(() => null);
     if (!stat?.isFile() || !stat.size) throw new Error('Select an existing APK file');
+    if (game.id === 'tasm2-quest-vr' && /-update\.apk$/i.test(local)) {
+      throw new Error('Choose the full TASM2QuestVR APK in VR4ALL. The smaller update APK is for the launcher on an existing install.');
+    }
     const packageId = await inspectApk(local, adb.getPath?.() || settings.adbPath);
     const expected = packages[game.id];
     if (expected && packageId && packageId !== expected) throw new Error(`APK belongs to ${packageId}, not ${game.title} (${expected})`);

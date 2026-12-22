@@ -7,6 +7,9 @@ const { shellQuote } = require('./transfer-verification');
 const packages = {
   'stalker-cop-vr': 'org.openxray',
   'alien-isolation-vr': 'it.ampgames.aivr',
+  'slime-rancher-vr': 'local.rancho.quest3',
+  'tasm2-quest-vr': 'io.github.moistman42069.tasm2revr',
+  'screamer2-vr': 'io.github.sito.openscreamerquest',
   'mafia-vr': 'io.github.thefamilia.quest',
   'ua-reforged-vr': 'io.github.ameliaaura.uareforged.vr',
   mitaxr: 'com.miside.quest',
@@ -268,6 +271,21 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'slime-rancher-vr') {
+      const item = game.data[0];
+      const names = await list(item.destination);
+      if (!item.requiredEntries.every(name => names.includes(name))
+        || !['globalgamemanagers', 'mainData'].some(name => names.includes(name))) return false;
+      return (names.includes('Managed') && (await list(item.destination + 'Managed')).includes('Assembly-CSharp.dll'))
+        || (names.includes('il2cpp_data') && (await list(item.destination + 'il2cpp_data/Metadata')).includes('global-metadata.dat'));
+    }
+    if (game.id === 'screamer2-vr') {
+      const item = game.data[0];
+      for (const folder of item.requiredDirectories) {
+        if (!(await list(item.destination + folder)).length) return false;
+      }
+      return true;
+    }
     if (game.id === 'alien-isolation-vr') return (await list('/sdcard/Download/AlienIsolation')).length > 0;
     if (game.id === 'stalker-cop-vr' || game.id === 'mafia-vr') {
       const item = game.data[0];

@@ -410,6 +410,7 @@ function versionStatus(game) {
   const compared = compareVersionParts(installed, latest);
   if (compared < 0) return 'status-update';
   if (compared > 0) return 'status-installed';
+  if (game.id === 'tasm2-quest-vr' && installed.suffix === '-vr' && !latest.suffix) return 'status-current';
   return installed.suffix === latest.suffix || game.id === 'halo-ce' && installed.suffix.startsWith('-test') && !latest.suffix || game.id === 'xrkart-64' && installed.suffix === '-on-device-extraction' && !latest.suffix ? 'status-current' : 'status-installed';
 }
 function statusExplanation(game) {

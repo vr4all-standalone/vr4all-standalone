@@ -120,7 +120,15 @@ function buildInstallPlan(game, input) {
       if (!copiedEntries.length) throw new Error(`${item.label || item.id} folder has no supported game files`);
       for (const entry of copiedEntries) {
         if (!entry || entry === '.' || entry === '..' || /[\\/]/.test(entry)) throw new Error(`Invalid file in ${item.label || item.id}`);
-        steps.push({ label: `Copy ${item.id}/${entry}`, args: [...prefix, 'push', path.join(source, entry), destination] });
+        // The Quest port looks up DATA, GFX, ANIMS and music with specific casing.
+        const canonical = game.id === 'screamer2-vr' && item.copyEntries.find(name => name.toLowerCase() === entry.toLowerCase());
+        if (canonical && canonical !== entry) {
+          const folder = destination + canonical;
+          steps.push({ label: 'Create ' + folder, args: [...prefix, 'shell', 'mkdir', '-p', folder] });
+          steps.push({ label: 'Copy ' + item.id + '/' + entry, args: [...prefix, 'push', path.join(source, entry) + path.sep + '.', folder + '/'] });
+        } else {
+          steps.push({ label: `Copy ${item.id}/${entry}`, args: [...prefix, 'push', path.join(source, entry), destination] });
+        }
       }
     } else {
       steps.push({ label: `Copy ${item.id}`, args: [...prefix, 'push', source, destination] });
@@ -133,7 +141,8 @@ function buildInstallPlan(game, input) {
 }
 
 function copiesEntry(item, entry) {
-  return (!item.copyEntries || item.copyEntries.includes(entry))
+  return (!item.copyEntries || item.copyEntries.includes(entry)
+    || (item.caseInsensitiveEntries && item.copyEntries.some(name => name.toLowerCase() === entry.toLowerCase())))
     && (!item.copyExtensions || item.copyExtensions.includes(path.win32.extname(entry).toLowerCase()));
 }
 

@@ -1634,6 +1634,25 @@ test('local game folder is staged only when it exists and contains files', async
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 });
 
+test('Screamer requires the PC assets, and TASM2 rejects a local update-only APK', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-screamer-test-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const app = createApp({ adb: { listDevices: async () => [], run: async () => '' }, releases: {} });
+  const check = itemId => request(app, 'POST', '/api/validate-file', { gameId: 'screamer2-vr', itemId, path: temp });
+  for (const name of ['data', 'GFX', 'Anims']) {
+    await fs.mkdir(path.join(temp, name));
+    if (name === 'Anims') {
+      assert.equal((await check('rally')).status, 200);
+      assert.match((await check('game')).body.error, /empty ANIMS/);
+    }
+    await fs.writeFile(path.join(temp, name, 'test'), 'test');
+  }
+  assert.equal((await check('game')).status, 200);
+  const apk = path.join(temp, 'TASM2QuestVR-1.0.0-update.apk');
+  await fs.writeFile(apk, 'fixture');
+  assert.match((await request(app, 'POST', '/api/validate-apk', { gameId: 'tasm2-quest-vr', path: apk })).body.error, /full TASM2/);
+});
+
 test('AvP and UT99 reject incomplete retail folders before an install starts', async () => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-pc-data-test-'));
   const app = createApp({ adb: { listDevices: async () => [], run: async () => '' }, releases: {}, picker: async () => null });

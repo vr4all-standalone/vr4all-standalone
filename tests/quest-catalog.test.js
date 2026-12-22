@@ -5,12 +5,18 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 211);
-  assert.equal(cards.filter(c => c.updates.length).length, 176);
+  assert.equal(cards.length, 214);
+  assert.equal(cards.filter(c => c.updates.length).length, 178);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 188);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 190);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
+  assert.equal(byId('tasm2-quest-vr').install, 'tasm2-quest-vr');
+  assert.match(byId('tasm2-quest-vr').updates[0].url, /TASM2QuestVR-[0-9.]+\.apk$/);
+  assert.equal(byId('slime-rancher-vr').install, undefined);
+  assert.equal(byId('slime-rancher-vr').updates[0].pkg, 'local.rancho.quest3');
+  assert.deepEqual(byId('screamer2-vr').pc, ['io.github.sito.openscreamerquest']);
+  assert.equal(byId('screamer2-vr').install, undefined);
   assert.equal(byId('deus-ex-quest-vr'), undefined);
   assert.deepEqual(byId('alien-isolation-vr').pc, ['it.ampgames.aivr']);
   assert.equal(byId('alien-isolation-vr').install, undefined);

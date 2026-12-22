@@ -8,12 +8,12 @@ Use **Install VR4ALL on headset** in the VR4ALL desktop app or sideload the sign
 
 **VR4ALL Quest updates itself when opened.** It checks this repository, downloads a newer release and verifies the checksum, version and signing key before installation. Approve any Quest prompt. If Quest closes VR4ALL during the update, reopen it from Unknown Sources. Games update separately when you choose **Update all**.
 
-- **Install games → Ready to install** lists 26 games and seven emulator or runtime tools. No extra files are required to install them. Some entries are launchers or demos. Games may ask you to sign in or download content on first launch. Emulators require your own games.
+- **Install games → Ready to install** lists 27 games and seven emulator or runtime tools. No extra files are required to install them. Some entries are launchers or demos. Games may ask you to sign in or download content on first launch. Emulators require your own games.
 - **Install games → Install from phone · Experimental** connects to an Android phone over USB. Compatibility varies by phone and game edition.
 - **Install games → Needs PC** lists the desktop setup routes. A few of these also have a phone option.
 - **Update all** becomes available after the startup scan. You can also update a single game. VR4ALL processes one APK at a time, including installed companion apps. A shared package is checked once. You may be asked to allow installs from VR4ALL in the headset settings.
 
-The catalog has 176 cards with a Quest update route and 35 that need a PC for updates. Alien: Isolation VR appears under **Needs PC**. Its initial build requires Windows, the Steam game and a USB-connected Quest 3. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
+The catalog has 178 cards with a Quest update route and 36 that need a PC for updates. The Amazing Spider-Man 2 installs directly on Quest. Slime Rancher needs the desktop app for its initial game files and supports Quest updates afterwards. Screamer 2 needs the desktop app for installs and updates. Alien: Isolation VR appears under **Needs PC**. Its initial build requires Windows, the Steam game and a USB-connected Quest 3. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
 
 ## Install from phone · Experimental
 

@@ -1263,6 +1263,15 @@
     "published": "2026-10-27T23:27:20Z",
     "tag": "v0.1.0"
   },
+  "slime-rancher-vr": {
+    "pkg": "local.rancho.quest3",
+    "url": "https://github.com/lauti8483/SLIME-RANCHER-VR-QUEST-3-STANDALONE/releases/download/Slime_Rancher_1.0/6872934654909-slime-rancher-port-vr-slime-rancher-port-vr-1.apk",
+    "sha": "a56aaca4aa58cc6910ce2a341f1449dbd66cbe0fe9e0c0fc05c88fd1db566eca",
+    "bytes": 609712702,
+    "code": 1,
+    "published": "2026-12-21T20:27:24Z",
+    "tag": "Slime_Rancher_1.0"
+  },
   "sm64-diorama-mr": {
     "pkg": "com.galateainteractive.sm64dioramamr",
     "url": "https://github.com/galateainteractive/Diorama-MR-Mods-Releases/releases/download/super-mario-64-v0.9.1/SM64-Diorama-MR-v0.9.1.apk",
@@ -1389,6 +1398,15 @@
     "code": 12,
     "published": "2026-11-03T03:08:03Z",
     "tag": "v1.0.11"
+  },
+  "tasm2-quest-vr": {
+    "pkg": "io.github.moistman42069.tasm2revr",
+    "url": "https://github.com/MeWhenINameMyself/AmazingSpiderMan2-Quest-VR/releases/download/v1.0.0/TASM2QuestVR-1.0.0.apk",
+    "sha": "84a5a5b1811aaa4994930662337770a1a615607de4eaded3821db28a638ff2f3",
+    "bytes": 1554208375,
+    "code": 110000,
+    "published": "2026-12-20T03:55:54Z",
+    "tag": "v1.0.0"
   },
   "teraburst-vr": {
     "pkg": "com.vrlightgunhub.teraburst",

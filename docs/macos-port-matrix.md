@@ -232,3 +232,6 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `stalker-cop-vr` | S.T.A.L.K.E.R. Call of Pripyat VR | Quest APK and PC 1.6.02 data | Yes | Eligible, untested | Check language detection and first launch on a Quest 3S. |
 | `mafia-vr` | Mafia VR | Quest APK and Steam 1.2 data | Yes | Eligible, untested | Check direct USB transfer of the Steam folder and audio on Quest 2 or 3. |
 | `alien-isolation-vr` | Alien: Isolation VR | Windows Steam installer | No | Windows required | The creator supplies a Windows setup program only. |
+| `slime-rancher-vr` | Slime Rancher VR | GitHub APK and Unity data | Yes | Needs headset testing | Choose SlimeRancher_Data or the original game's install folder. |
+| `tasm2-quest-vr` | The Amazing Spider-Man 2 VR | GitHub APK | Yes | Needs headset testing | Uses the full standalone APK. |
+| `screamer2-vr` | Screamer 2 VR | itch.io APK and game folders | Yes | Needs headset testing | Copy Screamer 2 and optionally Screamer Rally. |

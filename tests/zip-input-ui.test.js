@@ -245,6 +245,15 @@ for (const id of ['forsaken-gameordie', 'unreal-gold-gameordie', 'ut99-gameordie
   });
 }
 
+test('Spider-Man launcher updates match the corresponding full release version even when APK bytes differ', () => {
+  const { context } = appHarness();
+  context.port = getCatalog().find(g => g.id === 'tasm2-quest-vr');
+  vm.runInContext("state.selectedSerial = 'QUEST'; state.deviceLibrary.QUEST = { [port.id]: { packageId: 'io.github.moistman42069.tasm2revr', versionName: '1.0.0-vr', dataReady: true, versionComparable: true } }; state.releases[port.id] = { tag: 'v1.0.0', verifiedSerial: 'QUEST', installedApkMatchesRelease: false }", context);
+  assert.equal(vm.runInContext('versionStatus(port)', context), 'status-current');
+  vm.runInContext("state.releases[port.id].tag = 'v1.0.1'", context);
+  assert.equal(vm.runInContext('versionStatus(port)', context), 'status-update');
+});
+
 for (const id of ['unreal-gold-gameordie', 'ut99-gameordie']) {
   test(`${id}: independent APK version uses completed installer receipts to find updates`, () => {
     const { context } = appHarness();
@@ -954,7 +963,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 15), ['alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 18), ['slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

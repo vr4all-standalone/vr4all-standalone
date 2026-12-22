@@ -8,6 +8,51 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'slime-rancher-vr', title: 'Slime Rancher VR', gameName: 'Slime Rancher',
+    series: 'lauti8483', category: 'PC', color: '#fe91b0',
+    description: 'Explore the Far, Far Range and manage your ranch with Touch controllers. The creator targets Quest 3.',
+    projectUrl: 'https://github.com/lauti8483/SLIME-RANCHER-VR-QUEST-3-STANDALONE',
+    source: { repo: 'lauti8483/SLIME-RANCHER-VR-QUEST-3-STANDALONE', assetPattern: '^(?=.*slime[-_ ]?rancher)(?!.*(?:update|patch)).+\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', label: 'Slime Rancher PC game folder', kind: 'directory',
+      destination: '/sdcard/Download/VR4ALL/SlimeRancher_Data/',
+      requiredEntries: ['resources.assets', 'level0', 'sharedassets0.assets'], oneOfDirectories: ['Managed', 'il2cpp_data'],
+      copyRequirement: 'Slime Rancher (original PC game) SlimeRancher_Data folder',
+      note: 'Choose SlimeRancher_Data or the install folder of the first Slime Rancher. VR4ALL checks the original game files before copying them.' }],
+    guidance: 'VR4ALL installs the APK and copies your data to Download/VR4ALL/SlimeRancher_Data. Keep the folder on your Quest.',
+    afterInstall: 'Open Slime Rancher in Unknown Sources. Choose Select game folder, then Download → VR4ALL → SlimeRancher_Data. Allow access and start the game. Press B + X for controls and left-handed mode.',
+  },
+  {
+    id: 'tasm2-quest-vr', title: 'The Amazing Spider-Man 2 VR', gameName: 'The Amazing Spider-Man 2',
+    series: 'MeWhenINameMyself', category: 'Android', color: '#ed4451',
+    description: 'Swing through New York in first person with a web on each wrist and motion-controlled combat. The creator tested this port on Quest 3.',
+    projectUrl: 'https://github.com/MeWhenINameMyself/AmazingSpiderMan2-Quest-VR',
+    source: { repo: 'MeWhenINameMyself/AmazingSpiderMan2-Quest-VR', assetPattern: '^TASM2QuestVR-\\d+(?:\\.\\d+)+\\.apk$' },
+    // The launcher can install a smaller update APK with the same game version.
+    data: [],
+    guidance: 'Allow 3.5 GB free on the headset. VR4ALL downloads the full APK. The smaller update APK needs a previous install. Keep the app installed when updating to preserve your saves.',
+    afterInstall: 'Open TASM2 Quest VR in Unknown Sources and choose Play in VR. Allow a minute or two for the first launch, then set your stance, reach and dominant hand.',
+  },
+  {
+    id: 'screamer2-vr', title: 'Screamer 2 VR', gameName: 'Screamer 2',
+    series: 'Pixelacos VR', category: 'PC', color: '#ff9746',
+    description: 'Drift through the original PC rally tracks in stereo VR on Quest 2 or Quest 3. Add Screamer Rally for extra cars and tracks.',
+    projectUrl: 'https://pixelacos-vr.itch.io/screamer-2-vr',
+    source: { provider: 'pinned', key: 'screamer2-vr' }, verifyApkHash: true,
+    data: [
+      { id: 'game', label: 'Screamer 2 PC game folder', kind: 'directory', destination: '/sdcard/S2VR/screamer2/',
+        requiredDirectories: ['DATA', 'GFX', 'ANIMS'], copyEntries: ['DATA', 'GFX', 'ANIMS', 'music'], caseInsensitiveEntries: true,
+        copyRequirement: 'Screamer 2 PC game folder with DATA, GFX and ANIMS',
+        note: 'Include the full GFX folder with 65,000-colour assets. Optional CD tracks track_02 through track_09 can go in music as OGG, MP3 or WAV.' },
+      { id: 'rally', label: 'Screamer Rally PC game folder', optional: true, kind: 'directory', destination: '/sdcard/S2VR/rally/',
+        requiredDirectories: ['DATA', 'GFX'], copyEntries: ['DATA', 'GFX'], caseInsensitiveEntries: true,
+        copyRequirement: 'Screamer Rally PC game folder with DATA and GFX',
+        note: 'Optional. Select the separate Screamer Rally game folder for its extra tracks and cars.' },
+    ],
+    guidance: 'VR4ALL downloads Pixelacos’s APK and copies the selected game data to S2VR on your headset.',
+    afterInstall: 'Open Screamer 2 VR Pixelacos in Unknown Sources and allow All files access so it can read S2VR.',
+  },
+  {
     id: 'alien-isolation-vr', title: 'Alien: Isolation VR', gameName: 'Alien: Isolation',
     series: 'AMP GameDev Italia', category: 'PC', color: '#a6d764',
     description: 'Survive aboard Sevastopol with motion-controlled aiming and a handheld tracker. This native Quest 3 beta runs without a PC after installation.',
@@ -344,6 +389,9 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'slime-rancher-vr': ['PC', 'Simulation'],
+  'tasm2-quest-vr': ['Android', 'Adventure'],
+  'screamer2-vr': ['PC', 'Racing'],
   'alien-isolation-vr': ['PC', 'Horror'],
   'stalker-cop-vr': ['PC', 'Shooter'],
   'mafia-vr': ['PC', 'Adventure'],

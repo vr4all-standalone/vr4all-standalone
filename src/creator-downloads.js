@@ -1,4 +1,10 @@
 const builds = new Map([
+  ['screamer2-vr', {
+    assetName: 'Screamer2-VR-Pixelacos.apk', title: 'Screamer 2 VR Pixelacos', tag: '0.99-quest', size: 7272690,
+    digest: 'sha256:09f8bbc9cd27f9b70744f76cf38aefc52888427ecdb86e0f764e7df421160d4f',
+    url: 'https://pixelacos-vr.itch.io/screamer-2-vr',
+    downloadUrl: 'https://pixelacos-vr.itch.io/screamer-2-vr/file/21598399',
+  }],
   ['alien-isolation-setup', {
     assetName: 'AlienIsolationVR_Native_Setup_Beta2.zip', title: 'Alien: Isolation VR native setup', tag: 'Beta2',
     size: 17726563, digest: 'sha256:8ffaa8838ffe99e4a994599e8ea617cfeda28575720d7b3471dba6679969d3fd',
@@ -67,6 +73,27 @@ async function mediaFireLink(page) {
 
 async function openCreatorAsset(release, request = fetch) {
   const build = validateCreatorRelease(release);
+  if (build.creatorKey === 'screamer2-vr') {
+    // itch.io issues a short-lived mirror link for this free upload. Do not cache it.
+    const page = await request(build.downloadUrl, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
+      headers: { Referer: build.url, 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    if (!page.ok) await page.body?.cancel();
+    const href = page.ok && (await page.json().catch(() => null))?.url;
+    const link = typeof href === 'string' && URL.canParse(href) && new URL(href);
+    if (!link || link.protocol !== 'https:' || link.username || link.password || link.port
+      || !/^itchio-mirror\.[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/.test(link.hostname)
+      || link.pathname !== '/upload2/game/5658897/21598399') {
+      throw new Error('The verified Screamer 2 VR download is unavailable. Retry or select the Pixelacos APK with Local APK.');
+    }
+    const response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
+    if (!response.ok || Number(response.headers.get('content-length')) !== build.size) {
+      await response.body?.cancel();
+      throw new Error('Unexpected Screamer 2 VR download. Check for a VR4ALL update or choose Local APK.');
+    }
+    return response;
+  }
   if (build.creatorKey === 'alien-isolation-setup') {
     // The public attachment redirects to a short-lived Patreon download URL.
     const page = await request(build.downloadUrl, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
