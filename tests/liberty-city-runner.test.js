@@ -12,6 +12,38 @@ const { createApp } = require('../server');
 const { inspectDevice } = require('../src/device-library');
 const { sevenZipBinary } = require('./helpers/seven-zip');
 const { validateLibertyInput, checkedRelease, buildManagerRequest, invokeCreatorManager, installLibertyCity } = require('../src/liberty-city-runner');
+const { prepareMediaTools, managerEnvironment } = require('../src/liberty-media');
+
+test('Liberty uses both local media tools or stages a complete verified pair if only ffmpeg is available', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'liberty test '));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const staging = path.join(root, 'new build');
+  await fs.mkdir(staging);
+  let downloads = 0;
+  const params = { root, staging, searchPath: root, onLog: () => {},
+    check: async file => (await fs.readFile(file, 'utf8').catch(() => '')) === 'ok',
+    download: async options => {
+      assert.match(options.url, /GyanD\/codexffmpeg\/releases\/download\/9.1\//);
+      assert.match(options.sha256, /^[0-9a-f]{64}$/);
+      downloads++;
+      return options.destination;
+    },
+    unpack: async (_, dir) => {
+      for (const name of ['ffmpeg.exe', 'ffprobe.exe']) await fs.writeFile(path.join(dir, name), 'ok');
+    } };
+  await fs.writeFile(path.join(root, 'ffmpeg.exe'), 'ok');
+  const pair = await prepareMediaTools(params);
+  assert.equal(downloads, 1);
+  assert.equal(pair.Ffprobe, path.join(staging, 'media', 'ffprobe.exe'));
+  assert.equal(pair.Ffmpeg, path.join(staging, 'media', 'ffmpeg.exe'));
+  const env = managerEnvironment({ Path: 'original', OTHER: 'untouched' }, root, pair);
+  assert.equal(env.Path, path.dirname(pair.Ffprobe) + path.delimiter + 'original');
+  assert.equal(env.OTHER, 'untouched');
+  assert.equal(env.LCVR_SETTINGS_DIR, root);
+  await fs.writeFile(path.join(root, 'ffprobe.exe'), 'ok');
+  assert.deepEqual(await prepareMediaTools(params), { Ffmpeg: path.join(root, 'ffmpeg.exe'), Ffprobe: path.join(root, 'ffprobe.exe') });
+  assert.equal(downloads, 1);
+});
 const { prepareQuestManager, managerProject } = require('../src/liberty-headset');
 
 test('Liberty City reports the manager cause instead of hiding it behind download progress', async () => {
@@ -128,10 +160,13 @@ test('Liberty City runs the creator manager for one selected Quest 3 and checks 
       await fs.writeFile(path.join(kit, 'Setup', 'LibertyManager.exe'), 'binary');
       await fs.writeFile(path.join(kit, 'overlay', 'android', 'app', 'build.gradle.kts'), 'source');
     },
+    prepareMedia: async () => ({ Ffmpeg: 'test ffmpeg.exe', Ffprobe: 'test ffprobe.exe' }),
     invoke: async (_exe, args) => { request = JSON.parse(await fs.readFile(args[2], 'utf8')); return { code: 0, tail: [] }; },
     inspect: async () => ({ 'liberty-city-vr': { packageId: 'com.libertyvr.quest', dataReady: true } }) });
   assert.equal(request.Options.AcceptSdkLicenses, true);
   assert.equal(request.Settings.GameDirectory, gamePackage);
+  assert.equal(request.Settings.Ffprobe, 'test ffprobe.exe');
+  assert.equal(request.Settings.Ffmpeg, 'test ffmpeg.exe');
   assert.equal(result.packageId, 'com.libertyvr.quest');
   assert.equal(result.tag, release.tag);
 });
@@ -172,6 +207,7 @@ test('Liberty City prepares the 3S manager for the selected serial and fails if 
       }
     },
     prepareManager: async ({ serial, model }) => steps.push(['prepare', serial, model]),
+    prepareMedia: async () => ({ Ffmpeg: 'ffmpeg.exe', Ffprobe: 'ffprobe.exe' }),
     invoke: async (_, args) => {
       const { Options } = JSON.parse(await fs.readFile(args[2], 'utf8'));
       steps.push([args[1], Options.InstallPcVariant, Options.BuildOnly]);

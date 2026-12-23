@@ -3,6 +3,27 @@ const assert = require('node:assert/strict');
 const { inspectDevice } = require('../src/device-library');
 const { getCatalog } = require('../src/catalog');
 
+test('F3Quest scan requires four nonempty game files and quotes archive names with spaces', async () => {
+  const game = getCatalog().find(entry => entry.id === 'f3quest');
+  let sizes = '9\n14\n2\n0';
+  const adb = { async run(args) {
+    const command = args.slice(2).join(' ');
+    if (command === 'shell pm list packages -3') return 'package:io.f3quest';
+    if (command === 'shell dumpsys package io.f3quest') return 'versionCode=5\nversionName=0.5';
+    if (command.startsWith('shell stat -c %s ')) {
+      assert.ok(command.includes("'/sdcard/Download/Fallout3/Data/Fallout - Textures.bsa'"));
+      return sizes;
+    }
+    return '';
+  } };
+  const scan = async () => (await inspectDevice(adb, 'Q3', [game]))[game.id];
+  assert.equal((await scan()).dataReady, false);
+  sizes = '9\n14\n2';
+  assert.equal((await scan()).dataReady, false);
+  sizes += '\n6';
+  assert.equal((await scan()).dataReady, true);
+});
+
 test('Jurassic Park scan checks the creator APK and transferred game and PhysX data', async () => {
   const game = getCatalog().find((entry) => entry.id === 'jurassic-park-arcade-vr');
   const files = new Map();

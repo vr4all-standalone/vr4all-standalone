@@ -5,6 +5,7 @@ const { extractZipSafely } = require('./harry-potter-runner');
 const { inspectDevice } = require('./device-library');
 const { runLogged } = require('./run-logged');
 const { prepareQuestManager } = require('./liberty-headset');
+const { prepareMediaTools, managerEnvironment } = require('./liberty-media');
 const { questModel } = require('./core');
 const { inspectDirectoryArchive, extractDirectoryArchive, removeConversionDirectory } = require('./archive-conversion');
 
@@ -74,8 +75,8 @@ function buildManagerRequest(input, kitRoot, workplace, adbPath) {
   };
 }
 
-async function invokeCreatorManager(exe, args, onLog, settingsDir) {
-  const result = await runLogged(exe, args, { cwd: path.dirname(exe), env: { ...process.env, LCVR_SETTINGS_DIR: settingsDir },
+async function invokeCreatorManager(exe, args, onLog, settingsDir, media) {
+  const result = await runLogged(exe, args, { cwd: path.dirname(exe), env: managerEnvironment(process.env, settingsDir, media),
     timeoutMs: 6 * 60 * 60 * 1000, onLine: onLog });
   if (result.code !== 0) {
     // Put the actual failure ahead of git progress, which can fill the UI's error preview.
@@ -87,6 +88,7 @@ async function invokeCreatorManager(exe, args, onLog, settingsDir) {
 
 async function installLibertyCity({ gamePackage, serial, acceptSdkLicenses = false, release, releases, adb, workspaceRoot,
   onLog = () => {}, platform = process.platform, extract = extractZipSafely, invoke = invokeCreatorManager, prepareManager = prepareQuestManager,
+  prepareMedia = prepareMediaTools,
   inspect = (adapter, deviceSerial) => inspectDevice(adapter, deviceSerial, [{ id: 'liberty-city-vr', data: [] }]) }) {
   if (platform !== 'win32') throw new Error('Liberty City VR installation currently requires Windows in VR4ALL');
   const input = await validateLibertyInput({ gamePackage, serial, acceptSdkLicenses });
@@ -129,9 +131,12 @@ async function installLibertyCity({ gamePackage, serial, acceptSdkLicenses = fal
     await fs.mkdir(workplace, { recursive: true });
     await fs.mkdir(settingsDir, { recursive: true });
     const requestPath = path.join(staging, 'manager-request.json');
-    await fs.writeFile(requestPath, JSON.stringify(buildManagerRequest(input, kit, workplace, adbPath)), { flag: 'wx' });
+    const media = await prepareMedia({ root, staging, onLog });
+    const request = buildManagerRequest(input, kit, workplace, adbPath);
+    Object.assign(request.Settings, media);
+    await fs.writeFile(requestPath, JSON.stringify(request), { flag: 'wx' });
     onLog(`Building and installing your personal ${model} APK. This may download several GB of build tools.`);
-    const result = await invoke(path.join(kit, 'Setup', 'LibertyManager.exe'), ['--run', 'BuildAndInstall', requestPath], onLog, settingsDir);
+    const result = await invoke(path.join(kit, 'Setup', 'LibertyManager.exe'), ['--run', 'BuildAndInstall', requestPath], onLog, settingsDir, media);
     if (result?.tail?.some((line) => /device deployment skipped/i.test(line))) {
       throw new Error('Device deployment skipped. Reconnect the selected headset and approve USB debugging, then retry.');
     }

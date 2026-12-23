@@ -364,6 +364,21 @@ test('release check verifies an installed APK digest even when its manifest vers
   } finally { app.server.close(); }
 });
 
+test('F3Quest accepts the PC folder or Data itself and checks each required archive', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-fallout-'));
+  const data = path.join(root, 'Data');
+  const app = createApp({ adb: { listDevices: async () => [], run: async () => '' } });
+  t.after(async () => { app.server.close(); await fs.rm(root, { recursive: true, force: true }); });
+  await fs.mkdir(data);
+  const validate = folder => request(app, 'POST', '/api/validate-file', { gameId: 'f3quest', itemId: 'game', path: folder });
+  for (const file of ['Fallout3.esm', 'Fallout - Meshes.bsa', 'Fallout - Textures.bsa']) await fs.writeFile(path.join(data, file), 'game');
+  assert.match((await validate(root)).body.error, /Fallout - Misc.bsa/);
+  await fs.writeFile(path.join(data, 'Fallout - Misc.bsa'), '');
+  assert.equal((await validate(root)).status, 400);
+  await fs.writeFile(path.join(data, 'Fallout - Misc.bsa'), 'misc');
+  for (const dir of [root, data]) assert.equal((await validate(dir)).status, 200);
+});
+
 test('Simpsons PC input requires its core asset folders before transfer', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-simpsons-'));
   const gamePath = path.join(root, 'SimpsonsHitRun');

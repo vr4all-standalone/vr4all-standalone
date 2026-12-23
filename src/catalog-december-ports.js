@@ -13,6 +13,21 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'f3quest', title: 'Fallout 3 VR (F3Quest)', gameName: 'Fallout 3',
+    series: 'Trastorillo', category: 'PC', color: '#b6df87',
+    description: 'Explore the Capital Wasteland in standalone VR on Quest 3. F3Quest is a work in progress. The creator tested the English GOG edition 1.7.0.3.',
+    projectUrl: 'https://github.com/Trastorillo/F3Quest',
+    source: { repo: 'Trastorillo/F3Quest', assetPattern: '^F3[qQ]uest\\.apk$' },
+    verifyApkHash: true,
+    data: [{ id: 'game', kind: 'directory', label: 'Fallout 3 Data folder',
+      destination: '/sdcard/Download/Fallout3/Data/',
+      requiredEntries: ['Fallout3.esm', 'Fallout - Meshes.bsa', 'Fallout - Textures.bsa', 'Fallout - Misc.bsa'],
+      copyRequirement: 'Fallout 3 PC (tested with GOG English 1.7.0.3) Data folder with Fallout3.esm, Fallout - Meshes.bsa, Fallout - Textures.bsa and Fallout - Misc.bsa',
+      note: 'Select your Fallout 3 install or its Data folder. VR4ALL copies Data, including any music, voices, video and DLC present.' }],
+    guidance: 'Update in place to keep your saves. Keep any DLC used by your saves in the Data folder.',
+    afterInstall: 'Open F3Quest under Unknown Sources. Select Choose the Data folder, open Download → Fallout3 → Data and grant access. Once you see Data ready, press Play.',
+  },
+  {
     id: 'dead-space-vr', title: 'Dead Space VR', gameName: 'Dead Space (2008)',
     series: 'chortdev', category: 'PC', color: '#76e3ed',
     description: 'Explore the USG Ishimura in first person with motion controls. The creator tested Chapter 1 on Quest 3 with the original Steam edition.',
@@ -409,6 +424,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'f3quest': ['PC', 'RPG'],
   'dead-space-vr': ['PC', 'Horror'],
   'slime-rancher-vr': ['PC', 'Simulation'],
   'tasm2-quest-vr': ['Android', 'Adventure'],

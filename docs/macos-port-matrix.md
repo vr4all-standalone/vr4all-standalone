@@ -236,3 +236,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `tasm2-quest-vr` | The Amazing Spider-Man 2 VR | GitHub APK | Yes | Needs headset testing | Uses the full standalone APK. |
 | `screamer2-vr` | Screamer 2 VR | itch.io APK and game folders | Yes | Needs headset testing | Copy Screamer 2 and optionally Screamer Rally. |
 | `dead-space-vr` | Dead Space VR | GitHub ZIP and original 2008 PC data | Yes | Needs headset testing | VR4ALL copies shaders and settings with the game. |
+| `f3quest` | Fallout 3 VR (F3Quest) | Official APK and PC Data folder | Yes | Needs headset testing | Choose Download → Fallout3 → Data on first launch. |

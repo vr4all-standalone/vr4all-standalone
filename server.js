@@ -396,7 +396,7 @@ function createApp(options = {}) {
       || ['.zip', '.7z', '.rar'].includes(path.extname(local).toLowerCase()) && Boolean(await inspectSingleFileArchive(localApkInput, local).catch(() => null)));
     const item = game.data.find((entry) => entry.id === key);
     if (!item) return false;
-    if (['stalker-cop-vr', 'mafia-vr', 'bully-vr', 'cod4-vrports'].includes(game.id)) {
+    if (['stalker-cop-vr', 'mafia-vr', 'bully-vr', 'cod4-vrports', 'f3quest'].includes(game.id)) {
       const check = validateLocalItem(game, item, local).then(() => true);
       return explain ? check : check.catch(() => false);
     }
@@ -497,6 +497,13 @@ function createApp(options = {}) {
       return { verification: { level: 'archive', message: `Archive contains ${inspected.files} game files; identity and edition are not independently verified` }, entries: null, path: local };
     }
     if (game.id === 'mafia-vr') local = await mafiaGameRoot(local);
+    if (game.id === 'f3quest') {
+      const data = (await fs.readdir(local, { withFileTypes: true }))
+        .find(entry => entry.isDirectory() && entry.name.toLowerCase() === 'data');
+      if (data) local = path.join(local, data.name);
+      const missing = await missingLocalRequiredPaths(local, item.requiredEntries);
+      if (missing.length) throw new Error('Fallout 3 Data folder is missing or has empty files: ' + missing.join(', '));
+    }
     if (game.id === 'slime-rancher-vr') local = await slimeRancherDataRoot(local);
     const entries = await fs.readdir(local, { withFileTypes: true });
     if (!entries.length) throw new Error(`${item.label || item.id} folder is empty`);
@@ -814,6 +821,11 @@ function createApp(options = {}) {
         }
       }
       if (acTransfers) await transferOpenAcData(adb, input.serial, acTransfers, log);
+      if (game.id === 'f3quest' && input.files?.game) {
+        const item = game.data[0];
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);
+        log('Verified the four required Fallout 3 files on your Quest.');
+      }
       if (game.id === 'surgeon-simulator-vr' && input.files?.game) {
         const item = game.data[0];
         await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);

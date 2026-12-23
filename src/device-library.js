@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'f3quest': 'io.f3quest',
   'dead-space-vr': 'com.ds1vr.xr',
   'stalker-cop-vr': 'org.openxray',
   'alien-isolation-vr': 'it.ampgames.aivr',
@@ -295,9 +296,9 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
       return true;
     }
     if (game.id === 'alien-isolation-vr') return (await list('/sdcard/Download/AlienIsolation')).length > 0;
-    if (game.id === 'stalker-cop-vr' || game.id === 'mafia-vr') {
+    if (game.id === 'stalker-cop-vr' || game.id === 'mafia-vr' || game.id === 'f3quest') {
       const item = game.data[0];
-      const files = [...item.requiredPaths];
+      const files = [...(item.requiredPaths || [])];
       if (item.requireStalkerVoice) {
         const config = (await list(item.destination)).find(name => name.toLowerCase() === 'fsgame.ltx');
         const voice = (await list(item.destination + 'localization')).find(isStalkerVoice);
