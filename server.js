@@ -23,6 +23,7 @@ const { verifyPushedFile, verifyRequiredRemoteFiles } = require('./src/transfer-
 const { missingLocalRequiredPaths, stalkerVoicePath } = require('./src/required-paths');
 const { mafiaGameRoot, verifyMafiaData } = require('./src/mafia-data');
 const { slimeRancherDataRoot } = require('./src/slime-rancher-data');
+const { checkDeadSpace, transferDeadSpace } = require('./src/dead-space');
 const { stageLowercaseDirectory } = require('./src/lowercase-directory');
 const { packageWipeoutData, transferWipeoutData } = require('./src/wipeout-data');
 const { packageAvpData, transferAvpData } = require('./src/avp-data');
@@ -247,7 +248,7 @@ function createApp(options = {}) {
   function catalog() { return [...getCatalog(), ...(settings.customGames || [])]; }
   function gameById(id) { return catalog().find((game) => game.id === id); }
   function requireSupported(game) { const support = platformSupport(game, options.platform, { arch: options.arch, findWine: options.findWine }); if (!support.supported) throw new Error(support.reason); }
-  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
+  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
   function saveSettings() {
     if (!settingsPath) return Promise.resolve();
     const contents = JSON.stringify(settings, null, 2);
@@ -682,6 +683,7 @@ function createApp(options = {}) {
         return;
       }
       let apkPath = input.apkPath;
+      let deadSpaceBundle;
       let companionApkPath = null;
       const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
       if (input.apkMode === 'source') {
@@ -711,6 +713,7 @@ function createApp(options = {}) {
           if (total && percent >= lastPercent + 10) { lastPercent = percent; log(`Download ${percent}%`); }
         });
         if (preparedApk.directory) { input.tempDirectories.push(preparedApk.directory); conversionDirectories.add(preparedApk.directory); }
+        if (game.id === 'dead-space-vr') deadSpaceBundle = preparedApk.bundle;
         apkPath = builtApk ? builtApk.path : await keepDownloadedApk(game, preparedApk.path);
       }
       if (game.companionSource) {
@@ -732,7 +735,11 @@ function createApp(options = {}) {
         resourcePatch = await prepareResourcePatch(releases, game.patchSource, log);
         job.patchRelease = { tag: resourcePatch.release.tag, url: resourcePatch.release.url, assetName: resourcePatch.release.assetName };
       }
-      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac'].includes(game.id) ? { ...game, data: [] } : game;
+      if (game.id === 'dead-space-vr') {
+        if (installedPackageId !== packages[game.id]) throw new Error('Cannot verify the official Dead Space APK.');
+        await checkDeadSpace(adb, input.serial, deadSpaceBundle, input.files?.game, game.data[0]);
+      }
+      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac', 'dead-space-vr'].includes(game.id) ? { ...game, data: [] } : game;
       const originalEntries = input.directoryEntries?.game;
       const mafia = game.id === 'mafia-vr' && input.files?.game;
       if (mafia) {
@@ -753,6 +760,9 @@ function createApp(options = {}) {
           const verified = await verifyPushedFile(adb, input.serial, step.args.at(-2), step.args.at(-1));
           log(`Verified ${item?.label || item?.id || path.basename(step.args.at(-2))} on the headset (${verified.bytes} bytes).`);
         }
+      }
+      if (game.id === 'dead-space-vr') {
+        await transferDeadSpace(adb, input.serial, deadSpaceBundle, input.files?.game, game.data[0], log);
       }
       if (game.id === 'cod4-vrports' && input.files?.game) {
         await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, game.data[0].destination, game.data[0].requiredPaths);
@@ -1742,6 +1752,7 @@ function createApp(options = {}) {
         if (interactive && input.acceptBuildTools !== true) throw new Error('Approve the creator’s build tools before starting ' + game.title + '.');
         if (interactive) { input.files = {}; input.apkPath = undefined; }
         if (game.manualRelease && input.apkMode === 'github') throw new Error('Use Prepare & install to run the official installer ZIP on this game’s card.');
+        if (game.id === 'dead-space-vr' && input.apkMode !== 'github') throw new Error('Choose the official Dead Space release. The standalone APK lacks required shader and configuration files.');
         const buildCompiler = game.buildApkOnWindows && input.apkMode === 'github';
         const buildSource = input.apkMode === 'source' && game.id === 'open-ac' && game.buildFromSource;
         if (buildCompiler && (options.platform || process.platform) !== 'win32') throw new Error('The OpenGP Quest compiler requires Windows. Choose a locally built APK.');

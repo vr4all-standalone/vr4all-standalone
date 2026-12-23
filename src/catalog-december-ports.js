@@ -1,12 +1,32 @@
 const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-unleashed-data');
 
 const galateaReleases = 'galateainteractive/Diorama-MR-Mods-Releases';
+const deadSpaceFolders = [
+  'audiostreams', 'frontend', 'frontend_global_assets', 'global_assets', 'loading_screen', 'text', 'text_assets',
+  'ch01_flt', 'ch02_med', 'ch03_eng', 'ch04_brg', 'ch05_med', 'ch06_hyd',
+  'ch07_min', 'ch08_brg', 'ch09_mil', 'ch10_crw', 'ch11_flt', 'ch12_col',
+];
 const flatoutImport = '/sdcard/Android/media/io.github.flatout2.quest/Import';
 const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
   ...'123456789ac'.split('').map(part => 'a' + part + '.dta'),
   'intro.avi', 'intro.bik', 'logo1.avi', 'logo1.bik', 'logo2.avi', 'logo2.bik', 'Logo3.bik'];
 
 const decemberPorts = [
+  {
+    id: 'dead-space-vr', title: 'Dead Space VR', gameName: 'Dead Space (2008)',
+    series: 'chortdev', category: 'PC', color: '#76e3ed',
+    description: 'Explore the USG Ishimura in first person with motion controls. The creator tested Chapter 1 on Quest 3 with the original Steam edition.',
+    projectUrl: 'https://github.com/chortdev/DeadSpaceQuestStandalone',
+    source: { repo: 'chortdev/DeadSpaceQuestStandalone', assetPattern: '^DeadSpaceVR-\\d+(?:\\.\\d+)+\\.zip$' },
+    sourceArchive: 'dead-space', releaseKind: 'installer',
+    data: [{ id: 'game', kind: 'directory', label: 'Dead Space (2008) PC install folder',
+      destination: '/sdcard/Android/data/com.ds1vr.xr/files/prefix/drive_c/',
+      requiredDirectories: deadSpaceFolders, copyEntries: deadSpaceFolders,
+      copyRequirement: 'Dead Space (2008) original Steam PC installation with global_assets, audiostreams and all 12 chapter folders',
+      note: 'Select the original 2008 game folder containing global_assets. The 2023 remake is incompatible. Other editions are untested.' }],
+    guidance: 'Allow about 9 GB free on your Quest. VR4ALL installs the APK, prepares its folders and copies the shaders, settings and game data. Keep your headset awake. Update in place to keep saves and calibration.',
+    afterInstall: 'Open Dead Space VR in Unknown Sources. The first start takes longer. The intro videos are skipped.',
+  },
   {
     id: 'slime-rancher-vr', title: 'Slime Rancher VR', gameName: 'Slime Rancher',
     series: 'lauti8483', category: 'PC', color: '#fe91b0',
@@ -389,6 +409,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'dead-space-vr': ['PC', 'Horror'],
   'slime-rancher-vr': ['PC', 'Simulation'],
   'tasm2-quest-vr': ['Android', 'Adventure'],
   'screamer2-vr': ['PC', 'Racing'],

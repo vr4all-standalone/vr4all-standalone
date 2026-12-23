@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'dead-space-vr': 'com.ds1vr.xr',
   'stalker-cop-vr': 'org.openxray',
   'alien-isolation-vr': 'it.ampgames.aivr',
   'slime-rancher-vr': 'local.rancho.quest3',
@@ -271,6 +272,13 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'dead-space-vr') {
+      const item = game.data[0];
+      const files = await list('/sdcard/Android/data/com.ds1vr.xr/files');
+      if (!['quest-caps.json', 'engine.env', 'source_mode', 'shadercache'].every(name => files.includes(name))) return false;
+      const drive = await list(item.destination);
+      return item.requiredDirectories.every(name => drive.includes(name));
+    }
     if (game.id === 'slime-rancher-vr') {
       const item = game.data[0];
       const names = await list(item.destination);

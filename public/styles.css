@@ -170,7 +170,7 @@ body[data-detail-open="true"][data-detail-layout="focus"] .detail-art{height:220
 .battlefront-diagnostics .outline-button { width: 100%; margin-top: 10px; }
 .battlefront-diagnostics [hidden] { display: none; }
 .battlefront-diagnostics textarea { user-select: text; }
-.card-art img:is([src="/art/stalker-cop-vr.jpg"], [src="/art/mafia-vr.jpg"], [src="/art/alien-isolation-vr.jpg"], [src="/art/slime-rancher-vr.jpg"], [src="/art/screamer2-vr.png"], [src="/art/tasm2-quest-vr.png"]), .detail-art img:is([src="/art/stalker-cop-vr.jpg"], [src="/art/mafia-vr.jpg"], [src="/art/alien-isolation-vr.jpg"], [src="/art/slime-rancher-vr.jpg"], [src="/art/screamer2-vr.png"], [src="/art/tasm2-quest-vr.png"]) { object-fit: contain; background: #101115; }
+.card-art img:is([src="/art/stalker-cop-vr.jpg"], [src="/art/mafia-vr.jpg"], [src="/art/alien-isolation-vr.jpg"], [src="/art/slime-rancher-vr.jpg"], [src="/art/screamer2-vr.png"], [src="/art/tasm2-quest-vr.png"], [src="/art/dead-space-vr.jpg"]), .detail-art img:is([src="/art/stalker-cop-vr.jpg"], [src="/art/mafia-vr.jpg"], [src="/art/alien-isolation-vr.jpg"], [src="/art/slime-rancher-vr.jpg"], [src="/art/screamer2-vr.png"], [src="/art/tasm2-quest-vr.png"], [src="/art/dead-space-vr.jpg"]) { object-fit: contain; background: #101115; }
 .card-art img[src="/art/ua-reforged-vr.webp"], .detail-art img[src="/art/ua-reforged-vr.webp"] { object-fit: contain; background: #171714; }
 .card-art img[src="/art/mitaxr.png"], .detail-art img[src="/art/mitaxr.png"] { object-fit: contain; background: radial-gradient(ellipse at 50% 90%, #612356, #201537 75%); }
 #rdrQuest2Consent { display: block; }

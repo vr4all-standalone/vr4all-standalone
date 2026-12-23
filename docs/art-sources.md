@@ -274,3 +274,4 @@ These images identify the ports and original games. Rights remain with their res
 - Screamer 2 VR uses the cover from [Pixelacos VR’s itch.io page](https://pixelacos-vr.itch.io/screamer-2-vr) and the [Quest gameplay video](https://www.youtube.com/watch?v=GFdQ4INRp6M) featured there.
 - The Amazing Spider-Man 2 VR uses the [Quest project's banner](https://github.com/MeWhenINameMyself/AmazingSpiderMan2-Quest-VR/blob/HEAD/docs/images/banner.png) and [NotAGameAddict's standalone gameplay](https://www.youtube.com/watch?v=ij1U1dTwzH0).
 - Slime Rancher VR uses [Monomi Park's Steam header](https://store.steampowered.com/app/433340/Slime_Rancher/) and [original game trailer](https://www.youtube.com/watch?v=jDZUhN8pU9c), labeled as original game footage.
+- Dead Space VR uses [EA's Steam header for the original 2008 game](https://store.steampowered.com/app/17470/Dead_Space_2008/) and [chortdev's standalone Quest footage](https://www.youtube.com/watch?v=H0Q_jVT0o5A).

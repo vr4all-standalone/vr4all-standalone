@@ -5,12 +5,14 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 214);
+  assert.equal(cards.length, 215);
   assert.equal(cards.filter(c => c.updates.length).length, 178);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
   assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 190);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
+  assert.deepEqual(byId('dead-space-vr').pc, ['com.ds1vr.xr']);
+  assert.equal(byId('dead-space-vr').install, undefined);
   assert.equal(byId('tasm2-quest-vr').install, 'tasm2-quest-vr');
   assert.match(byId('tasm2-quest-vr').updates[0].url, /TASM2QuestVR-[0-9.]+\.apk$/);
   assert.equal(byId('slime-rancher-vr').install, undefined);
