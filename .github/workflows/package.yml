@@ -17,7 +17,7 @@ jobs:
             command: dist:linux
             asset: dist/VR4ALL-linux-x64.AppImage
             artifact: vr4all-linux-x64
-          - os: macos-15
+          - os: macos-26
             command: dist:mac:arm64
             asset: dist/VR4ALL-mac-arm64.dmg
             artifact: vr4all-macos-arm64-unsigned
