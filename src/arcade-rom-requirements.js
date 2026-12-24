@@ -9,6 +9,18 @@ const ninjaCrcs = ['a5bdf581','1f81f46b','24974c3d','5af34ea0','504a89b3','d5c27
 const survivorCrcs = ['756e0de6','8073dec7','43cd16a4','f6aebed8','b5e1b582','345fd824','465ecff1','76c92354','d45a46ee','8c38d1f7','f49153c4','0e2bdd9a','055718ad','d06c9bd7','db3c396b'];
 
 const requirements = {
+  // CorrieDivitt/Fighting-Mania-VR v0.40, port/fm_dump_ids.h and port/fm_setup_core.cpp.
+  // The older gqa09ja.u1 (MAME 0.240) is normalized by the game's importer.
+  'fighting-mania-vr': {
+    game: { set: 'fghtmn.zip', revision: 'Fighting Mania EAA (English)', chips: [
+      { name: 'gq918eaa.u1', size: 548, crc: '4bf384d9' }, { name: 'gq918eaa.u6', size: 8, crc: 'ce84419e' }] },
+    bios: { set: 'sys573.zip', revision: 'Konami System 573 BIOS 700B01 and H8', chips: [
+      { name: '700b01.22g', size: 524288, crc: '6cf852af' }, { name: 'h8b01.bin', size: 64, crc: '508b057d' }] },
+    disc: { set: '918xxb02.chd', revision: 'Fighting Mania install disc', discSha1: '8ced8952fff3e70ce0621a491f0973af5a6ccd82', allowRepacked: true },
+    punch: { set: 'pnchmn2.zip', revision: 'Punch Mania 2 (Japan)', chips: [
+      { name: 'gqa09ja.u1', size: 548, crc: '5923bba3', legacyCrc: 'e1e4108f' }, { name: 'gqa09ja.u6', size: 8, crc: 'ce84419e' }] },
+    punchDisc: { set: 'a09jaa02.chd', revision: 'Punch Mania 2 install disc', discSha1: 'b085fbe76d5ef87578744b45b874b5f79147e586', allowRepacked: true },
+  },
   // Port0r documents MAME 0.289 for these Quest releases, but does not publish
   // a per-chip manifest here. Show the required version without claiming a
   // filename or ZIP header proves compatibility.

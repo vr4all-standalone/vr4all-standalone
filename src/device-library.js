@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'fighting-mania-vr': 'com.corriedivitt.fightingmaniavr',
   'f3quest': 'io.f3quest',
   'dead-space-vr': 'com.ds1vr.xr',
   'stalker-cop-vr': 'org.openxray',
@@ -273,6 +274,16 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'fighting-mania-vr') {
+      const dir = path.dirname(game.data[0].destination);
+      const names = await list(dir);
+      if (names.includes('STATUS.txt')) {
+        const status = await adb.run(['-s', serial, 'shell', 'cat', dir + '/STATUS.txt']).catch(() => '');
+        if (status.includes('All Fighting Mania files are in place.')) return true;
+        if (status.includes('Fighting Mania file(s) still missing')) return false;
+      }
+      return game.data.filter(row => !row.optional).every(row => names.includes(path.basename(row.destination)));
+    }
     if (game.id === 'dead-space-vr') {
       const item = game.data[0];
       const files = await list('/sdcard/Android/data/com.ds1vr.xr/files');

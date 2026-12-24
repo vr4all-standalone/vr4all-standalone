@@ -69,8 +69,17 @@ function remoteFileName(game, item, source) {
   return `VR4ALL-${game.id}-${item.id}${path.win32.extname(original).toLowerCase()}`;
 }
 
+function checkOptionalPair(game, files) {
+  if (!game.optionalPair) return;
+  const [first, second] = game.optionalPair;
+  if (Boolean(files?.[first]) !== Boolean(files?.[second])) {
+    throw new Error('For Punch Mania 2, add both pnchmn2.zip and a09jaa02.chd, or leave both empty.');
+  }
+}
+
 function buildInstallPlan(game, input) {
   if (!game || !Array.isArray(game.data)) throw new Error('Invalid game profile');
+  checkOptionalPair(game, input?.files);
   if (!/^[A-Za-z0-9._:-]+$/.test(input?.serial || '')) throw new Error('Invalid headset serial');
   if (!input?.apkPath || path.win32.extname(input.apkPath).toLowerCase() !== '.apk') throw new Error('Select an APK file');
   if (game.requireOneOf?.length && !input.reuseExistingData && !game.requireOneOf.some((id) => input.files?.[id])) throw new Error(`Select one of ${game.requireOneOf.map((id) => game.data.find((item) => item.id === id)?.label || id).join(' or ')}`);
@@ -146,4 +155,4 @@ function copiesEntry(item, entry) {
     && (!item.copyExtensions || item.copyExtensions.includes(path.win32.extname(entry).toLowerCase()));
 }
 
-module.exports = { parseDevices, questModel, selectRelease, safeDestination, buildInstallPlan, copiesEntry };
+module.exports = { parseDevices, questModel, selectRelease, safeDestination, buildInstallPlan, copiesEntry, checkOptionalPair };

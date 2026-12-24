@@ -237,3 +237,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `screamer2-vr` | Screamer 2 VR | itch.io APK and game folders | Yes | Needs headset testing | Copy Screamer 2 and optionally Screamer Rally. |
 | `dead-space-vr` | Dead Space VR | GitHub ZIP and original 2008 PC data | Yes | Needs headset testing | VR4ALL copies shaders and settings with the game. |
 | `f3quest` | Fallout 3 VR (F3Quest) | Official APK and PC Data folder | Yes | Needs headset testing | Choose Download → Fallout3 → Data on first launch. |
+| `fighting-mania-vr` | Fighting Mania VR | Official APK and MAME files | Yes | Needs headset testing | One APK with optional Punch Mania 2 data. |

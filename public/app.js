@@ -323,7 +323,11 @@ function stagedGameFileReady(game, item) {
 function canPrepareWithoutLocalFiles(game) {
   return game.playerInstall === 'official-zip' && game.data.every((item) => item.optional);
 }
+function incompletePair(game, hasFile) {
+  return game.optionalPair?.some(hasFile) && !game.optionalPair.every(hasFile);
+}
 function hasRequiredLocalGameFiles(game) {
+  if (incompletePair(game, id => game.data.some(item => item.id === id && stagedGameFileReady(game, item)))) return false;
   return game.data.filter((item) => !item.optional).every((item) => stagedGameFileReady(game, item))
     && (!game.requireOneOf?.length || game.requireOneOf.some((id) => game.data.some((item) => item.id === id && stagedGameFileReady(game, item))));
 }
@@ -1021,7 +1025,7 @@ function romRequirementHelp(game, item) {
         ? `VR4ALL checks ${requirement.chips.length} required ROM chip${requirement.chips.length === 1 ? '' : 's'}; the port checks remaining files.`
         : `VR4ALL checks ${requirement.chips.length} ROM chips and archive integrity before install.`
       : 'VR4ALL checks ZIP format; the port checks its MAME revision after transfer.';
-    return `<p class="field-help"><strong>Required ROM set:</strong> ${escapeHtml(requirement.set)} · ${escapeHtml(requirement.revision)}. ${check}</p>${copy}`;
+    return `<p class="field-help"><strong>${item.optional ? 'Optional' : 'Required'} ROM set:</strong> ${escapeHtml(requirement.set)} · ${escapeHtml(requirement.revision)}. ${check}</p>${copy}`;
   }
   const warning = game.console === 'Arcade' && item.kind === 'file' && item.extensions?.includes('.zip') && !item.optional
     ? '<p class="field-help">VR4ALL currently checks archive format only; confirm the required revision on the creator page.</p>'
@@ -1298,6 +1302,7 @@ function bulkCandidate(match) {
   if (state.bulkMode === 'new' && device || state.bulkMode === 'update' && !device) return { game, hidden: true, reason: '' };
   if (game.support?.supported === false) return { game, reason: game.support.reason };
   if (state.bulkMode === 'update' && versionStatus(game) !== 'status-update') return { game, reason: 'No confirmed APK update for this port' };
+  if (state.bulkMode === 'new' && incompletePair(game, id => Boolean(match.files?.[id]))) return { game, reason: 'Add both Punch Mania 2 files or leave both empty' };
   if (game.personalBuild) {
     const inputs = match.buildInputs || {};
     if (!inputs.gamePackage) return { game, reason: `Add ${game.personalBuild.gameLabel || 'the original game files'} on this game's card` };

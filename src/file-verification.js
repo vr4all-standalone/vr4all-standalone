@@ -59,7 +59,8 @@ async function verifyArcadeRomSet(item, file) {
   const entries = await inspectRomArchive(file);
   for (const [index, chip] of requirement.chips.entries()) {
     const candidates = entries.filter((entry) => !chip.name || path.posix.basename(entry.name).toLowerCase() === chip.name.toLowerCase());
-    const match = candidates.find((entry) => entry.size === chip.size && entry.crc === chip.crc);
+    const match = candidates.find((entry) => entry.size === chip.size &&
+      (entry.crc === chip.crc || (chip.legacyCrc && entry.crc === chip.legacyCrc)));
     if (!match) {
       const detail = chip.name || `ROM chip ${index + 1}`;
       throw new Error(`${requirement.set} ${requirement.revision} requires ${detail} (size ${chip.size}, CRC ${chip.crc}); the selected archive has a different or missing revision`);
@@ -128,11 +129,20 @@ async function verifyGameFile(game, item, file) {
     if (!length || bytes.length < length || bytes.readUInt32BE(8) !== length || (await fs.stat(file)).size <= length) throw new Error(`${requirement.set} needs a complete supported CHD header`);
     const shaOffset = version === 3 ? 80 : version === 4 ? 48 : 84;
     const expected = version === 3 ? requirement.discRawSha1 : requirement.discSha1;
-    if (!expected || bytes.toString('hex', shaOffset, shaOffset + 20) !== expected) throw new Error(`${requirement.set} does not match the required ${requirement.revision} revision`);
-    if (version === 5 && requirement.checkRawSha1 && bytes.toString('hex', 64, 84) !== requirement.discRawSha1) throw new Error(`${requirement.set} does not match the required ${requirement.revision} raw disc hash`);
-    if (requirement.logicalBytes && bytes.readBigUInt64BE(version < 5 ? 28 : 32) !== BigInt(requirement.logicalBytes)) throw new Error(`${requirement.set} has the wrong disc size for ${requirement.revision}`);
+    const actual = bytes.toString('hex', shaOffset, shaOffset + 20);
     const parentOffset = version === 3 ? 100 : version === 4 ? 68 : 104;
     if (bytes.subarray(parentOffset, parentOffset + 20).some((byte) => byte !== 0)) throw new Error(`${requirement.set} needs a standalone CHD without a parent`);
+    if (!expected || actual !== expected) {
+      // Fighting Mania can verify the extracted data even if the CHD was re-packed.
+      // Reject known swapped discs before trying that fallback.
+      if (requirement.allowRepacked && path.basename(file).toLowerCase() === requirement.set &&
+          !game.data.some(other => other.romRequirement?.discSha1 === actual)) {
+        return { level: 'format', message: 'CHD header differs from MAME. The game will check the disc contents on first launch.' };
+      }
+      throw new Error(`${requirement.set} does not match the required ${requirement.revision} revision`);
+    }
+    if (version === 5 && requirement.checkRawSha1 && bytes.toString('hex', 64, 84) !== requirement.discRawSha1) throw new Error(`${requirement.set} does not match the required ${requirement.revision} raw disc hash`);
+    if (requirement.logicalBytes && bytes.readBigUInt64BE(version < 5 ? 28 : 32) !== BigInt(requirement.logicalBytes)) throw new Error(`${requirement.set} has the wrong disc size for ${requirement.revision}`);
     return { level: 'disc-header', message: `${requirement.set} ${requirement.revision}: CHD identity header matches; the port checks the complete disc on launch` };
   }
   if (game.id === 'max-payne-nightmare-vr' || game.id === 'max-payne-mpvr') {

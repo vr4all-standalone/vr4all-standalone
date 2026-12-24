@@ -47,6 +47,19 @@ function appHarness() {
   return { context, game, elements, listeners, requests };
 }
 
+test('Fighting Mania labels the sequel as optional and waits for both files when adding it', () => {
+  const { context } = appHarness();
+  context.port = getCatalog().find(item => item.id === 'fighting-mania-vr');
+  const evaluate = source => vm.runInContext(source, context);
+  assert.match(evaluate("romRequirementHelp(port, port.data.find(item => item.id === 'punch'))"), /Optional ROM set:.*pnchmn2/);
+  evaluate("state.inputs[port.id] = state.staged[port.id] = {game:'fghtmn.zip',bios:'sys573.zip',disc:'918xxb02.chd'}");
+  assert.equal(evaluate('hasRequiredLocalGameFiles(port)'), true);
+  evaluate("state.inputs[port.id].punch = 'pnchmn2.zip'");
+  assert.equal(evaluate('hasRequiredLocalGameFiles(port)'), false);
+  evaluate("state.inputs[port.id].punchDisc = 'a09jaa02.chd'");
+  assert.equal(evaluate('hasRequiredLocalGameFiles(port)'), true);
+});
+
 test('Quest 2 RDR confirmation stays local to the displayed headset and does not carry to another device', async () => {
   const { context, elements, requests } = appHarness();
   context.port = getCatalog().find((item) => item.id === 'rdr1-vr');
@@ -963,7 +976,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 20), ['f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 21), ['fighting-mania-vr', 'f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

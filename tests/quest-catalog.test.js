@@ -5,12 +5,15 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 216);
-  assert.equal(cards.filter(c => c.updates.length).length, 179);
+  assert.equal(cards.length, 217);
+  assert.equal(cards.filter(c => c.updates.length).length, 180);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 191);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 192);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
+  assert.equal(byId('fighting-mania-vr').install, undefined);
+  assert.equal(byId('fighting-mania-vr').updates[0].pkg, 'com.corriedivitt.fightingmaniavr');
+  assert.equal(byId('fighting-mania-vr').updates[0].code, 40);
   assert.equal(byId('f3quest').install, undefined);
   assert.equal(byId('f3quest').updates[0].pkg, 'io.f3quest');
   assert.match(byId('f3quest').updates[0].url, /Trastorillo\/F3Quest\/releases\/download\/v0.5\/F3quest\.apk$/);

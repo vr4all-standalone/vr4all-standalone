@@ -361,6 +361,15 @@
     "published": "2026-11-14T08:48:55Z",
     "tag": "v0.3.8-beta"
   },
+  "fighting-mania-vr": {
+    "pkg": "com.corriedivitt.fightingmaniavr",
+    "url": "https://github.com/CorrieDivitt/Fighting-Mania-VR/releases/download/v0.40/FightingManiaVR-v0.40-Quest.apk",
+    "sha": "a9c088c467208e29098ac43092e2599cdeaf7f280c41e772d377fd2f9b5c7410",
+    "bytes": 35833370,
+    "code": 40,
+    "published": "2026-12-22T20:30:10Z",
+    "tag": "v0.40"
+  },
   "flatout-2-vr": {
     "pkg": "io.github.flatout2.quest",
     "url": "https://github.com/zobnin/flatout2-vr/releases/download/v0.3.0/FlatOut2-VR-v0.3.0-arm64-v8a.apk",

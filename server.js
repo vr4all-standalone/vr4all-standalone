@@ -12,7 +12,7 @@ const { runLunacid } = require('./src/lunacid-runner');
 const { runAlienIsolation } = require('./src/alien-isolation-runner');
 const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
-const { buildInstallPlan, safeDestination, questModel } = require('./src/core');
+const { buildInstallPlan, safeDestination, questModel, checkOptionalPair } = require('./src/core');
 const { createAdb } = require('./src/adb');
 const { readDeviceStorage } = require('./src/device-storage');
 const questApp = require('./src/quest-app');
@@ -621,6 +621,7 @@ function createApp(options = {}) {
     } finally { for (const directory of prepared.directories) await removeConversionDirectory(directory); }
   }
   async function checkFiles(game, files, reuseExistingData = false, tempDirectories = []) {
+    checkOptionalPair(game, files);
     const directoryEntries = {};
     if (game.requireOneOf?.length && !reuseExistingData && !game.requireOneOf.some((id) => files?.[id])) throw new Error(`Select one of ${game.requireOneOf.map((id) => game.data.find((item) => item.id === id)?.label || id).join(' or ')}`);
     for (const item of game.data) {

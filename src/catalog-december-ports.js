@@ -1,6 +1,7 @@
 const { quakeUnleashedApkSource, quakeUnleashedRemoteRoot } = require('./quake-unleashed-data');
 
 const galateaReleases = 'galateainteractive/Diorama-MR-Mods-Releases';
+const maniaImport = '/sdcard/Android/data/com.corriedivitt.fightingmaniavr/files/import/';
 const deadSpaceFolders = [
   'audiostreams', 'frontend', 'frontend_global_assets', 'global_assets', 'loading_screen', 'text', 'text_assets',
   'ch01_flt', 'ch02_med', 'ch03_eng', 'ch04_brg', 'ch05_med', 'ch06_hyd',
@@ -12,6 +13,29 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
   'intro.avi', 'intro.bik', 'logo1.avi', 'logo1.bik', 'logo2.avi', 'logo2.bik', 'Logo3.bik'];
 
 const decemberPorts = [
+  {
+    id: 'fighting-mania-vr', title: 'Fighting Mania VR', gameName: 'Fighting Mania + Punch Mania 2',
+    series: 'CorrieDivitt', category: 'Arcade', color: '#ed543a',
+    description: 'Punch the six swinging pads in Fighting Mania: Fist of the North Star using controllers or hand tracking on Quest 2, Pro, 3 or 3S. Add the optional Japanese sequel in the same app.',
+    projectUrl: 'https://github.com/CorrieDivitt/Fighting-Mania-VR',
+    source: { repo: 'CorrieDivitt/Fighting-Mania-VR', assetPattern: '^FightingManiaVR-v[0-9]+(?:\\.[0-9]+)*-Quest\\.apk$' },
+    verifyApkHash: true,
+    optionalPair: ['punch', 'punchDisc'],
+    data: [
+      { id: 'game', kind: 'file', label: 'Fighting Mania cartridge (fghtmn.zip)', extensions: ['.zip'],
+        destination: maniaImport + 'fghtmn.zip', note: 'English EAA set with gq918eaa.u1 and gq918eaa.u6.' },
+      { id: 'bios', kind: 'file', label: 'System 573 BIOS (sys573.zip)', extensions: ['.zip'],
+        destination: maniaImport + 'sys573.zip', note: 'Both games share this BIOS. Keep 700b01.22g and h8b01.bin in the ZIP.' },
+      { id: 'disc', kind: 'file', label: 'Fighting Mania disc (918xxb02.chd)', extensions: ['.chd'],
+        destination: maniaImport + '918xxb02.chd', note: 'Select the install disc from your fghtmn folder.' },
+      { id: 'punch', kind: 'file', optional: true, label: 'Punch Mania 2 cartridge (pnchmn2.zip)', extensions: ['.zip'],
+        destination: maniaImport + 'pnchmn2.zip', note: 'For the sequel, add both this ZIP and a09jaa02.chd.' },
+      { id: 'punchDisc', kind: 'file', optional: true, label: 'Punch Mania 2 disc (a09jaa02.chd)', extensions: ['.chd'],
+        destination: maniaImport + 'a09jaa02.chd', note: 'Select the Japanese install disc from your pnchmn2 folder.' },
+    ],
+    guidance: 'Add the three Fighting Mania files from your MAME collection. Leave both Punch Mania 2 fields empty to install just the first game.',
+    afterInstall: 'Open Fighting Mania VR under Unknown Sources. The game checks and imports your files on first launch. Switch games from the GAME page of the pause menu.',
+  },
   {
     id: 'f3quest', title: 'Fallout 3 VR (F3Quest)', gameName: 'Fallout 3',
     series: 'Trastorillo', category: 'PC', color: '#b6df87',
@@ -424,6 +448,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'fighting-mania-vr': ['Arcade', 'Fighting'],
   'f3quest': ['PC', 'RPG'],
   'dead-space-vr': ['PC', 'Horror'],
   'slime-rancher-vr': ['PC', 'Simulation'],
