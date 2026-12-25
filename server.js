@@ -15,6 +15,7 @@ const { migrateStandaloneSettings } = require('./src/standalone-settings-migrati
 const { buildInstallPlan, safeDestination, questModel, checkOptionalPair } = require('./src/core');
 const { createAdb } = require('./src/adb');
 const { readDeviceStorage } = require('./src/device-storage');
+const gta4 = require('./src/gta4');
 const questApp = require('./src/quest-app');
 const { measureInstallInputs, downloadBytes } = require('./src/install-size');
 const { inspectDevice, packages } = require('./src/device-library');
@@ -248,7 +249,7 @@ function createApp(options = {}) {
   function catalog() { return [...getCatalog(), ...(settings.customGames || [])]; }
   function gameById(id) { return catalog().find((game) => game.id === id); }
   function requireSupported(game) { const support = platformSupport(game, options.platform, { arch: options.arch, findWine: options.findWine }); if (!support.supported) throw new Error(support.reason); }
-  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
+  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr', 'gta4-quest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
   function saveSettings() {
     if (!settingsPath) return Promise.resolve();
     const contents = JSON.stringify(settings, null, 2);
@@ -691,6 +692,8 @@ function createApp(options = {}) {
         return;
       }
       let apkPath = input.apkPath;
+      const gtaInstall = game.id === 'gta4-quest' && !input.reuseExistingData;
+      if (gtaInstall) await gta4.checkSpace(adb, input.serial, game.data);
       let deadSpaceBundle;
       let companionApkPath = null;
       const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
@@ -732,6 +735,7 @@ function createApp(options = {}) {
         job.companionRelease = { tag: companion.tag, url: companion.url, assetName: companion.assetName };
       }
       const installedPackageId = await inspectApk(apkPath, adb.getPath?.() || settings.adbPath);
+      if (game.id === 'gta4-quest' && !installedPackageId) throw new Error('Could not verify the GTA IV Quest APK package.');
       if (packages[game.id] && (installedPackageId || game.buildApkOnWindows || game.id === 'open-ac' || game.interactiveBuild || game.source?.provider === 'pinned' || ['simpsons-hit-run-diorama-mr', 'wario-land-4-vr'].includes(game.id)) && installedPackageId !== packages[game.id]) throw new Error(`APK belongs to ${installedPackageId || 'an unverified package'}, not ${game.title} (${packages[game.id]})`);
       if (game.id === '0ad-vr' && !input.reuseExistingData) {
         zeroAdData = await prepareZeroAdData(releases, job.release?.tag, buildWorkRoot(), log);
@@ -762,6 +766,7 @@ function createApp(options = {}) {
         log(`${step.label}...`);
         const result = await adb.run(step.args, (line) => { const trimmed = line.trim(); if (trimmed && !trimmed.includes('%')) log(trimmed.slice(0, 350)); });
         if (result && !job.log.at(-1)?.includes(result.slice(0, 40))) log(result.slice(0, 350));
+        if (gtaInstall && step.args[2] === 'install') await gta4.prepareImport(adb, input.serial);
         if (step.label === 'Initialize AvP game folder') await new Promise((resolve) => setTimeout(resolve, 1500));
         const item = game.data.find((entry) => step.label === `Copy ${entry.id}` && entry.kind === 'file');
         if (item || game.id === 'quake-vr-unleashed' && step.args[2] === 'push') {
@@ -769,6 +774,13 @@ function createApp(options = {}) {
           log(`Verified ${item?.label || item?.id || path.basename(step.args.at(-2))} on the headset (${verified.bytes} bytes).`);
         }
       }
+      if (game.id === 'gta4-quest' && input.startGtaBoost === true) {
+        try {
+          await gta4.startBoost(adb, input.serial);
+          log('GTA IV performance helper is running until the next headset restart.');
+        } catch (error) { log('Optional performance helper unavailable. ' + error.message); }
+      }
+      if (gtaInstall) await gta4.unpack(adb, input.serial, game.data, log);
       if (game.id === 'dead-space-vr') {
         await transferDeadSpace(adb, input.serial, deadSpaceBundle, input.files?.game, game.data[0], log);
       }
@@ -1456,6 +1468,19 @@ function createApp(options = {}) {
         try { return json(res, 200, { adbPath: adb.getPath?.() || settings.adbPath || null, devices: (await adb.listDevices()).filter(isHeadsetListing) }); }
         catch (error) { return json(res, 200, { adbPath: null, devices: [], error: error.message }); }
       }
+      if (url.pathname === '/api/gta4-boost' && req.method === 'POST') {
+        const { serial } = await body(req);
+        if (typeof serial !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(serial)
+            || !(await adb.listDevices()).some(d => d.serial === serial && d.state === 'device')) return json(res, 400, { error: 'Choose an authorized Quest 3 or 3S.' });
+        if (busySerials.has(serial)) return json(res, 409, { error: 'Wait for the current headset operation to finish.' });
+        busySerials.add(serial);
+        try {
+          await gta4.checkModel(adb, serial);
+          if (!await gta4.isInstalled(adb, serial)) throw new Error('Finish installing GTA IV first.');
+          await gta4.startBoost(adb, serial);
+          return json(res, 200, { started: true });
+        } finally { busySerials.delete(serial); }
+      }
       if (url.pathname === '/api/battlefront-log' && req.method === 'POST') {
         const { serial } = await body(req);
         if (typeof serial !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(serial)
@@ -1783,6 +1808,10 @@ function createApp(options = {}) {
           const known = { [game.id]: settings.installed?.[input.serial]?.[game.id]?.packageId };
           const deviceLibrary = await inspectDevice(adb, input.serial, [game], known);
           input.reuseExistingData = Boolean(deviceLibrary[game.id] && (deviceLibrary[game.id].dataReady || game.reuseInstalledData));
+          if (game.id === 'gta4-quest') {
+            await gta4.checkModel(adb, input.serial);
+            if (input.reuseExistingData) input.files = {};
+          }
           for (const item of game.data) if (input.files?.[item.id]) input.files[item.id] = await rememberInput(game, item.id, input.files[item.id]);
           input.originalFiles = { ...input.files };
           input.tempDirectories = [];

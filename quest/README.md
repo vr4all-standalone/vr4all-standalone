@@ -2,6 +2,8 @@
 
 Install games and update standalone Quest ports from a headset window. This early build targets Quest 3. Please report the headset model, port, release tag and exact message if an install fails.
 
+**Grand Theft Auto IV** requires an initial desktop install with your original Xbox 360 USA disc image and Title Update 8. You can update the APK on the headset afterwards. Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest
+
 ## Getting started
 
 Use **Install VR4ALL on headset** in the VR4ALL desktop app or sideload the signed `VR4ALL-Quest.apk`. Open **VR4ALL** in **Unknown Sources**. Keep the app open during downloads and approve installation prompts from Quest.
@@ -13,7 +15,7 @@ Use **Install VR4ALL on headset** in the VR4ALL desktop app or sideload the sign
 - **Install games → Needs PC** lists the desktop setup routes. A few of these also have a phone option.
 - **Update all** becomes available after the startup scan. You can also update a single game. VR4ALL processes one APK at a time, including installed companion apps. A shared package is checked once. You may be asked to allow installs from VR4ALL in the headset settings.
 
-The catalog has 180 cards with a Quest update route and 37 that need a PC for updates. Fighting Mania VR and its optional sequel Punch Mania 2 share one app. Install your MAME files from desktop, then update the APK directly from your headset. Fallout 3 (F3Quest) needs the desktop app for the first data transfer and supports APK updates on Quest afterwards. Dead Space (2008) uses desktop installation and updates so the shaders and settings match the APK. The Amazing Spider-Man 2 installs directly on Quest. Slime Rancher needs the desktop app for its initial game files and supports Quest updates afterwards. Screamer 2 needs the desktop app for installs and updates. Alien: Isolation VR appears under **Needs PC**. Its initial build requires Windows, the Steam game and a USB-connected Quest 3. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
+The catalog has 181 cards with a Quest update route and 37 that need a PC for updates. Fighting Mania VR and its optional sequel Punch Mania 2 share one app. Install your MAME files from desktop, then update the APK directly from your headset. Fallout 3 (F3Quest) needs the desktop app for the first data transfer and supports APK updates on Quest afterwards. Dead Space (2008) uses desktop installation and updates so the shaders and settings match the APK. The Amazing Spider-Man 2 installs directly on Quest. Slime Rancher needs the desktop app for its initial game files and supports Quest updates afterwards. Screamer 2 needs the desktop app for installs and updates. Alien: Isolation VR appears under **Needs PC**. Its initial build requires Windows, the Steam game and a USB-connected Quest 3. The installer checks installed apps against the creators’ public releases. It checks download hashes and package identity and leaves game data alone. If an update requires new game files, a rebuilt APK or a different signing key, use VR4ALL on desktop.
 
 ## Install from phone · Experimental
 

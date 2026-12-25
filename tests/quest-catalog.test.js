@@ -5,10 +5,10 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 217);
-  assert.equal(cards.filter(c => c.updates.length).length, 180);
+  assert.equal(cards.length, 218);
+  assert.equal(cards.filter(c => c.updates.length).length, 181);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 192);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 193);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
   assert.equal(byId('fighting-mania-vr').install, undefined);

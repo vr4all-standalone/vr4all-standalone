@@ -65,7 +65,7 @@ if (window.vr4allDesktop?.onAppUpdateProgress) {
 
 function sourceFor(game) {
   if (game.support?.localApkOnly) return null;
-  if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr'].includes(game.id)) return game.source;
+  if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr', 'gta4-quest'].includes(game.id)) return game.source;
   return state.sources[game.id] || game.source;
 }
 function honeydewSource(source) { return ['project-honeydew', 'project-honeydew-2'].includes(source?.provider); }
@@ -727,7 +727,8 @@ function renderInstallSpace() {
   const varies = game.playerInstall || game.headsetDownload || game.patchSource || game.id === '0ad-vr';
   const storage = storageSerial === state.selectedSerial && selectedStorage;
   const parts = [];
-  if (build) parts.push('Size depends on the build');
+  if (game.id === 'gta4-quest' && !installed?.dataReady) parts.push('17 GB free needed for setup · about 9 GB installed');
+  else if (build) parts.push('Size depends on the build');
   else if (needed && !measured) parts.push('Calculating size…');
   else if (archive) {
     parts.push(download ? installSizeLabel(download) + ' download' : 'Download size unknown');
@@ -1087,7 +1088,7 @@ function standardInstallHtml(game, source, mode, values) {
     ${game.id === 'dead-space-vr' ? '<p class="guide-note">The official GitHub ZIP includes the required APK, shaders and settings. VR4ALL installs them together.</p>' : game.interactiveBuild ? '<p class="field-help">Choose your personal Lunacid APK and OBB from the same build. Building from Steam is available on Windows and Mac.</p>' : game.buildApkOnWindows ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Open QuestGP on GitHub ↗</a></p>${source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">Build from GitHub</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : '<p class="guide-note">Build the APK with the creator’s Windows compiler, then select it below.</p>'}` : game.buildFromSource ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'source' ? 'active' : ''}" data-mode="source">Build in VR4ALL</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div><p class="field-help"><a href="${escapeHtml(game.setupUrl)}" target="_blank" rel="noopener noreferrer">Creator’s Quest project ↗</a></p>` : game.playerInstall ? `<p class="guide-note">${escapeHtml(game.playerInstallDescription) || (game.playerInstall === 'beef-raider' ? 'VR4ALL installs the official Quest APK for the demo. For the full game, use the Beef Raider Extraction Tool on Windows or provide the extracted folder. Launch the app once before transferring game data.' : `VR4ALL downloads ${['road-rash', 'harry-potter'].includes(game.playerInstall) ? 'the official player installer ZIP' : game.playerInstall === 'jkxr' ? 'both official Quest APKs' : game.playerInstall === 'official-zip' ? 'the official Quest player ZIP' : 'the official Quest APK'} and prepares your owned game files.`)}</p>` : source ? `<div class="source-toggle"><button type="button" class="source-choice ${mode === 'github' ? 'active' : ''}" data-mode="github">${game.communityDownload ? 'Community APK' : source.provider === 'pinned' ? `Verified ${releaseProviderName(source)} build` : honeydewSource(source) ? 'Latest from creator' : `Latest on ${releaseProviderName(source)}`}</button><button type="button" class="source-choice ${mode === 'local' ? 'active' : ''}" data-mode="local">Local APK</button></div>` : `<div class="guide-note"><strong>Manual creator APK.</strong> Drop the creator’s Quest APK below. VR4ALL saves the file location and installs it with your game files.</div>`}
     <div id="releaseCard" class="release-card" ${!source || mode === 'local' && !game.manualRelease ? 'hidden' : ''}></div>
     ${game.playerInstall ? '' : `<div id="localApkGroup" ${mode !== 'local' ? 'hidden' : ''}><label class="field-label" for="apkPath">Quest APK or archive on your computer</label><div class="input-row"><input id="apkPath" class="text-input" value="${escapeHtml(values.apkPath || '')}" placeholder="${escapeHtml(typeof navigator !== 'undefined' && !/Win/i.test(navigator.platform) ? '/home/you/Games/Port.apk' : 'C:\\Games\\Port.apk')}"><button type="button" class="small-button browse-btn" data-picker="file" data-target="apkPath">Browse</button></div><div class="drop-zone apk-drop-zone" data-apk="true">Drop APK, ZIP, 7z, or RAR for ${escapeHtml(game.title)} here</div><p id="apkCheck" class="file-check ${state.apkChecks[game.id]?.startsWith('Rejected:') ? 'error' : ''}">${escapeHtml(state.apkChecks[game.id] || '')}</p>${game.projectUrl && !game.interactiveBuild ? `<p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.manualBuild ? game.buildApkOnWindows ? 'Open the official compiler release' : 'Open the project on GitHub' : source ? 'Open the official project release' : 'Open creator download'} ↗</a> — ${source || game.manualBuild ? 'use a local copy if you already have the APK.' : 'download the creator APK once, then VR4ALL remembers its path for future installs.'}</p>` : ''}</div>`}
-    ${source && !source.provider && !game.buildApkOnWindows && game.id !== 'dead-space-vr' ? '<div style="margin-top:11px"><button type="button" id="editSourceButton" class="inline-link">Edit GitHub source</button></div>' : ''}
+    ${source && !source.provider && !game.buildApkOnWindows && !['dead-space-vr', 'gta4-quest'].includes(game.id) ? '<div style="margin-top:11px"><button type="button" id="editSourceButton" class="inline-link">Edit GitHub source</button></div>' : ''}
     <div class="detail-divider"></div><div class="detail-step"><span class="step-number">2</span> ${game.data.length ? 'Add your game files' : 'Review game data'}</div>
     ${game.data.length ? '<p id="existingFilesNote" class="existing-files-note"></p>' : ''}
     ${game.playerInstall === 'jkxr' ? `<label class="field-label" for="jediGameSelect">Your Jedi game</label><select id="jediGameSelect" class="text-input"><option value="jk2" ${values.jediGame === 'jk3' ? '' : 'selected'}>Jedi Outcast</option><option value="jk3" ${values.jediGame === 'jk3' ? 'selected' : ''}>Jedi Academy</option></select>` : ''}
@@ -1096,6 +1097,11 @@ function standardInstallHtml(game, source, mode, values) {
     ${game.playerInstall === 'beef-raider' && typeof navigator !== 'undefined' && /Win/i.test(navigator.platform) ? '<label class="field-help"><input id="extractBeefRaider" type="checkbox"> Run the official Beef Raider Extraction Tool for my PC game. Select the game, extract files and audio, then close the tool to let VR4ALL transfer them.</label>' : ''}
     <div class="detail-divider"></div><div class="detail-step"><span class="step-number">3</span> Install to your Quest</div><p class="after-note">${escapeHtml(game.afterInstall || 'Open the game under Unknown Sources after installing.')}</p>
     ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>` : game.support?.experimental ? `<div class="guide-note">${escapeHtml(game.support.note)}</div>` : ''}
+    ${game.id === 'gta4-quest' ? `<p class="field-help">Based on GTA IV VR for Quest by Yevhen Dubrovskyi - <a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">${escapeHtml(game.projectUrl)}</a></p>
+      <p class="field-help">The creator’s optional performance helper adjusts CPU and GPU levels during play. It stops when you restart your Quest.</p>
+      ${state.deviceLibrary[state.selectedSerial]?.[game.id]?.dataReady
+        ? '<button type="button" class="outline-button" id="gtaBoostButton">Start performance helper</button>'
+        : '<label class="field-help"><input id="gtaBoostConsent" type="checkbox"> Start performance helper during installation</label>'}` : ''}
     ${game.communityDownload && mode === 'github' ? '<label class="field-help"><input id="communityConsent" type="checkbox"> I trust this community APK and want to install it.</label>' : ''}
     ${game.buildApkOnWindows && mode === 'github' ? '<label class="field-help"><input id="questGpSdkConsent" type="checkbox"> I accept the <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK licenses</a> if the compiler needs to install build tools.</label>' : ''}
     <button type="button" id="installButton" class="primary-button install-button" ${game.support?.supported === false ? 'disabled' : ''}>${game.playerInstall ? 'Prepare & install' : mode === 'source' || mode === 'github' && game.buildApkOnWindows ? 'Build and install' : mode === 'github' ? 'Download & install' : 'Install port'} <span>→</span></button><p id="installSpace" class="install-space" role="status" title="Estimated from the APK and selected files. Android may need extra space to install or unpack the game."></p><div id="jobContainer"></div>`;
@@ -1115,7 +1121,7 @@ function renderReleaseCard() {
   if (!release) { card.textContent = `Checking ${releaseProviderName(source)} releases…`; return; }
   const checked = release.checkedAt ? new Date(release.checkedAt).toLocaleString() : 'this session';
   const published = release.publishedAt ? new Date(release.publishedAt).toLocaleDateString() : 'date unknown';
-  card.innerHTML = `<strong>${escapeHtml(release.title || release.tag)}</strong>${escapeHtml(release.assetName)}<br>${release.stale ? 'Cached release; source could not be refreshed' : game.releaseKind === 'patch' ? 'Verified supported xdelta patch' : game.id === 'bioshock-vr' ? 'Official Windows Quest installer EXE' : game.sourceArchive === 'single-apk' ? 'Official Quest ZIP containing one APK' : game.manualRelease || game.releaseKind === 'installer' ? game.buildApkOnWindows ? 'Official Quest compiler ZIP' : 'Latest official Quest installer ZIP' : source.provider === 'pinned' ? 'Quest APK' : 'Latest matching Quest APK'} from ${escapeHtml(source.provider === 'pinned' ? `${releaseProviderName(source)} (SHA-256 verified)` : honeydewSource(source) ? 'projecthoneydew.com (SHA-256 verified)' : source.repo)}${release.prerelease ? ' · prerelease' : ''}<br>${release.publishedAt ? `Published ${escapeHtml(published)} · ` : ''}Checked ${escapeHtml(checked)}<br><a href="${escapeHtml(release.url)}" target="_blank" rel="noopener noreferrer">View release ↗</a>`;
+  card.innerHTML = `<strong>${escapeHtml(release.title || release.tag)}</strong>${escapeHtml(release.assetName)}<br>${release.stale ? 'Cached release; source could not be refreshed' : game.releaseKind === 'patch' ? 'Verified supported xdelta patch' : game.id === 'bioshock-vr' ? 'Official Windows Quest installer EXE' : game.id === 'gta4-quest' ? 'Official VR Mods Hub package with the Quest APK' : game.sourceArchive === 'single-apk' ? 'Official Quest ZIP containing one APK' : game.manualRelease || game.releaseKind === 'installer' ? game.buildApkOnWindows ? 'Official Quest compiler ZIP' : 'Latest official Quest installer ZIP' : source.provider === 'pinned' ? 'Quest APK' : 'Latest matching Quest APK'} from ${escapeHtml(source.provider === 'pinned' ? `${releaseProviderName(source)} (SHA-256 verified)` : honeydewSource(source) ? 'projecthoneydew.com (SHA-256 verified)' : source.repo)}${release.prerelease ? ' · prerelease' : ''}<br>${release.publishedAt ? `Published ${escapeHtml(published)} · ` : ''}Checked ${escapeHtml(checked)}<br><a href="${escapeHtml(release.url)}" target="_blank" rel="noopener noreferrer">View release ↗</a>`;
 }
 
 function renderJob() {
@@ -1884,7 +1890,8 @@ async function install() {
   setActivity('submit', `Preparing ${game.title} installation…`);
   updateInstallEnabled();
   try {
-    const result = await api('/api/install', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, apkMode: mode, apkPath: values.apkPath, files, acceptCommunityDownload: game.communityDownload && $('#communityConsent')?.checked === true, acceptBuildTools: mode === 'interactive' && $('#buildToolsConsent')?.checked === true, acceptSdkLicenses: game.buildApkOnWindows && $('#questGpSdkConsent')?.checked === true }) });
+    const startGtaBoost = game.id === 'gta4-quest' && $('#gtaBoostConsent')?.checked === true;
+    const result = await api('/api/install', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: state.selectedSerial, apkMode: mode, apkPath: values.apkPath, files, startGtaBoost, acceptCommunityDownload: game.communityDownload && $('#communityConsent')?.checked === true, acceptBuildTools: mode === 'interactive' && $('#buildToolsConsent')?.checked === true, acceptSdkLicenses: game.buildApkOnWindows && $('#questGpSdkConsent')?.checked === true }) });
     state.jobs.unshift(result.job);
     state.jobFiles[result.job.id] = { ...files };
     if (state.bulkApks[game.id] === values.apkPath) state.jobApks[result.job.id] = values.apkPath;
@@ -2353,6 +2360,18 @@ document.addEventListener('click', async (event) => {
   const buildBrowse = event.target.closest('.build-browse-btn');
   if (buildBrowse) { browse(buildBrowse.dataset.buildKind, buildBrowse.dataset.buildTarget === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'); return; }
   if (event.target.closest('#installButton')) { install(); return; }
+  const boost = event.target.closest('#gtaBoostButton');
+  if (boost && state.selectedId === 'gta4-quest' && !boost.disabled) {
+    const serial = state.selectedSerial;
+    boost.disabled = true;
+    boost.textContent = 'Starting helper…';
+    try {
+      await api('/api/gta4-boost', { method: 'POST', body: JSON.stringify({ serial }) });
+      if (serial === state.selectedSerial) toast('GTA IV performance helper started. It will stop on headset restart.');
+    } catch (error) { toast(error.message, true); }
+    finally { boost.disabled = false; boost.textContent = 'Start performance helper'; }
+    return;
+  }
   if (event.target.closest('#battlefrontLogButton')) { await showBattlefrontLog(); return; }
   if (event.target.closest('#battlefrontCopy')) { await copyBattlefrontLog(false); return; }
   if (event.target.closest('#battlefrontDiscordCopy')) { await copyBattlefrontLog(true); return; }

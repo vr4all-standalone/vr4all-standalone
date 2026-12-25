@@ -277,3 +277,5 @@ These images identify the ports and original games. Rights remain with their res
 - Dead Space VR uses [EA's Steam header for the original 2008 game](https://store.steampowered.com/app/17470/Dead_Space_2008/) and [chortdev's standalone Quest footage](https://www.youtube.com/watch?v=H0Q_jVT0o5A).
 - F3Quest uses [the original Fallout 3 Steam header](https://store.steampowered.com/app/22300/Fallout_3/) and [GOG’s PC game trailer](https://www.youtube.com/watch?v=KP3HIdf6hiI) as related footage.
 - Fighting Mania VR uses the thumbnail and video from [IIDXBoss’s Fighting Mania and Punch Mania 2 release demonstration](https://www.youtube.com/watch?v=QOS53YqZ5rw).
+
+- Grand Theft Auto IV uses the preview thumbnail from [NotAGameAddict’s standalone gameplay video](https://www.youtube.com/watch?v=ON6y1nEdI7c). Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest

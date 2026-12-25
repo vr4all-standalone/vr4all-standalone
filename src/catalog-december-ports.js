@@ -14,6 +14,28 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'gta4-quest', title: 'Grand Theft Auto IV VR', gameName: 'Grand Theft Auto IV',
+    series: 'Yevhen Dubrovskyi', category: 'Xbox 360', color: '#a7b9cc',
+    description: 'Play GTA IV (GTA 4) in standalone VR on Quest 3 or 3S, with hand aiming and first-person driving. This alpha needs two Touch controllers.',
+    projectUrl: 'https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest',
+    source: { repo: 'dubrovskiy-yevhen-stakelogic/gta4-quest', assetPattern: '^VRMods-gta4-quest-[0-9]+(?:\\.[0-9]+)+\\.vrmod$' },
+    sourceArchive: 'single-apk',
+    data: [
+      { id: 'update', kind: 'file', label: 'Title Update 8 (0.0.8.5)', extensions: ['.0000000000205'],
+        destination: '/sdcard/Android/data/io.github.gta4.quest/files/install/TU_1A581VI_000000K000000.0000000000205',
+        bytes: 3715072, sha256: 'b5d5ae820a7461db10048e44d6723fd4e4566b042932bedf60db2855bee95be4',
+        copyRequirement: 'GTA IV Xbox 360 USA Title Update 8 0.0.8.5 media ID 6AC07221 TU_1A581VI_000000K000000.0000000000205',
+        note: 'Use the single USA update package TU_1A581VI_000000K000000.0000000000205 for media ID 6AC07221.' },
+      { id: 'disc', kind: 'file', label: 'GTA IV Xbox 360 USA disc image', extensions: ['.iso'],
+        destination: '/sdcard/Android/data/io.github.gta4.quest/files/install/disc.iso',
+        bytes: 7835492352, sha256: '9b44b402dae25079766427ae8d5a810f7853c15b916fd8e43f860917d8e35b86',
+        copyRequirement: 'Grand Theft Auto IV Xbox 360 USA original disc ISO media ID 6AC07221 (7,835,492,352 bytes)',
+        note: 'Use the original USA Xbox 360 ISO (7.8 GB). PC, Complete Edition and Episodes from Liberty City are incompatible.' },
+    ],
+    guidance: 'Allow 17 GB free on the headset. Keep it awake and connected during extraction. The game releases about 8 GB of temporary space when finished. Updates keep your saves and installed data.',
+    afterInstall: 'The first install starts the game to unpack your files. After a headset restart, reconnect and use Start performance helper on this card for smoother play.',
+  },
+  {
     id: 'fighting-mania-vr', title: 'Fighting Mania VR', gameName: 'Fighting Mania + Punch Mania 2',
     series: 'CorrieDivitt', category: 'Arcade', color: '#ed543a',
     description: 'Punch the six swinging pads in Fighting Mania: Fist of the North Star using controllers or hand tracking on Quest 2, Pro, 3 or 3S. Add the optional Japanese sequel in the same app.',
@@ -448,6 +470,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'gta4-quest': ['Xbox 360', 'Adventure'],
   'fighting-mania-vr': ['Arcade', 'Fighting'],
   'f3quest': ['PC', 'RPG'],
   'dead-space-vr': ['PC', 'Horror'],

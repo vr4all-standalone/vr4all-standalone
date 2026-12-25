@@ -6,6 +6,7 @@ const lock = require('./catalog-lock.json');
 const { packages } = require('../src/device-library');
 
 const zipPatterns = {
+  'gta4-quest': 'gta4-quest-[0-9.]+\\.apk',
   'descent12-vr': '(?:.*/)?files/DescentVR\\.apk',
   'animal-crossing-vr': '(?:.*/)?AnimalCrossing-Quest/AnimalCrossing-Quest\\.apk',
   'gothic2-vr': '(?:.*/)?Quest/Gothic-II-VR-[0-9.]+\\.apk',
@@ -40,8 +41,9 @@ function route(g, companion = false) {
       !new RegExp(src.assetPattern || '\\.apk$', 'i').test(decodeURIComponent(asset.url.split('/').pop()))) {
     throw new Error('Review Quest download for ' + id);
   }
-  const zip = asset.url.endsWith('.zip') ? (zipPatterns[g.id] || (g.sourceArchive === 'single-apk' && '.+\\.apk')) : undefined;
-  if (asset.url.endsWith('.zip') && !zip) throw new Error('Missing ZIP recipe ' + id);
+  const archive = /\.(zip|vrmod)$/.test(asset.url);
+  const zip = archive ? (zipPatterns[g.id] || (g.sourceArchive === 'single-apk' && '.+\\.apk')) : undefined;
+  if (archive && !zip) throw new Error('Missing ZIP recipe ' + id);
   return { id, ...asset, provider, repo:src.repo, pattern:src.assetPattern, release:src.releasePattern, zip,
     companion, label:companion ? 'Companion' : g.portLabel || g.title };
 }

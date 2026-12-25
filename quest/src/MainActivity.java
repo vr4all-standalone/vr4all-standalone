@@ -203,6 +203,8 @@ public final class MainActivity extends Activity {
                 boolean present=has(c);
                 String detail=pc?(c.optJSONArray("updates").length()==0 ? "Needs PC for installs and updates" :
                     "Set up on PC first · Quest updates supported"):c.optString("note");
+                if(c.optString("id").equals("gta4-quest"))
+                    detail+="\nBased on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest";
                 if(pc&&(c.optString("id").equals("max-payne-nightmare-vr")||c.optString("id").equals("crazy-taxi-vr")))
                     detail="Also available from phone · Experimental";
                 LinearLayout row=item(c.optString("name"),detail,pc?MUTED:BLUE);

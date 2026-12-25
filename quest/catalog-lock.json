@@ -471,6 +471,17 @@
     "published": "2026-12-16T08:19:36Z",
     "tag": "v1.2.0"
   },
+  "gta4-quest": {
+    "pkg": "io.github.gta4.quest",
+    "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest/releases/download/v0.1.1/VRMods-gta4-quest-0.1.1.vrmod",
+    "sha": "12074fbc82ca3818fa5aebdb238b704ea7b2d2646b48a2c5a6ec1df275fd6da1",
+    "bytes": 47446674,
+    "apkSha": "c71768cba55cda820c9d699612cee87a150cb7cc9d0a13981081c721e380d09a",
+    "apkBytes": 48221136,
+    "code": 2,
+    "published": "2026-12-25T05:15:49Z",
+    "tag": "v0.1.1"
+  },
   "gt3-revisited": {
     "pkg": "org.gt3revisited.gt3r",
     "url": "https://github.com/matt-pulsipher/GT3-revisited/releases/download/v0.9.7/gt3r-quest.apk",

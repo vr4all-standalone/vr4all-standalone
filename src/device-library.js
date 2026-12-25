@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'gta4-quest': 'io.github.gta4.quest',
   'fighting-mania-vr': 'com.corriedivitt.fightingmaniavr',
   'f3quest': 'io.f3quest',
   'dead-space-vr': 'com.ds1vr.xr',
@@ -274,6 +275,7 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'gta4-quest') return require('./gta4').isInstalled(adb, serial);
     if (game.id === 'fighting-mania-vr') {
       const dir = path.dirname(game.data[0].destination);
       const names = await list(dir);

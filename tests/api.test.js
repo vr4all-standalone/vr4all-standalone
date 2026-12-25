@@ -571,6 +571,39 @@ test('Descent 3 one-click setup uses owned folder and cached official APK', asyn
   } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true }); }
 });
 
+test('GTA IV on Quest 3S updates the APK without transferring saved file paths or launching the game', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-gta4-api-'));
+  const apkPath = path.join(root, 'gta4-quest-0.1.1.apk');
+  await fs.writeFile(apkPath, 'sample');
+  const pkg = 'io.github.gta4.quest';
+  const calls = [];
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'), inspectApkPackage: async () => pkg,
+    adb: {
+      listDevices: async () => [{ serial:'TEST', model:'Quest 3S', state:'device' }],
+      run: async args => {
+        calls.push(args);
+        if (args.includes('packages')) return 'package:' + pkg;
+        if (args.includes('dumpsys')) return 'versionName=0.1.0';
+        if (args.at(-1).includes('default.xex')) return 'ready';
+        if (args.at(-1).includes('ro.product.model')) return 'Quest 3S';
+        return 'Success';
+      }
+    }
+  });
+  t.after(async () => { app.server.close(); await fs.rm(root, {recursive:true,force:true}); });
+  const result = await request(app, 'POST', '/api/install', { gameId:'gta4-quest', serial:'TEST', apkMode:'local', apkPath,
+    files:{disc:'removed.iso', update:'missing.0000000000205'} });
+  assert.equal(result.status, 202, JSON.stringify(result.body));
+  let job = result.body.job;
+  for (let n=0; n<100 && ['running','queued'].includes(job.status); n++) {
+    await new Promise(resolve => setTimeout(resolve, 15));
+    job = (await request(app,'GET','/api/jobs/'+job.id)).body.job;
+  }
+  assert.equal(job.status, 'success', job.error);
+  assert.equal(calls.filter(c => c[2] === 'install' && c[3] === '-r').length, 1);
+  assert.equal(calls.some(c => c[2] === 'push' || /am start|from-pc/.test(c.at(-1))), false);
+});
+
 test('JKXR one-click setup installs both official APKs with owned Jedi data', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-jkxr-api-'));
   const gamePath = path.join(root, 'Jedi Outcast', 'GameData', 'base');

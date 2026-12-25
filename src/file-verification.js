@@ -76,6 +76,14 @@ async function verifyGameFile(game, item, file) {
   if (item.kind !== 'file') throw new Error('Choose a regular game file');
   const extension = path.extname(file).toLowerCase();
   if (!item.extensions?.map((value) => value.toLowerCase()).includes(extension)) throw new Error(`${item.label} must be ${item.extensions.join(', ')}`);
+  if (item.sha256) {
+    if (!/^[a-f0-9]{64}$/i.test(item.sha256)) throw new Error('Invalid expected file SHA-256');
+    if (item.bytes && (await fs.stat(file)).size !== item.bytes) throw new Error(item.label + ' must be ' + item.bytes + ' bytes. ' + (item.note || ''));
+    const hash = crypto.createHash('sha256');
+    for await (const chunk of require('node:fs').createReadStream(file)) hash.update(chunk);
+    if (hash.digest('hex') !== item.sha256.toLowerCase()) throw new Error(item.label + ' SHA-256 mismatch. ' + (item.note || ''));
+    return { level: 'hash', message: item.label + ' matches the creator’s SHA-256' };
+  }
   if (item.sha1) {
     if (!/^[a-f0-9]{40}$/i.test(item.sha1)) throw new Error('Invalid expected ROM SHA-1');
     if (item.bytes && (await fs.stat(file)).size !== item.bytes) throw new Error(`${item.label} must be ${item.bytes} bytes`);

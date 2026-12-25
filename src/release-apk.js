@@ -14,6 +14,15 @@ async function prepareReleaseApk(game, releases, release, onProgress = () => {},
     return { path: path.join(unpacked.path, 'DeadSpaceVR.apk'), directory: unpacked.directory, bundle: unpacked.path };
   }
   if (game.sourceArchive === 'single-apk') {
+    // The GTA IV Hub package is a ZIP containing the creator's signed APK.
+    // Preserve the URL and digest. Only the local cache name needs a ZIP suffix.
+    if (game.id === 'gta4-quest') {
+      if (!new RegExp(game.source.assetPattern).test(release.assetName) ||
+          !/^sha256:[a-f0-9]{64}$/i.test(release.digest || '') ||
+          release.downloadUrl !== 'https://github.com/' + game.source.repo + '/releases/download/' + release.tag + '/' + release.assetName ||
+          !/^v?[0-9]+(?:\.[0-9]+)+$/.test(release.tag)) throw new Error('Expected a verified GTA IV VR release from Yevhen Dubrovskyi.');
+      release = { ...release, assetName: release.assetName + '.zip' };
+    }
     if (!/\.zip$/i.test(release.assetName || '')) throw new Error('The creator release is not a Quest ZIP');
     const archive = await releases.downloadPackage(release, onProgress);
     const extracted = await extract(apkInput, archive);
