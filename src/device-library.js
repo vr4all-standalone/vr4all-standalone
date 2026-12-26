@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'racerquest': 'com.benhacks.racerquest',
   'gta4-quest': 'io.github.gta4.quest',
   'fighting-mania-vr': 'com.corriedivitt.fightingmaniavr',
   'f3quest': 'io.f3quest',

@@ -425,7 +425,12 @@ function createApp(options = {}) {
     }
     const extensions = (item.extensions || []).map((extension) => extension.toLowerCase());
     if (extensions.includes('.zip')) extensions.push('.7z', '.rar');
-    if (acceptsZipContents(item) && stat.isDirectory()) return Boolean((await fs.readdir(local).catch(() => [])).length);
+    if (acceptsZipContents(item) && stat.isDirectory()) {
+      const entries = await fs.readdir(local, { withFileTypes: true }).catch(() => []);
+      if (game.id === 'racerquest') return entries.some(e => e.isFile() && e.name.toLowerCase() === 'swep1rcr.exe')
+        && entries.some(e => e.isDirectory() && e.name.toLowerCase() === 'data');
+      return entries.length > 0;
+    }
     return stat.isFile() && stat.size > 0 && extensions.includes(path.extname(local).toLowerCase());
   }
   function json(res, status, value) { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(value)); }
@@ -447,9 +452,9 @@ function createApp(options = {}) {
     const cached = folder ? null : convertedArchives.get(cacheKey);
     if (cached && (await fs.stat(cached.path).catch(() => null))?.isFile()) return cached;
     const converted = folder
-      ? await packageDirectoryToZip(local, path.basename(item.destination || `${item.id}.zip`, '.zip'))
+      ? await packageDirectoryToZip(local, path.basename(item.destination || `${item.id}.zip`, '.zip'), { maxEntries: item.maxArchiveEntries })
       : wrappedZip ? await extractSingleFileArchive({ ...item, archiveMember: nestedName }, local)
-      : await convertArchiveToZip(local);
+      : await convertArchiveToZip(local, { maxEntries: item.maxArchiveEntries });
     conversionDirectories.add(converted.directory);
     const result = { path: converted.path, converted: true, originalExtension: converted.originalExtension || path.extname(local), folder, unwrapped: Boolean(wrappedZip), directory: converted.directory };
     if (!folder) convertedArchives.set(cacheKey, result);
@@ -1651,7 +1656,7 @@ function createApp(options = {}) {
         bulkSessions.delete(input.session);
         try {
           if (session.bytes > 8 * 1024 ** 3) throw new Error('Dropped game files exceed the 8 GB conversion limit');
-          const packaged = await packageDirectoryToZip(session.root, path.basename(item.destination || `${item.id}.zip`, '.zip'));
+          const packaged = await packageDirectoryToZip(session.root, path.basename(item.destination || `${item.id}.zip`, '.zip'), { maxEntries: item.maxArchiveEntries });
           conversionDirectories.add(packaged.directory);
           let verification;
           try { verification = await verifyGameFile(game, item, packaged.path); }

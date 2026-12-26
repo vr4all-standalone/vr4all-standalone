@@ -139,6 +139,10 @@ function buildInstallPlan(game, input) {
           steps.push({ label: `Copy ${item.id}/${entry}`, args: [...prefix, 'push', path.join(source, entry), destination] });
         }
       }
+    } else if (game.id === 'racerquest') {
+      // RacerQuest scans Downloads for ZIPs. Expose the file only after runJob verifies the push.
+      steps.push({ label: `Copy ${item.id}`, args: [...prefix, 'push', source, destination + '.part'] });
+      steps.push({ label: 'Finish RacerQuest transfer', args: [...prefix, 'shell', 'mv', destination + '.part', destination] });
     } else {
       steps.push({ label: `Copy ${item.id}`, args: [...prefix, 'push', source, destination] });
     }

@@ -471,6 +471,15 @@
     "published": "2026-12-16T08:19:36Z",
     "tag": "v1.2.0"
   },
+  "racerquest": {
+    "pkg": "com.benhacks.racerquest",
+    "url": "https://github.com/benneh/RacerQuest/releases/download/v1.0.0/RacerQuest-v1.0.0.apk",
+    "sha": "cf3a334783d57e1c2286ba8b49764cc174d7d9e39a5f9a4966f36ea5f238c83e",
+    "bytes": 4310173,
+    "code": 206,
+    "published": "2026-12-24T12:07:42Z",
+    "tag": "v1.0.0"
+  },
   "gta4-quest": {
     "pkg": "io.github.gta4.quest",
     "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest/releases/download/v0.1.1/VRMods-gta4-quest-0.1.1.vrmod",

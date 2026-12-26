@@ -279,3 +279,5 @@ These images identify the ports and original games. Rights remain with their res
 - Fighting Mania VR uses the thumbnail and video from [IIDXBoss’s Fighting Mania and Punch Mania 2 release demonstration](https://www.youtube.com/watch?v=QOS53YqZ5rw).
 
 - Grand Theft Auto IV uses the preview thumbnail from [NotAGameAddict’s standalone gameplay video](https://www.youtube.com/watch?v=ON6y1nEdI7c). Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest
+
+- Star Wars Episode I: Racer uses [benneh’s RacerQuest banner](https://github.com/benneh/RacerQuest/blob/v1.0.0/android/res/drawable-xxhdpi/app_banner.png) and [official release trailer](https://www.youtube.com/watch?v=RgsW4BEd8dY).

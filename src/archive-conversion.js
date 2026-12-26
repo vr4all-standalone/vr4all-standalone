@@ -91,11 +91,11 @@ function parseListing(listing, allowedEntries = maxEntries) {
   return { summary: { files, unpackedBytes: Number(total) }, entries: entries.map((entry) => ({ name: entry.Path.replace(/\\/g, '/').replace(/\/$/, ''), directory: entry.Folder === '+' || /^D/.test(entry.Attributes || ''), size: Number(entry.Size), crc: (entry.CRC || '').toLowerCase() })) };
 }
 
-function inspectListing(listing) { return parseListing(listing).summary; }
+function inspectListing(listing, allowedEntries) { return parseListing(listing, allowedEntries).summary; }
 
-async function inspectRomArchive(source) {
+async function inspectRomArchive(source, allowedEntries) {
   const { stdout } = await runSevenZip(await sevenZipPath(), ['l', '-slt', '-p-', source]);
-  return parseListing(stdout).entries.filter((entry) => !entry.directory);
+  return parseListing(stdout, allowedEntries).entries.filter((entry) => !entry.directory);
 }
 
 async function testRomArchive(source) {
@@ -271,8 +271,8 @@ async function inspectDirectory(source, options = {}) {
   return { files, unpackedBytes: Number(total), topLevel };
 }
 
-async function packageDirectoryToZip(source, name = path.basename(source)) {
-  const { topLevel, ...summary } = await inspectDirectory(source);
+async function packageDirectoryToZip(source, name = path.basename(source), options = {}) {
+  const { topLevel, ...summary } = await inspectDirectory(source, options);
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-convert-'));
   const safeName = path.basename(name).replace(/[^A-Za-z0-9._ ()-]/g, '_').replace(/\.zip$/i, '') || 'game';
   const zipPath = path.join(directory, `${safeName}.zip`);
@@ -307,7 +307,7 @@ async function convertArchiveToZip(source, options = {}) {
   if (stat.size > Number(maxUnpackedBytes)) throw new Error('Archive exceeds the 8 GB conversion limit');
   const binary = await sevenZipPath();
   const { stdout } = await runSevenZip(binary, ['l', '-slt', '-p-', source]);
-  const summary = inspectListing(stdout);
+  const summary = inspectListing(stdout, options.maxEntries);
   const tempRoot = options.tempRoot || os.tmpdir();
   if (!path.isAbsolute(tempRoot)) throw new Error('Archive conversion needs an absolute temporary folder');
   await fs.mkdir(tempRoot, { recursive: true });

@@ -14,6 +14,23 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'racerquest', title: 'Star Wars Episode I: Racer (RacerQuest)', gameName: 'Star Wars Episode I: Racer',
+    series: 'benneh', category: 'PC', color: '#efb940',
+    description: 'Race a podracer in standalone VR on Quest 3. Play Free Play or compete in the single-player tournament.',
+    projectUrl: 'https://github.com/benneh/RacerQuest',
+    source: { repo: 'benneh/RacerQuest', assetPattern: '^RacerQuest-v[0-9]+(?:\\.[0-9]+)+\\.apk$' },
+    reuseInstalledData: true, verifyApkHash: true,
+    data: [{
+      id: 'game', kind: 'file', extensions: ['.zip'], maxArchiveEntries: 20000,
+      gogExeMd5: 'e1fcf50c8de2dbef70e6ad8e09371322',
+      label: 'Installed GOG game folder or archive', destination: '/sdcard/Download/VR4ALL-RacerQuest.zip',
+      copyRequirement: 'Star Wars Episode I: Racer (1999) GOG PC edition — SWEP1RCR.EXE and data folder',
+      note: 'Choose the installed GOG folder containing SWEP1RCR.EXE beside data, or a ZIP, 7z or RAR of that folder. The GOG setup program alone won’t work.',
+    }],
+    guidance: 'VR4ALL checks your GOG files and copies VR4ALL-RacerQuest.zip to Downloads. Leave room for both the ZIP and the imported game.',
+    afterInstall: 'Open RacerQuest and select Set up game from Downloads. Allow file access and return to the game. You can also use Choose game ZIP to select VR4ALL-RacerQuest.zip. After import, APK updates keep your game data.',
+  },
+  {
     id: 'gta4-quest', title: 'Grand Theft Auto IV VR', gameName: 'Grand Theft Auto IV',
     series: 'Yevhen Dubrovskyi', category: 'Xbox 360', color: '#a7b9cc',
     description: 'Play GTA IV (GTA 4) in standalone VR on Quest 3 or 3S, with hand aiming and first-person driving. This alpha needs two Touch controllers.',
@@ -470,6 +487,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'racerquest': ['PC', 'Racing'],
   'gta4-quest': ['Xbox 360', 'Adventure'],
   'fighting-mania-vr': ['Arcade', 'Fighting'],
   'f3quest': ['PC', 'RPG'],

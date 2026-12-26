@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { readManifestPackage } = require('./apk-verification');
-const { inspectRomArchive, testRomArchive } = require('./archive-conversion');
+const { inspectRomArchive, testRomArchive, runSevenZip, sevenZipPath } = require('./archive-conversion');
 
 const pokemonGen1Hashes = new Set([
   'ea9bcae617fdf159b045185467ae58b2e4a48b9a', // Pokémon Red US
@@ -70,6 +70,35 @@ async function verifyArcadeRomSet(item, file) {
   return requirement.partial
     ? { level: 'rom-partial', message: `${requirement.set} ${requirement.revision}: ${requirement.chips.length} required ROM chip${requirement.chips.length === 1 ? '' : 's'} and ZIP payloads verified; other game files, firmware or disc are checked by the port` }
     : { level: 'rom-set', message: `${requirement.set} ${requirement.revision}: ${requirement.chips.length} required ROM chips and ZIP payloads verified` };
+}
+
+// Match RacerQuest v1.0.0's ZipImporter. The executable is a data source, never run.
+async function verifyRacerQuest(file, item) {
+  const entries = await inspectRomArchive(file, item.maxArchiveEntries);
+  const files = new Map(entries.map(entry => [entry.name.toLowerCase(), entry]));
+  const executables = entries.filter(e => path.posix.basename(e.name).toLowerCase() === 'swep1rcr.exe');
+  if (executables.length !== 1) throw new Error('Choose one installed GOG Racer folder containing SWEP1RCR.EXE beside data.');
+  const [exe] = executables;
+  const prefix = exe.name.slice(0, -'swep1rcr.exe'.length).toLowerCase();
+  let total = 0;
+  for (const [name, entry] of files) {
+    total += entry.size;
+    if (entry.size > 256 * 1024 ** 2 || total > 3 * 1024 ** 3) throw new Error('RacerQuest allows 256 MiB per file and 3 GiB total. Choose only the installed GOG game folder.');
+    const dataIndex = ('/' + name).indexOf('/data/');
+    if (dataIndex >= 0 && name.slice(0, dataIndex) !== prefix) throw new Error('RacerQuest needs a single data folder beside SWEP1RCR.EXE.');
+  }
+  const required = ['data/sounds.map', ...['model', 'texture', 'spline', 'sprite'].map(type => 'data/lev01/out_' + type + 'block.bin')];
+  for (const name of required) {
+    if (!(files.get(prefix + name)?.size >= 16)) throw new Error('Missing or incomplete RacerQuest file: ' + name + '. Choose the complete installed GOG folder.');
+  }
+  const { stdout } = await runSevenZip(await sevenZipPath(), ['x', '-so', '-spd', '-p-', file, exe.name], {
+    encoding: 'buffer', maxBuffer: 256 * 1024 ** 2,
+  });
+  if (crypto.createHash('md5').update(stdout).digest('hex') !== item.gogExeMd5) {
+    throw new Error('SWEP1RCR.EXE does not match RacerQuest’s required GOG edition. Choose the unmodified installed GOG PC game.');
+  }
+  await testRomArchive(file);
+  return { level: 'title', message: 'RacerQuest GOG executable, required data files and ZIP integrity checked' };
 }
 
 async function verifyGameFile(game, item, file) {
@@ -236,6 +265,7 @@ async function verifyGameFile(game, item, file) {
   if (extension === '.zip') {
     if (bytes.length < 4 || bytes.toString('hex', 0, 4) !== '504b0304') throw new Error('File is not a readable ZIP archive');
     await verifyZipStructure(file);
+    if (game.id === 'racerquest') return verifyRacerQuest(file, item);
     if (item.romRequirement?.chips?.length) return verifyArcadeRomSet(item, file);
     return { level: 'format', message: 'ZIP structure matches; ROM set contents are not independently verified' };
   }

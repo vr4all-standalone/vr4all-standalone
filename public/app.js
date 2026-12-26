@@ -366,7 +366,7 @@ function versionStatus(game) {
   const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
   const release = state.releases[game.id];
   if (!device) return '';
-  if (!device.dataReady && honeydewSource(game.source)) {
+  if (!device.dataReady && (honeydewSource(game.source) || game.id === 'racerquest')) {
     if (release && !release.stale && release.verifiedSerial === state.selectedSerial && release.installedApkMatchesRelease === false) return 'status-update';
     const installed = parsedVersion(device.versionName);
     const latest = parsedVersion(release?.tag);
@@ -420,6 +420,7 @@ function versionStatus(game) {
 function statusExplanation(game) {
   const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
   if (!device) return state.selectedSerial ? 'This port APK was not found on the selected headset.' : 'Connect and scan a Quest to check this game.';
+  if (!device.dataReady && game.id === 'racerquest') return 'RacerQuest is installed. Only the game can check its private import. If you already imported the GOG files, leave the field blank to update the APK.';
   if (!device.dataReady && game.id === 'redriver-vr-enhanced') return 'REDRIVER is installed. Import both Driver 2 discs in REDRIVER’s disc library on the headset, then rescan your Quest.';
   if (!device.dataReady && game.id === 'borderlands-2-vr-standalone') return 'The Borderlands 2 VR launcher is installed. Transfer your owned Steam VR game folder or choose Download from Steam in the headset launcher, then rescan your Quest.';
   if (!device.dataReady) return game.id === 'lunacid-vr' ? 'Lunacid VR is installed, but its game-data OBB is missing. Choose Build and install again or add your matching local OBB.' : game.id === 'beef-raider-xr' ? 'Beef Raider XR demo is installed. Extract your owned Tomb Raider files with the author’s tool, then transfer its mod folder for the full game.' : game.id === 'halo-ce' ? 'OpenCE is installed, but no complete imported Halo game version is selected. Add your owned Xbox disc image, then import it under Game files & versions in the headset.' : honeydewSource(game.source) && versionStatus(game) === 'status-update' ? 'A newer Honeydew APK is available. Your imported disc data is private to the game, so VR4ALL cannot verify it over USB; updating the APK preserves it.' : game.reuseInstalledData ? 'Port APK found. This port imports its ROM privately, so VR4ALL cannot check the ROM over USB.' : 'Port APK found, but the required game files were not found at the expected location on the headset.';
@@ -503,6 +504,7 @@ function releaseLabel(game, status = cardStatus(game)) {
   const onHeadset = Boolean(state.deviceLibrary[state.selectedSerial]?.[game.id]);
   if (status === 'status-staged') return '<span class="status-pill staged">INSTALL AVAILABLE</span>';
   if (status === 'status-incomplete') return `<span class="status-pill incomplete">${game.reuseInstalledData ? 'ROM UNVERIFIED' : 'GAME FILES MISSING'}</span>`;
+  if (status === 'status-installed' && onHeadset && game.id === 'racerquest' && !state.deviceLibrary[state.selectedSerial]?.[game.id]?.dataReady) return '<span class="status-pill installed">APK INSTALLED</span>';
   if (status === 'status-installed' && onHeadset && game.reuseInstalledData && !state.deviceLibrary[state.selectedSerial]?.[game.id]?.dataReady) return '<span class="status-pill installed">ROM UNVERIFIED</span>';
   if (game.personalBuild) {
     if (status === 'status-current') return '<span class="status-pill current">READY</span>';
