@@ -237,6 +237,11 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `screamer2-vr` | Screamer 2 VR | itch.io APK and game folders | Yes | Needs headset testing | Copy Screamer 2 and optionally Screamer Rally. |
 | `dead-space-vr` | Dead Space VR | GitHub ZIP and original 2008 PC data | Yes | Needs headset testing | VR4ALL copies shaders and settings with the game. |
 | `f3quest` | Fallout 3 VR (F3Quest) | Official APK and PC Data folder | Yes | Needs headset testing | Choose Download → Fallout3 → Data on first launch. |
+| `vampire-survivors-vr` | Vampire Survivors | Android phone and Windows installer | No | Windows only | Laffer’s Pico4 / Quest test build. |
+| `repo-quest-vr` | R.E.P.O. | Steam and RepoQuestBuilder | Apple Silicon | Needs headset testing | Unity sign-in required. |
+| `peak-quest-vr` | PEAK | Steam and PeakQuestBuilder | Apple Silicon | Needs headset testing | Unity sign-in and level transfer required. |
+| `lethal-company-vr` | Lethal Company | Steam and LCQuestBuilder | No | Windows only | Windows builder in v0.1.5. |
+| `swe1r-n64-vr` | Star Wars Episode I: Racer (N64) | Official Quest ZIP and USA cartridge | Yes | Needs headset testing | Separate from the GOG version. |
 | `racerquest` | Star Wars Episode I: Racer | Official APK and GOG game folder or archive | Yes | Needs headset testing | Complete the first import in RacerQuest from Downloads. |
 | `gta4-quest` | GTA IV VR | Official VR Mods Hub archive, Xbox 360 USA ISO and Title Update 8 | Yes | Needs headset testing | Quest 3 and 3S. Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest |
 | `fighting-mania-vr` | Fighting Mania VR | Official APK and MAME files | Yes | Needs headset testing | One APK with optional Punch Mania 2 data. |

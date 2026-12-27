@@ -281,3 +281,9 @@ These images identify the ports and original games. Rights remain with their res
 - Grand Theft Auto IV uses the preview thumbnail from [NotAGameAddict’s standalone gameplay video](https://www.youtube.com/watch?v=ON6y1nEdI7c). Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest
 
 - Star Wars Episode I: Racer uses [benneh’s RacerQuest banner](https://github.com/benneh/RacerQuest/blob/v1.0.0/android/res/drawable-xxhdpi/app_banner.png) and [official release trailer](https://www.youtube.com/watch?v=RgsW4BEd8dY).
+
+- Vampire Survivors uses [Laffer’s promo art](https://github.com/Laffer/VampireSurvivorsVR/blob/main/promo.png) and [NotAGameAddict’s standalone video](https://www.youtube.com/watch?v=oFnF6cb5OK8).
+- R.E.P.O. uses its [Steam header](https://store.steampowered.com/app/3241660/) and [BamBaeYoh’s related VR footage](https://www.youtube.com/watch?v=FXFoHlLpzG0).
+- PEAK uses its [Steam header](https://store.steampowered.com/app/3527290/) and [Quel Tizio In VR’s related footage](https://www.youtube.com/watch?v=MK0ABQ-Y91Q).
+- Lethal Company uses its [Steam header](https://store.steampowered.com/app/1966720/) and [Beardo Benjo’s related VR footage](https://www.youtube.com/watch?v=9INfnXXRasc).
+- Star Wars Episode I: Racer (N64) uses the wide image from [Game Or Die’s Quest release](https://github.com/GameOrDie007/Star-Wars-Episode-I-Racer-N64/releases/tag/v1.0.4) and [NotAGameAddict’s related VR footage](https://www.youtube.com/watch?v=1v9ZTAi4UJY).

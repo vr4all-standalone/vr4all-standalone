@@ -1,0 +1,64 @@
+{
+  "vampire-survivors-vr": {
+    "win32": {
+      "tag": "pico4-test41",
+      "assetName": "VampireSurvivorsVRMod-Pico4-test41.zip",
+      "downloadUrl": "https://github.com/Laffer/VampireSurvivorsVR/releases/download/pico4-test41/VampireSurvivorsVRMod-Pico4-test41.zip",
+      "digest": "sha256:090682591ccd2159cd2d302bd7491ca8994ac928f06782da5bcc1f7d2b6f9769",
+      "size": 87863750,
+      "exe": "VampireSurvivorsVRMod-Setup.exe",
+      "exeSha256": "4c1a081bfe0d2d83760a39171b53b0b2d41508ff9e981142de4c74aba8e664e9"
+    }
+  },
+  "repo-quest-vr": {
+    "win32": {
+      "tag": "v1.5.4",
+      "assetName": "RepoQuestBuilder-1.5.4-win-x64.zip",
+      "downloadUrl": "https://github.com/Dobutsu/repo-quest-vr/releases/download/v1.5.4/RepoQuestBuilder-1.5.4-win-x64.zip",
+      "digest": "sha256:75e96f61717dd20c2ceb2472206ceac77f79bf5a7d4d301f031d173d6db36674",
+      "size": 85984051,
+      "exe": "RepoQuestBuilder.exe",
+      "exeSha256": "dbaa06e82ad33691a40a1f1535b542425f5681e217417974d59f2b792e2dd307"
+    },
+    "darwin": {
+      "tag": "v1.5.4",
+      "assetName": "RepoQuestBuilder-1.5.4-osx-arm64.zip",
+      "downloadUrl": "https://github.com/Dobutsu/repo-quest-vr/releases/download/v1.5.4/RepoQuestBuilder-1.5.4-osx-arm64.zip",
+      "digest": "sha256:483f2c9fdd4a796c1bb647dd1ebcd5056da71915f619dec699a5b3db39b8dc89",
+      "size": 82233527,
+      "exe": "RepoQuestBuilder.app/Contents/MacOS/RepoQuestBuilder",
+      "exeSha256": "f688ab49af73ae8400dddae6d21ff799ece7e9814955b879dab0fb7f0abd9d2e"
+    }
+  },
+  "peak-quest-vr": {
+    "win32": {
+      "tag": "v0.1.5",
+      "assetName": "PeakQuestBuilder-0.1.5-win-x64.zip",
+      "downloadUrl": "https://github.com/Dobutsu/peak-quest-vr/releases/download/v0.1.5/PeakQuestBuilder-0.1.5-win-x64.zip",
+      "digest": "sha256:b94c5872ac79442dfc9a6f14170ac8fb454572e091ed812ad7ac1ae060649ccf",
+      "size": 83377238,
+      "exe": "PeakQuestBuilder.exe",
+      "exeSha256": "b5f99754fbda6245c54bcf5c2fc7e26967b045b9b601828b3a36c150ae8c7140"
+    },
+    "darwin": {
+      "tag": "v0.1.5",
+      "assetName": "PeakQuestBuilder-0.1.5-osx-arm64.zip",
+      "downloadUrl": "https://github.com/Dobutsu/peak-quest-vr/releases/download/v0.1.5/PeakQuestBuilder-0.1.5-osx-arm64.zip",
+      "digest": "sha256:740656ab098dc6b9ead4ada1d88874d19c1d46370d63af13b2b718c6b1ab36c3",
+      "size": 79617408,
+      "exe": "PeakQuestBuilder.app/Contents/MacOS/PeakQuestBuilder",
+      "exeSha256": "4ddda1e861b8b44a49895fd0ef7cf528fb25f507af17d9aae07f68da6c098abc"
+    }
+  },
+  "lethal-company-vr": {
+    "win32": {
+      "tag": "v0.1.5",
+      "assetName": "LCQuestBuilder-0.1.5-win-x64.zip",
+      "downloadUrl": "https://github.com/Dobutsu/lc-quest-vr/releases/download/v0.1.5/LCQuestBuilder-0.1.5-win-x64.zip",
+      "digest": "sha256:a008603bc59737eae08d8a3b2cc4e87b87409d7f9dbbfbfe6a1c5046d0fc0bef",
+      "size": 77961670,
+      "exe": "LCQuestBuilder.exe",
+      "exeSha256": "f3abd2172d0afdf468ff1c720f60be0d28bb2488129ad85219e35b54648911f7"
+    }
+  }
+}

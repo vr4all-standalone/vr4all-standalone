@@ -246,6 +246,7 @@ async function verifyGameFile(game, item, file) {
     const code = normalizeN64(bytes).toString('ascii', 0x3b, 0x3f);
     if (item.n64Sha1) {
       if (!/^[a-f0-9]{40}$/i.test(item.n64Sha1)) throw new Error('Invalid expected N64 ROM SHA-1');
+      if (item.bytes && (await fs.stat(file)).size !== item.bytes) throw new Error(item.label + ' must be ' + item.bytes + ' bytes.');
       const rom = await fs.readFile(file);
       const digest = crypto.createHash('sha1').update(normalizeN64(rom)).digest('hex');
       if (digest !== item.n64Sha1.toLowerCase()) throw new Error(`${item.label} SHA-1 does not match the creator’s required ROM revision`);

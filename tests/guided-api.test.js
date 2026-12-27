@@ -634,6 +634,49 @@ test('JKXR setup passes a ZIP of Jedi game files to the creator installer', { sk
   } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });
 
+test('creator builders require consent and a supported host, then verify the app and all PEAK level bundles', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-creator-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  let installed = '', levels = 0, launches = 0;
+  const options = {
+    settingsPath: path.join(root, 'settings.json'), platform: 'win32',
+    adb: { listDevices: async () => [{ serial: 'QUEST', state: 'device', model: 'Quest 3' }],
+      run: async args => {
+        assert.equal(args[1], 'QUEST');
+        if (args.includes('pm')) return 'package:' + installed;
+        if (args.includes('ls') && args.at(-1) === '/sdcard/Android/data/io.peakvr.quest/files/maps') {
+          return ['.Levels210-239.assetBundle.part', 'levels1-2.assetBundle',
+            ...Array.from({ length: levels }, (_, i) => 'Levels' + i * 30 + '-' + (i * 30 + 29) + '.assetBundle')].join('\n');
+        }
+        return '';
+      } },
+    creatorBuilder: async ({ serial }) => { assert.equal(serial, 'QUEST'); ++launches; },
+  };
+  const app = createApp(options);
+  const post = (payload = {}, instance = app) => request(instance, 'POST', '/api/install',
+    { gameId: 'peak-quest-vr', serial: 'QUEST', apkMode: 'interactive', acceptBuildTools: true, ...payload });
+  assert.equal((await post({ acceptBuildTools: false })).status, 400);
+  for (const apkMode of ['local', 'github', 'source']) assert.equal((await post({ apkMode })).status, 400);
+  for (const platform of ['linux', 'darwin']) {
+    assert.equal((await post({}, createApp({ ...options, platform, arch: 'x64' }))).status, 400);
+  }
+  assert.equal(launches, 0);
+  for (const [gameId, pkg, count, status] of [
+    ['peak-quest-vr', '', 0, 'error'], ['peak-quest-vr', 'io.peakvr.quest', 6, 'error'],
+    ['peak-quest-vr', 'io.peakvr.quest', 7, 'success'], ['repo-quest-vr', 'io.repoxr.quest', 0, 'success'],
+    ['lethal-company-vr', 'io.lcvr.quest', 0, 'success'], ['vampire-survivors-vr', 'com.poncle.vampiresurvivors', 0, 'success'],
+  ]) {
+    installed = pkg;
+    levels = count;
+    const start = await post({ gameId });
+    assert.equal(start.status, 202, start.body.error);
+    const job = await settledJob(app, start.body.job.id);
+    assert.equal(job.status, status, job.error);
+    if (status === 'error') assert.match(job.error, /Could not verify PEAK/);
+  }
+  assert.equal(launches, 6);
+});
+
 test('Alien: Isolation requires consent and verifies the selected Quest package and data before success', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-aivr-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

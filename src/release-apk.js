@@ -4,6 +4,16 @@ const { extractSingleFileArchive, extractDirectoryArchive } = require('./archive
 const apkInput = { kind: 'file', label: 'Quest APK', extensions: ['.apk'], destination: '/sdcard/Download/' };
 
 async function prepareReleaseApk(game, releases, release, onProgress = () => {}, extract = extractSingleFileArchive) {
+  if (game.id === 'swe1r-n64-vr') {
+    if (!new RegExp(game.source.assetPattern, 'i').test(release.assetName) || !/^sha256:[a-f0-9]{64}$/i.test(release.digest || '')) {
+      throw new Error('Expected Game Or Die’s verified N64 Racer Quest ZIP.');
+    }
+    const archive = await releases.downloadPackage(release, onProgress);
+    const unpacked = await extractDirectoryArchive({
+      label: 'SWE1R N64', requiredEntries: ['SWE1R-N64.apk'], requiredPaths: ['gt/tome/tome.txt'], requiredDirectories: ['gt'],
+    }, archive);
+    return { path: path.join(unpacked.path, 'SWE1R-N64.apk'), directory: unpacked.directory, bundle: unpacked.path };
+  }
   if (game.sourceArchive === 'dead-space') {
     if (!/^DeadSpaceVR-\d+(?:\.\d+)+\.zip$/i.test(release.assetName)) throw new Error('Choose the official Dead Space VR ZIP.');
     const archive = await releases.downloadPackage(release, onProgress);

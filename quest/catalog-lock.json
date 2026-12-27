@@ -471,6 +471,15 @@
     "published": "2026-12-16T08:19:36Z",
     "tag": "v1.2.0"
   },
+  "swe1r-n64-vr": {
+    "pkg": "net.gameordie.swe1rn64",
+    "url": "https://github.com/GameOrDie007/Star-Wars-Episode-I-Racer-N64/releases/download/v1.0.4/SWE1R-N64-1.0.4-Quest.zip",
+    "sha": "42afc0efca9829d5f5630eb162f033b7925517d0ad159fc91af9a38016c8a4b9",
+    "bytes": 30732078,
+    "code": 26112515,
+    "published": "2026-11-25T15:40:15Z",
+    "tag": "v1.0.4"
+  },
   "racerquest": {
     "pkg": "com.benhacks.racerquest",
     "url": "https://github.com/benneh/RacerQuest/releases/download/v1.0.0/RacerQuest-v1.0.0.apk",

@@ -5,6 +5,11 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'vampire-survivors-vr': 'com.poncle.vampiresurvivors',
+  'repo-quest-vr': 'io.repoxr.quest',
+  'peak-quest-vr': 'io.peakvr.quest',
+  'lethal-company-vr': 'io.lcvr.quest',
+  'swe1r-n64-vr': 'net.gameordie.swe1rn64',
   'racerquest': 'com.benhacks.racerquest',
   'gta4-quest': 'io.github.gta4.quest',
   'fighting-mania-vr': 'com.corriedivitt.fightingmaniavr',
@@ -276,6 +281,16 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'swe1r-n64-vr') {
+      const names = await list(game.data[0].destination);
+      return names.some(name => /\.(?:z64|n64|v64)$/i.test(name));
+    }
+    if (game.id === 'peak-quest-vr') {
+      const files = await list('/sdcard/Android/data/io.peakvr.quest/files/maps');
+      // PEAK 3.2 ships 208 maps across seven bundles. The builder renames
+      // each .part only after its push finishes. Android paths are case-sensitive.
+      return files.filter(file => /^Levels\d+-\d+\.assetBundle$/.test(file)).length >= 7;
+    }
     if (game.id === 'gta4-quest') return require('./gta4').isInstalled(adb, serial);
     if (game.id === 'fighting-mania-vr') {
       const dir = path.dirname(game.data[0].destination);

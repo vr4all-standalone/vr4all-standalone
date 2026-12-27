@@ -10,6 +10,8 @@ const { getCatalog } = require('./src/catalog');
 const { platformSupport } = require('./src/platform-support');
 const { runLunacid } = require('./src/lunacid-runner');
 const { runAlienIsolation } = require('./src/alien-isolation-runner');
+const { runCreatorBuilder } = require('./src/creator-builder');
+const { ensureRacerFolder, verifyRacerCartridge, copyRacerBook } = require('./src/racer-n64');
 const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
 const { buildInstallPlan, safeDestination, questModel, checkOptionalPair } = require('./src/core');
@@ -481,7 +483,7 @@ function createApp(options = {}) {
     if (item.kind === 'file') {
       if (wrappedGameFile(item, local)) {
         const archive = await inspectSingleFileArchive(item, local);
-        if (item.sha1) {
+        if (item.sha1 || item.n64Sha1) {
           const extracted = await extractSingleFileArchive(item, local);
           try {
             const verification = await verifyGameFile(game, item, extracted.path);
@@ -683,16 +685,19 @@ function createApp(options = {}) {
     try {
       if (input.apkMode === 'interactive') {
         const alien = game.id === 'alien-isolation-vr';
-        const builder = alien ? options.alienIsolationBuilder || runAlienIsolation : options.lunacidBuilder || runLunacid;
-        await builder({ serial: input.serial, platform: options.platform || process.platform,
+        const builder = game.creatorBuilder ? options.creatorBuilder || runCreatorBuilder
+          : alien ? options.alienIsolationBuilder || runAlienIsolation : options.lunacidBuilder || runLunacid;
+        await builder({ game, serial: input.serial, platform: options.platform || process.platform, arch: options.arch,
           adb, releases, workspaceRoot: buildWorkRoot(), onLog: log });
         const device = (await inspectDevice(adb, input.serial, [game]))[game.id];
+        if (game.creatorBuilder && !device?.dataReady) throw new Error('Could not verify ' + game.title +
+          (game.id === 'peak-quest-vr' ? ' and its level files' : '') + ' on the selected Quest. Finish the USB installation in the builder and rescan.');
         if (alien && !device?.dataReady) throw new Error('Could not verify AlienIsolationVR and its game files in Download/AlienIsolation on the selected Quest. Finish the Steam build and USB transfer in the setup window, then scan again.');
         if (!device?.dataReady) throw new Error('Could not verify the Lunacid APK and OBB on the selected Quest. Check the builder window and retry.');
         settings.installed[input.serial] ||= {};
-        settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: alien ? 'AlienIsolationVR' : 'Lunacid_Quest.apk', packageId: packages[game.id] };
+        settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: game.creatorBuilder ? game.title : alien ? 'AlienIsolationVR' : 'Lunacid_Quest.apk', packageId: packages[game.id] };
         await saveSettings();
-        log(alien ? 'Found AlienIsolationVR and its data folder. Open AlienIsolationVR in Unknown Sources.' : 'Verified the Lunacid app and game data on the selected Quest.');
+        log(game.creatorBuilder ? 'Verified ' + game.title + ' on the selected Quest.' : alien ? 'Found AlienIsolationVR and its data folder. Open AlienIsolationVR in Unknown Sources.' : 'Verified the Lunacid app and game data on the selected Quest.');
         finalStatus = 'success';
         return;
       }
@@ -700,6 +705,7 @@ function createApp(options = {}) {
       const gtaInstall = game.id === 'gta4-quest' && !input.reuseExistingData;
       if (gtaInstall) await gta4.checkSpace(adb, input.serial, game.data);
       let deadSpaceBundle;
+      let racerBundle;
       let companionApkPath = null;
       const acTransfers = game.id === 'open-ac' && input.files?.game ? await openAcTransfers(input.files.game) : null;
       if (input.apkMode === 'source') {
@@ -730,6 +736,7 @@ function createApp(options = {}) {
         });
         if (preparedApk.directory) { input.tempDirectories.push(preparedApk.directory); conversionDirectories.add(preparedApk.directory); }
         if (game.id === 'dead-space-vr') deadSpaceBundle = preparedApk.bundle;
+        if (game.id === 'swe1r-n64-vr') racerBundle = preparedApk.bundle;
         apkPath = builtApk ? builtApk.path : await keepDownloadedApk(game, preparedApk.path);
       }
       if (game.companionSource) {
@@ -772,13 +779,18 @@ function createApp(options = {}) {
         const result = await adb.run(step.args, (line) => { const trimmed = line.trim(); if (trimmed && !trimmed.includes('%')) log(trimmed.slice(0, 350)); });
         if (result && !job.log.at(-1)?.includes(result.slice(0, 40))) log(result.slice(0, 350));
         if (gtaInstall && step.args[2] === 'install') await gta4.prepareImport(adb, input.serial);
+        if (game.id === 'swe1r-n64-vr' && step.args[2] === 'install' && (racerBundle || input.files?.rom)) {
+          await ensureRacerFolder(adb, input.serial, log);
+        }
         if (step.label === 'Initialize AvP game folder') await new Promise((resolve) => setTimeout(resolve, 1500));
         const item = game.data.find((entry) => step.label === `Copy ${entry.id}` && entry.kind === 'file');
         if (item || game.id === 'quake-vr-unleashed' && step.args[2] === 'push') {
           const verified = await verifyPushedFile(adb, input.serial, step.args.at(-2), step.args.at(-1));
+          if (game.id === 'swe1r-n64-vr') await verifyRacerCartridge(adb, input.serial, step.args.at(-2), verified.remote);
           log(`Verified ${item?.label || item?.id || path.basename(step.args.at(-2))} on the headset (${verified.bytes} bytes).`);
         }
       }
+      if (racerBundle) await copyRacerBook(adb, input.serial, racerBundle, log);
       if (game.id === 'gta4-quest' && input.startGtaBoost === true) {
         try {
           await gta4.startBoost(adb, input.serial);
@@ -1789,7 +1801,8 @@ function createApp(options = {}) {
         if (game.personalBuild) throw new Error('Use Build and install on this game’s card.');
         if (game.communityDownload && input.apkMode === 'github' && input.acceptCommunityDownload !== true) throw new Error('Confirm the community APK on the game card before downloading.');
         const alien = game.id === 'alien-isolation-vr';
-        const interactive = input.apkMode === 'interactive' && (alien || game.id === 'lunacid-vr') && game.interactiveBuild;
+        const interactive = input.apkMode === 'interactive' && (alien || game.creatorBuilder || game.id === 'lunacid-vr') && game.interactiveBuild;
+        if (game.creatorBuilder && !interactive) throw new Error('Use Build and install on the ' + game.title + ' card.');
         if (alien && !interactive) throw new Error('Use the Alien: Isolation Steam setup on the game card.');
         if (interactive && !alien && !['win32', 'darwin'].includes(options.platform || process.platform)) throw new Error('Choose your personal Lunacid APK and OBB.');
         if (interactive && input.acceptBuildTools !== true) throw new Error('Approve the creator’s build tools before starting ' + game.title + '.');

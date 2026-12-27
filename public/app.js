@@ -1052,16 +1052,21 @@ function buildRequirementCopyText(game) {
 function detailHtml(game) {
   const source = sourceFor(game);
   const values = state.inputs[game.id] || {};
-  if (game.id === 'alien-isolation-vr') {
+  if (game.id === 'alien-isolation-vr' || game.creatorBuilder) {
     state.mode[game.id] = 'interactive';
+    const computers = game.support?.computers || 'Windows';
+    const buildFrom = game.id === 'vampire-survivors-vr' ? 'Android phone' : 'Steam';
+    const consent = game.creatorBuilder
+      ? 'Allow VR4ALL to download, verify and run ' + game.support?.builderName + '. Complete the remaining steps in the creator’s window.'
+      : 'Allow VR4ALL to download and run AMP GameDev’s unsigned Windows installer. VR4ALL checks both the ZIP and setup file against the Beta 2 hashes.';
     return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div>
       <h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>
-      <div class="detail-divider"></div><div class="detail-step">Build from Steam · Windows</div>
+      <div class="detail-divider"></div><div class="detail-step">Build from ${buildFrom} · ${escapeHtml(computers)}</div>
       <p class="field-help">${escapeHtml(game.guidance)}</p>
       <a class="inline-link" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Creator’s release notes ↗</a>
       ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>
-      <button type="button" id="installButton" disabled class="primary-button install-button">Windows required</button>` : `
-      <label class="field-help"><input id="buildToolsConsent" type="checkbox"> Allow VR4ALL to download and run AMP GameDev’s unsigned Windows installer. VR4ALL checks both the ZIP and setup file against the Beta 2 hashes.</label>
+      <button type="button" id="installButton" disabled class="primary-button install-button">${escapeHtml(computers)} required</button>` : `
+      <label class="field-help"><input id="buildToolsConsent" type="checkbox"> ${escapeHtml(consent)}</label>
       <button type="button" id="installButton" class="primary-button install-button">Build and install <span>→</span></button>
       <p id="installSpace" class="install-space" role="status"></p>`}<div id="jobContainer"></div>`;
   }
@@ -1845,7 +1850,7 @@ async function install() {
   const values = state.inputs[game.id] || {};
   const mode = state.mode[game.id];
   if (game.communityDownload && mode === 'github' && !$('#communityConsent')?.checked) return toast('Confirm that you trust this community APK first.', true);
-  if (mode === 'interactive' && !$('#buildToolsConsent')?.checked) return toast(game.id === 'alien-isolation-vr' ? 'Review and approve the creator’s Windows installer first.' : 'Review the build tools and Android SDK terms before starting.', true);
+  if (mode === 'interactive' && !$('#buildToolsConsent')?.checked) return toast(game.creatorBuilder || game.id === 'alien-isolation-vr' ? 'Review and approve the creator’s installer first.' : 'Review the build tools and Android SDK terms before starting.', true);
   if (!state.selectedSerial) return toast('Connect and select an authorized Quest first.', true);
   if (game.playerInstall) {
     const localInput = game.playerInstall === 'road-rash' ? values.discImage : values.gamePath;

@@ -1,4 +1,5 @@
 const { findWineLauncher } = require('./wine');
+const creatorBuilders = require('./creator-builders.json');
 
 // Install flows that shell out to Windows PowerShell kits or Windows-only executables.
 // official-zip: PowerShell installer kit. road-rash / harry-potter: PowerShell installer.
@@ -52,6 +53,15 @@ function needsWindows(game) {
 }
 
 function platformSupport(game, platform = process.platform, host = {}) {
+  if (game.creatorBuilder) {
+    const builds = creatorBuilders[game.id];
+    const asset = builds?.[platform];
+    const computers = builds?.darwin ? 'Windows or an Apple Silicon Mac' : 'Windows';
+    if (!asset || (platform === 'darwin' && (host.arch || process.arch) !== 'arm64')) {
+      return { supported: false, reason: 'The creator’s builder requires ' + computers + '.', computers };
+    }
+    return { supported: true, computers, builderTag: asset.tag, builderName: asset.assetName };
+  }
   if (game.id === 'alien-isolation-vr') return platform === 'win32' ? { supported: true }
     : { supported: false, reason: 'Alien: Isolation requires the creator’s Windows installer and your installed Steam copy. Open this card on Windows.' };
   if (game.interactiveBuild) return { supported: true, localApkOnly: !['win32', 'darwin'].includes(platform) };
