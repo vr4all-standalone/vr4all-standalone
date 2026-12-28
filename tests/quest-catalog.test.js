@@ -5,7 +5,7 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 225);
+  assert.equal(cards.length, 226);
   assert.equal(cards.filter(c => c.updates.length).length, 183);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
   assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 195);

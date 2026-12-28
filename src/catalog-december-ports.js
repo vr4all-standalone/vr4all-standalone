@@ -14,6 +14,17 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'viisports-resort', title: 'ViiSports Resort', gameName: 'Wii Sports Resort',
+    series: 'meponderR', category: 'Wii', color: '#5cc4ea',
+    description: 'Play Wii Sports Resort in first-person VR on a standalone Quest. This single-player beta was tested by the creator on Quest 3. Some sports have performance and comfort issues.',
+    projectUrl: 'https://github.com/meponderR/ViiSportsResort',
+    interactiveBuild: true, creatorBuilder: true, data: [],
+    buildFrom: 'Wii disc',
+    copyRequirement: 'Wii Sports Resort (PAL, RZTP01, Rev 0) .rvz, .iso or .wbfs + font_western.bin and font_japanese.bin from your Wii',
+    guidance: 'Use 64-bit Windows 10 or 11 with about 10 GB free. Close the game on the Quest. In ViiSports Builder, select Quest on the Build page, choose your disc and add both fonts. Enable Install on the headset and Copy the game data, then press Build. Close the builder when it finishes so VR4ALL can check the install.',
+    afterInstall: 'Open ViiSports Resort under Unknown Sources. Keep the builder folder and your Android signing key for updates. Back up your saves before changing builds.',
+  },
+  {
     id: 'midnight-club-3-remix-vr', title: 'Midnight Club 3: DUB Edition Remix VR', gameName: 'Midnight Club 3: DUB Edition Remix',
     series: 'HavelisCZ', category: 'Xbox', color: '#f0783c',
     description: 'Race through San Diego, Atlanta, Detroit and Tokyo in HavelisCZ’s standalone Quest 3 port.',
@@ -556,6 +567,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'viisports-resort': ['Wii', 'Sports'],
   'midnight-club-3-remix-vr': ['Xbox', 'Racing'],
   'vampire-survivors-vr': ['Android', 'Shooter'],
   'repo-quest-vr': ['PC', 'Horror'],

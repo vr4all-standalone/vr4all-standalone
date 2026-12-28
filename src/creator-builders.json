@@ -1,4 +1,15 @@
 {
+  "viisports-resort": {
+    "win32": {
+      "tag": "v0.1.0",
+      "assetName": "ViiSportsBuilder-0.1.0-win-x64.zip",
+      "downloadUrl": "https://github.com/meponderR/ViiSportsResort/releases/download/v0.1.0/ViiSportsBuilder-0.1.0-win-x64.zip",
+      "digest": "sha256:61c0ff7c9a3e08f6ee9fde49ad2f069e2d36940781172065bae07b7d4a3c84ee",
+      "size": 75433218,
+      "exe": "ViiSportsBuilder/ViiSportsBuilder.exe",
+      "exeSha256": "7420bfc965aa1bbca94b2f80b3868c961ec78fe8ee662024055b6a49d5f8b618"
+    }
+  },
   "vampire-survivors-vr": {
     "win32": {
       "tag": "pico4-test41",

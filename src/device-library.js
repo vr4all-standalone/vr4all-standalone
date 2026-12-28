@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'viisports-resort': 'org.viisports.quest',
   'midnight-club-3-remix-vr': 'com.mcder.HaveliSkywalker',
   'vampire-survivors-vr': 'com.poncle.vampiresurvivors',
   'repo-quest-vr': 'io.repoxr.quest',
@@ -282,6 +283,14 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'viisports-resort') {
+      // ViiSports Builder only renames DATA.new to DATA after it has transferred the disc.
+      const root = '/sdcard/Android/data/org.viisports.quest/files/ViiSportsResort';
+      if (!(await list(root)).includes('Config.toml') || !(await list(root + '/DATA/files/EN/Message')).includes('message.carc')) return false;
+      const dol = await adb.run(['-s', serial, 'shell', 'sha256sum', root + '/DATA/sys/main.dol'], undefined,
+        { timeoutMs: 10000 }).catch(() => '');
+      return dol.split(/\s/)[0] === '855e4ffe4f8d69d172c44b05ec3a4ddb89645bebfadca41c98effab69111d448';
+    }
     if (game.id === 'midnight-club-3-remix-vr') {
       const { filesDir, hasImportedDisc, discPath } = require('./midnight-club-runner');
       const files = await list(filesDir);

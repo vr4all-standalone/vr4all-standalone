@@ -697,6 +697,9 @@ function createApp(options = {}) {
         await builder({ game, serial: input.serial, platform: options.platform || process.platform, arch: options.arch,
           adb, releases, workspaceRoot: buildWorkRoot(), onLog: log });
         const device = (await inspectDevice(adb, input.serial, [game]))[game.id];
+        if (game.id === 'viisports-resort' && !device?.dataReady) {
+          throw new Error('Could not verify ViiSports Resort and its PAL Rev 0 data on the selected Quest. Select Quest in the builder and enable both Install on the headset and Copy the game data before building.');
+        }
         if (game.creatorBuilder && !device?.dataReady) throw new Error('Could not verify ' + game.title +
           (game.id === 'peak-quest-vr' ? ' and its level files' : '') + ' on the selected Quest. Finish the USB installation in the builder and rescan.');
         if (alien && !device?.dataReady) throw new Error('Could not verify AlienIsolationVR and its game files in Download/AlienIsolation on the selected Quest. Finish the Steam build and USB transfer in the setup window, then scan again.');
@@ -705,6 +708,7 @@ function createApp(options = {}) {
         settings.installed[input.serial][game.id] = { at: new Date().toISOString(), apk: game.creatorBuilder ? game.title : alien ? 'AlienIsolationVR' : 'Lunacid_Quest.apk', packageId: packages[game.id] };
         await saveSettings();
         log(game.creatorBuilder ? 'Verified ' + game.title + ' on the selected Quest.' : alien ? 'Found AlienIsolationVR and its data folder. Open AlienIsolationVR in Unknown Sources.' : 'Verified the Lunacid app and game data on the selected Quest.');
+        if (game.id === 'viisports-resort') { job.afterInstall = game.afterInstall; log(game.afterInstall); }
         finalStatus = 'success';
         return;
       }

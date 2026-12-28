@@ -48,6 +48,38 @@ test('misdirected, changed or unverified installer downloads cannot start a buil
   await assert.rejects(prepareBuilder(builders[game.id].win32, __filename, os.tmpdir()), /failed verification/);
 });
 
+test('ViiSports uses the existing verified builder without Steam flags and keeps user backups', async t => {
+  const game = byId('viisports-resort');
+  const card = quest.find(c => c.id === game.id);
+  assert.deepEqual(card.pc, ['org.viisports.quest']);
+  assert.equal(game.console, 'Wii');
+  assert.equal(game.genre, 'Sports');
+  const asset = builders[game.id].win32;
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-resort-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'viisports-resort-' + asset.tag, 'ViiSportsBuilder');
+  const exe = path.join(folder, 'ViiSportsBuilder.exe');
+  await fs.mkdir(path.join(folder, 'kit'), { recursive: true });
+  await fs.writeFile(path.join(folder, '..', '.vr4all-kit'), asset.digest);
+  await fs.writeFile(exe, 'fixture');
+  const keep = path.join(folder, 'save-backups');
+  await fs.mkdir(keep);
+  await fs.writeFile(path.join(keep, 'test.zip'), 'saves');
+  const calls = [];
+  const options = { game, platform: 'win32', workspaceRoot: root, serial: 'Q', onLog() {},
+    adb: { listDevices: async () => [{serial: 'Q', state: 'device'}], run: async args => args.includes('dumpsys') ? 'lastUpdateTime=unchanged' : '' },
+    launch: async (file, args, opts) => { calls.push([file, args, opts.cwd, opts.env.ANDROID_SERIAL]); } };
+  await assert.rejects(runCreatorBuilder(options), /verified release/);
+  assert.equal(calls.length, 0);
+  const original = asset.exeSha256;
+  try {
+    asset.exeSha256 = createHash('sha256').update('fixture').digest('hex');
+    await runCreatorBuilder(options);
+    assert.deepEqual(calls, [[exe, [], folder, 'Q']]);
+    assert.equal(await fs.readFile(path.join(keep, 'test.zip'), 'utf8'), 'saves');
+  } finally { asset.exeSha256 = original; }
+});
+
 test('N64 Racer takes the Quest ZIP and USA cartridge separately from GOG RacerQuest', async t => {
   const game = byId('swe1r-n64-vr');
   const [item] = game.data;

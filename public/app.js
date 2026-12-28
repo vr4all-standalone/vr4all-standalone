@@ -1045,6 +1045,7 @@ function requirementCopyText(game, item) {
 }
 
 function buildRequirementCopyText(game) {
+  if (game.creatorBuilder && game.copyRequirement) return game.copyRequirement;
   const build = game.personalBuild || {};
   if (build.copyRequirement) return build.copyRequirement;
   return [game.gameName || game.title, build.gameLabel || 'Original game files', String(build.gameHint || '').trim()].filter(Boolean).join(' — ');
@@ -1056,14 +1057,16 @@ function detailHtml(game) {
   if (game.id === 'alien-isolation-vr' || game.creatorBuilder) {
     state.mode[game.id] = 'interactive';
     const computers = game.support?.computers || 'Windows';
-    const buildFrom = game.id === 'vampire-survivors-vr' ? 'Android phone' : 'Steam';
+    const buildFrom = game.buildFrom || (game.id === 'vampire-survivors-vr' ? 'Android phone' : 'Steam');
     const consent = game.creatorBuilder
       ? 'Allow VR4ALL to download, verify and run ' + game.support?.builderName + '. Complete the remaining steps in the creator’s window.'
       : 'Allow VR4ALL to download and run AMP GameDev’s unsigned Windows installer. VR4ALL checks both the ZIP and setup file against the Beta 2 hashes.';
     return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div>
       <h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>
-      <div class="detail-divider"></div><div class="detail-step">Build from ${buildFrom} · ${escapeHtml(computers)}</div>
+      <div class="detail-divider"></div><div class="detail-step">Build from ${escapeHtml(buildFrom)} · ${escapeHtml(computers)}</div>
+      ${game.copyRequirement ? `<div class="requirement"><p class="field-help">${escapeHtml(game.copyRequirement)}</p><button type="button" class="copy-requirement" data-copy-build="gamePackage">Copy requirement</button></div>` : ''}
       <p class="field-help">${escapeHtml(game.guidance)}</p>
+      ${game.id === 'viisports-resort' ? '<p class="guide-note">This unsigned beta is AI-generated. The creator reports no human code review. Back up your saves before using it.</p>' : ''}
       <a class="inline-link" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Creator’s release notes ↗</a>
       ${game.support?.supported === false ? `<div class="guide-note">${escapeHtml(game.support.reason)}</div>
       <button type="button" id="installButton" disabled class="primary-button install-button">${escapeHtml(computers)} required</button>` : `

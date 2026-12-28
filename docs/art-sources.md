@@ -288,3 +288,4 @@ These images identify the ports and original games. Rights remain with their res
 - Lethal Company uses its [Steam header](https://store.steampowered.com/app/1966720/) and [Beardo Benjo’s related VR footage](https://www.youtube.com/watch?v=9INfnXXRasc).
 - Star Wars Episode I: Racer (N64) uses the wide image from [Game Or Die’s Quest release](https://github.com/GameOrDie007/Star-Wars-Episode-I-Racer-N64/releases/tag/v1.0.4) and [NotAGameAddict’s related VR footage](https://www.youtube.com/watch?v=1v9ZTAi4UJY).
 - Midnight Club 3: DUB Edition Remix uses the thumbnail and related Quest footage from [NotAGameAddict’s gameplay video](https://www.youtube.com/watch?v=uvmA1ZRidxQ).
+- ViiSports Resort uses the thumbnail and [standalone Quest gameplay preview by NotAGameAddict](https://www.youtube.com/watch?v=eWbK3qAWtzA) of [meponderR’s port](https://github.com/meponderR/ViiSportsResort).

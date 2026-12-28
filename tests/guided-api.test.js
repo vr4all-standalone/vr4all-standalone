@@ -715,6 +715,42 @@ test('creator builders require consent and a supported host, then verify the app
   assert.equal(launches, 6);
 });
 
+test('ViiSports Resort requires the approved builder, Quest package, PAL data and completed transfer', async () => {
+  const gameId = 'viisports-resort';
+  const root = '/sdcard/Android/data/org.viisports.quest/files/ViiSportsResort';
+  let stage = 0;
+  let launches = 0;
+  const options = {
+    platform: 'win32',
+    adb: { listDevices: async () => [{ serial: 'QUEST', state: 'device' }], run: async args => {
+      assert.deepEqual(args.slice(0, 2), ['-s', 'QUEST']);
+      if (args.includes('pm')) return stage ? 'package:org.viisports.quest' : '';
+      if (args.at(-1) === root) return stage === 1 ? 'DATA.new' : 'DATA\nConfig.toml';
+      if (args.at(-1) === root + '/DATA/files/EN/Message') return stage >= 3 ? 'message.carc' : '';
+      if (args.at(-1) === root + '/DATA/sys/main.dol') return stage === 4
+        ? '855e4ffe4f8d69d172c44b05ec3a4ddb89645bebfadca41c98effab69111d448  main.dol' : 'mismatch';
+      return '';
+    } },
+    creatorBuilder: async ({ serial }) => { assert.equal(serial, 'QUEST'); ++launches; },
+  };
+  const app = createApp(options);
+  const start = (extra = {}, instance = app) => request(instance, 'POST', '/api/install',
+    { gameId, apkMode: 'interactive', serial: 'QUEST', acceptBuildTools: true, ...extra });
+  assert.equal((await start({ acceptBuildTools: false })).status, 400);
+  assert.equal((await start({ apkMode: 'github' })).status, 400);
+  assert.equal((await start({}, createApp({ ...options, platform: 'darwin' }))).status, 400);
+  assert.equal(launches, 0);
+  for (stage = 0; stage <= 4; stage++) {
+    const started = await start();
+    assert.equal(started.status, 202, started.body.error);
+    const job = await settledJob(app, started.body.job.id);
+    assert.equal(job.status, stage === 4 ? 'success' : 'error', job.error);
+    if (stage !== 4) assert.match(job.error, /Copy the game data/);
+    else assert.match(job.afterInstall, /Unknown Sources/);
+  }
+  assert.equal(launches, 5);
+});
+
 test('Alien: Isolation requires consent and verifies the selected Quest package and data before success', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-aivr-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
