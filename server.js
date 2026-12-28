@@ -1328,10 +1328,10 @@ function createApp(options = {}) {
         job.stage = 'demo';
         log('Beef Raider XR demo installed. Add extracted game data later to enable the full game.');
       }
-      job.status = 'success';
       settings.installed[input.serial] ||= {};
       settings.installed[input.serial][game.id] = { at: new Date().toISOString(), tag: release.tag };
       await saveSettings();
+      job.status = 'success';
     } catch (error) { job.status = 'error'; job.error = error.message; log(`Error: ${error.message}`); }
     finally {  await rememberFinishedJob(job); }
   }

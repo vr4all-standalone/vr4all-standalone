@@ -367,7 +367,7 @@ test('Vice City accepts a RAR export and remembers the archive while building fr
   } finally { app.server.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });
 
-test('Beef Raider installs the official APK, then copies extracted data after first launch', async () => {
+test('Beef Raider installs the official APK, then copies extracted data after first launch', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-beef-api-'));
   const apk = path.join(root, 'beefraiderxr-1.0.0.apk');
   await fs.writeFile(apk, Buffer.from('PK\u0003\u0004fixture'));
@@ -394,10 +394,25 @@ test('Beef Raider installs the official APK, then copies extracted data after fi
     assert.equal(calls.length, 1);
     assert.equal(calls[0].input.serial, 'Q3A');
     fresh = false;
+    // Poll while the install record is being saved, before the final history write.
+    let activeId;
+    let statusDuringSave;
+    const write = fs.writeFile;
+    t.mock.method(fs, 'writeFile', async (file, contents, ...args) => {
+      if (file === path.join(root, 'settings.json') && activeId && !statusDuringSave) {
+        const data = JSON.parse(contents);
+        if (data.installed?.Q3A?.['beef-raider-xr'] && !data.jobHistory?.some(job => job.id === activeId)) {
+          statusDuringSave = (await request(app, 'GET', '/api/jobs/' + activeId)).body.job.status;
+        }
+      }
+      return write(file, contents, ...args);
+    });
     const second = await request(app, 'POST', '/api/beef-raider-install', { gameId: 'beef-raider-xr', serial: 'Q3A', gamePath: extractedPath });
     assert.equal(second.status, 202, JSON.stringify(second.body));
+    activeId = second.body.job.id;
     const secondJob = await settledJob(app, second.body.job.id);
     assert.equal(secondJob.status, 'success', secondJob.error);
+    assert.equal(statusDuringSave, 'running');
     assert.equal(calls[2].step, 'data');
     assert.equal(calls[2].input.extractedPath, extractedPath);
     assert.equal(await fs.readFile(path.join(calls[2].input.extractedPath, 'DATA', 'owned.dat'), 'utf8'), 'fixture');

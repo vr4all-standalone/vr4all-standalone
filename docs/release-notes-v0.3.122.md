@@ -9,3 +9,5 @@
 Use the Windows build again for updates. Close the game first and leave it installed to preserve saves. VR4ALL Quest lists it under **Needs PC**. The game and creator kit are not bundled with VR4ALL.
 
 The integration was checked with the official archive and simulated transfers. A physical Quest playtest is still needed.
+
+**Beef Raider XR** now waits for the installation record to finish saving before reporting success.
