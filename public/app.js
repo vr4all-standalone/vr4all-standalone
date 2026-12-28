@@ -65,7 +65,7 @@ if (window.vr4allDesktop?.onAppUpdateProgress) {
 
 function sourceFor(game) {
   if (game.support?.localApkOnly) return null;
-  if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'dead-space-vr', 'gta4-quest'].includes(game.id)) return game.source;
+  if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id)) return game.source;
   return state.sources[game.id] || game.source;
 }
 function honeydewSource(source) { return ['project-honeydew', 'project-honeydew-2'].includes(source?.provider); }
@@ -376,7 +376,7 @@ function versionStatus(game) {
   if (game.localPlayerInstall === 'sclerosis') return 'status-current';
   if (game.id === 'fzero-x-virtuavr' && device.packageId === 'dev.gdiffuser.quest') return 'status-current';
   const completed = state.installed?.[state.selectedSerial]?.[game.id];
-  if (game.id === 'ace-combat-zero-vr' || game.id === 'dead-space-vr') {
+  if (['ace-combat-zero-vr', 'dead-space-vr', 'midnight-club-3-remix-vr'].includes(game.id)) {
     if (!release || release.stale || completed?.packageId !== device.packageId || !completed.tag) return 'status-installed';
     return completed.tag === release.tag ? 'status-current' : 'status-update';
   }
@@ -594,7 +594,7 @@ function renderGrid() {
     const profile = cardProfile(game);
     const presentation = cardPresentation(game);
     const requiredFiles = profile.data.filter((item) => !item.optional).length + (profile.requireOneOf?.length ? 1 : 0);
-    const contents = profile.manualBuild ? 'Build or patch required' : isPreviewOnly(profile) ? 'In development' : profile.interactiveBuild && profile.support?.localApkOnly ? 'Personal build' : profile.interactiveBuild ? 'Build and install' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
+    const contents = profile.id === 'midnight-club-3-remix-vr' ? 'Xbox Remix ISO' : profile.manualBuild ? 'Build or patch required' : isPreviewOnly(profile) ? 'In development' : profile.interactiveBuild && profile.support?.localApkOnly ? 'Personal build' : profile.interactiveBuild ? 'Build and install' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
     const variants = portFamily(game).length > 1 ? ` · ${portFamily(game).length} ports` : '';
     const count = state.sortMode === 'downloads' ? githubDownloads(game) : null;
     const downloads = count === null ? '' : `<div class="card-downloads">${count.toLocaleString()} GitHub downloads</div>`;
@@ -730,6 +730,7 @@ function renderInstallSpace() {
   const storage = storageSerial === state.selectedSerial && selectedStorage;
   const parts = [];
   if (game.id === 'gta4-quest' && !installed?.dataReady) parts.push('17 GB free needed for setup · about 9 GB installed');
+  else if (game.id === 'midnight-club-3-remix-vr') parts.push('About 11 GB free needed for setup');
   else if (build) parts.push('Size depends on the build');
   else if (needed && !measured) parts.push('Calculating size…');
   else if (archive) {

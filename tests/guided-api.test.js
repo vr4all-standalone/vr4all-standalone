@@ -31,6 +31,29 @@ async function settledJob(app, id, attempts = 40) {
   throw new Error('Job did not settle');
 }
 
+test('MC3 routes the selected ISO through the Windows personal build queue and rejects a changed kit', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mc3-api-'));
+  const gamePackage = path.join(root, 'Remix.iso');
+  const bytes = Buffer.alloc(0x10020);
+  bytes.write('MICROSOFT*XBOX*MEDIA', 0x10000);
+  await fs.writeFile(gamePackage, bytes);
+  const calls = [];
+  const app = createApp({
+    platform: 'win32', settingsPath: path.join(root, 'settings.json'), builderRoots: { workRoot: root, cacheRoot: root },
+    adb: { listDevices: async () => [{ serial: 'Q3', state: 'device' }], run: async () => { throw new Error('Unexpected transfer'); } },
+    releases: { latest: async source => { calls.push(source.repo); return { tag: 'v1.1.0', digest: 'untrusted' }; } },
+  });
+  t.after(async () => { app.server.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const payload = { serial: 'Q3', gameId: 'midnight-club-3-remix-vr', gamePackage };
+  assert.equal((await request(app, 'POST', '/api/personal-build', { ...payload, gamePackage: root })).status, 400);
+  const started = await request(app, 'POST', '/api/personal-build', payload);
+  assert.equal(started.status, 202, JSON.stringify(started.body));
+  const job = await settledJob(app, started.body.job.id);
+  assert.equal(job.status, 'error');
+  assert.match(job.error, /verify HavelisCZ/);
+  assert.deepEqual(calls, ['HavelisCZ/midnight-club-3-remix-vr']);
+});
+
 for (const gameId of ['stalker-cop-vr', 'mafia-vr']) {
   test(gameId + ' checks PC data and installs through the app on only the selected Quest', async t => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-pc-'));

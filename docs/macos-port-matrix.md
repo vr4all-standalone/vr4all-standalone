@@ -245,3 +245,4 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `racerquest` | Star Wars Episode I: Racer | Official APK and GOG game folder or archive | Yes | Needs headset testing | Complete the first import in RacerQuest from Downloads. |
 | `gta4-quest` | GTA IV VR | Official VR Mods Hub archive, Xbox 360 USA ISO and Title Update 8 | Yes | Needs headset testing | Quest 3 and 3S. Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest |
 | `fighting-mania-vr` | Fighting Mania VR | Official APK and MAME files | Yes | Needs headset testing | One APK with optional Punch Mania 2 data. |
+| `midnight-club-3-remix-vr` | Midnight Club 3: DUB Edition Remix | Original Xbox Remix ISO | No | Windows only | HavelisCZ ships a 64-bit Windows compiler. |

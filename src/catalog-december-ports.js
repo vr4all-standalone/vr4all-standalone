@@ -14,6 +14,24 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'midnight-club-3-remix-vr', title: 'Midnight Club 3: DUB Edition Remix VR', gameName: 'Midnight Club 3: DUB Edition Remix',
+    series: 'HavelisCZ', category: 'Xbox', color: '#f0783c',
+    description: 'Race through San Diego, Atlanta, Detroit and Tokyo in HavelisCZ’s standalone Quest 3 port.',
+    projectUrl: 'https://github.com/HavelisCZ/midnight-club-3-remix-vr',
+    source: { repo: 'HavelisCZ/midnight-club-3-remix-vr', assetPattern: '^MC3-Remix-VR\\.zip$', releasePattern: ' v1\\.1\\.0$' },
+    releaseKind: 'installer',
+    personalBuild: {
+      inputStep: 'Add your original Xbox disc image', fileOnly: true,
+      gameLabel: 'Midnight Club 3: DUB Edition Remix (Xbox) ISO',
+      gameHint: 'Add the original Xbox Remix ISO directly or in ZIP, 7z or RAR. The creator tested the European disc. The US disc is untested. The base DUB Edition and PS2 release are incompatible.',
+      copyRequirement: 'Midnight Club 3: DUB Edition Remix (Xbox, Europe) ISO',
+      processDescription: 'VR4ALL downloads and verifies HavelisCZ’s v1.1.0 kit, runs its Windows builder locally and transfers the app, generated files and disc to the selected Quest.',
+    },
+    data: [],
+    guidance: 'Use 64-bit Windows 10 or 11 with about 20 GB free and a Quest 3 with about 11 GB free. Close the game before building. For updates, build again with your ISO. Keep the game installed to preserve saves.',
+    afterInstall: 'Open MC3 Remix VR under Unknown Sources. On first launch, select MC3-Remix.iso in Download and press Play. Keep the ISO there until import finishes.',
+  },
+  {
     id: 'vampire-survivors-vr', title: 'Vampire Survivors VR', gameName: 'Vampire Survivors',
     series: 'Laffer', category: 'Android', color: '#d34b69',
     description: 'Fight hordes in tabletop, first-person or third-person VR. Laffer’s experimental standalone version uses the Android game.',
@@ -538,6 +556,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'midnight-club-3-remix-vr': ['Xbox', 'Racing'],
   'vampire-survivors-vr': ['Android', 'Shooter'],
   'repo-quest-vr': ['PC', 'Horror'],
   'peak-quest-vr': ['PC', 'Adventure'],

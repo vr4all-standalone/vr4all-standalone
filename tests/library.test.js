@@ -27,9 +27,9 @@ test('PC ports that need original files expose the correct folder inputs', () =>
 
 test('every starter port has a console, genre, and local artwork', () => {
   const games = getCatalog();
-  assert.equal(games.length, 239);
-  assert.equal(games.filter((game) => !game.variantOf).length, 224);
-  assert.equal(new Set(games.filter((game) => !game.variantOf).map((game) => game.art)).size, 223);
+  assert.equal(games.length, 240);
+  assert.equal(games.filter((game) => !game.variantOf).length, 225);
+  assert.equal(new Set(games.filter((game) => !game.variantOf).map((game) => game.art)).size, 224);
   for (const game of games) {
     assert.ok(game.console, `${game.id}: console`);
     assert.ok(game.genre, `${game.id}: genre`);

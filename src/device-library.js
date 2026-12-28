@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'midnight-club-3-remix-vr': 'com.mcder.HaveliSkywalker',
   'vampire-survivors-vr': 'com.poncle.vampiresurvivors',
   'repo-quest-vr': 'io.repoxr.quest',
   'peak-quest-vr': 'io.peakvr.quest',
@@ -265,7 +266,7 @@ const downloadPatterns = {
 
 // Some upstream release tags use unrelated build numbering. Leave these neutral
 // until the project exposes a reliable installed-to-release version mapping.
-const incomparableVersions = new Set(['cod4-vrports', 'paper-mario-online-vr', 'unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
+const incomparableVersions = new Set(['midnight-club-3-remix-vr', 'cod4-vrports', 'paper-mario-online-vr', 'unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
 
 async function inspectDevice(adb, serial, games, knownPackages = {}) {
   const result = {};
@@ -281,6 +282,12 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'midnight-club-3-remix-vr') {
+      const { filesDir, hasImportedDisc, discPath } = require('./midnight-club-runner');
+      const files = await list(filesDir);
+      return files.includes('libmain.so') && files.includes('libmain.txt')
+        && (await hasImportedDisc(adb, serial) || (await list('/sdcard/Download')).includes(path.basename(discPath)));
+    }
     if (game.id === 'swe1r-n64-vr') {
       const names = await list(game.data[0].destination);
       return names.some(name => /\.(?:z64|n64|v64)$/i.test(name));
