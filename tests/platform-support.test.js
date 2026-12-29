@@ -28,8 +28,14 @@ test('Linux ports installed end to end from Linux carry no experimental note, an
   assert.match(arm.reason, /x64/);
 });
 
-test('Windows runs every port', () => {
-  for (const game of getCatalog()) assert.equal(platformSupport(game, 'win32').supported, true, game.id);
+test('the published Windows x64 build supports every port', () => {
+  for (const game of getCatalog()) assert.equal(platformSupport(game, 'win32', { arch: 'x64' }).supported, true, game.id);
+});
+
+test('Left 4 Dead 2 requires the Windows x64 converter even when the test host is ARM', () => {
+  const game = byId('l4d2-vr-standalone');
+  assert.equal(platformSupport(game, 'win32', { arch: 'arm64' }).supported, false);
+  assert.equal(platformSupport(game, 'darwin', { arch: 'arm64' }).supported, false);
 });
 
 test('macOS gates a Windows-only builder with a Mac-specific reason', () => {
