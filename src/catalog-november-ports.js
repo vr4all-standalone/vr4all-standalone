@@ -170,14 +170,15 @@ const novemberPorts = [
   },
   {
     id: 'openmohaa-vr', title: 'OpenMoHAA VR', gameName: 'Medal of Honor: Allied Assault', series: 'bearstonem', category: 'PC', color: '#8d927d',
-    description: 'Quest 3 prerelease of Medal of Honor: Allied Assault in room-scale VR.',
+    description: 'Medal of Honor: Allied Assault in room-scale VR. Tested by the creator on Quest 3. Other Quest models are unverified.',
     projectUrl: 'https://github.com/bearstonem/openmohaa-vr',
     source: { repo: 'bearstonem/openmohaa-vr', assetPattern: '^openmohaa-vr-quest3-[0-9.]+\\.apk$' },
     data: [
-      { id: 'game', label: 'Owned Allied Assault main folder', kind: 'directory', destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/', requiredEntries: ['pak0.pk3'], note: 'Choose the complete retail main folder with all its PK3 archives and any loose sound folder. VR4ALL checks the transferred WAV files if your copy includes them.' },
-      { id: 'config', label: 'Creator autoexec.cfg from the same release', kind: 'file', extensions: ['.cfg'], destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/autoexec.cfg', note: 'Download autoexec.cfg from the creator’s release beside the APK. It provides the current lighting workaround and normal startup menu.' },
+      { id: 'game', label: 'Owned Allied Assault main folder', kind: 'directory', copyExtensions: ['.pk3'], destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/', requiredEntries: ['pak0.pk3'], note: 'Choose the complete retail main folder with all its PK3 archives and any loose sound folder. VR4ALL checks the transferred WAV files if your copy includes them.' },
+      { id: 'config', label: 'autoexec.cfg for a custom APK', optional: true, kind: 'file', extensions: ['.cfg'], destination: '/sdcard/Android/data/org.openmoh.openmohaa/files/main/autoexec.cfg', note: 'Leave empty for official 0.1.0 and 0.2.0 APKs. Supply the corresponding autoexec.cfg for a custom APK.' },
     ],
-    guidance: 'The current 0.2.0 Quest 3 build is a prerelease. Both your original main folder and the matching creator autoexec.cfg are required; install once, open the app, then transfer. Other Quest models and full campaign coverage are unverified.',
+    guidance: 'Choose your Allied Assault main folder. VR4ALL copies its PK3 archives and loose sounds, then installs the release’s autoexec.cfg. A changed headset configuration is backed up beside it.',
+    afterInstall: 'Launch OpenMoHAA from Unknown Sources on the headset.',
   },
   {
     id: 'lets-go-jungle-vr', title: 'Let’s Go Jungle! VR', gameName: 'Let’s Go Jungle!', series: 'lialan', category: 'Arcade', color: '#80ac75',

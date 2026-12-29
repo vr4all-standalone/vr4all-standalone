@@ -23,6 +23,7 @@
 - Urban Terror VR: [game screenshot](https://www.mobygames.com/game/27408/urban-terror/screenshots/linux/397276/).
 - OpenArena VR: [official game screenshot](https://openarena.ws/media.html).
 - Project Honeydew 2: [creator cover](https://projecthoneydew.com/#honeydew2-install-quest).
+- Left 4 Dead 2 VR: [creator banner](https://github.com/Charliebear31/l4d2-vr-standalone/blob/d87638f790c9ac13e2633eb10143098e1b5f1888/docs/banner.png) and [NotAGameAddict’s Quest gameplay](https://www.youtube.com/watch?v=6pyRMWsBQpI).
 - OpenMoHAA VR: [creator project screenshot](https://github.com/bearstonem/openmohaa-vr/blob/main/docs/assets/images/v0.60.0-x86_64/training_1.png).
 - Let's Go Jungle! and The House of the Dead 4 Special: [creator project screenshots](https://github.com/lialan/lindbergh-recomp-ports/tree/main/docs).
 

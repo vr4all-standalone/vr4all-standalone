@@ -32,7 +32,8 @@ async function measureInstallInputs(game, input, apkItem, wrappedGameFile) {
       if (root && item.kind !== 'directory') throw new Error('Packed folder size varies');
       const dir = await fs.opendir(local);
       for await (const entry of dir) {
-        if (root && (!copiesEntry(item, entry.name) || game.id === 'stalker-cop-vr' && /^_userda[rt]a$/i.test(entry.name))) continue;
+        const alliedSound = game.id === 'openmohaa-vr' && /^sound$/i.test(entry.name);
+        if (root && (!copiesEntry(item, entry.name) && !alliedSound || game.id === 'stalker-cop-vr' && /^_userda[rt]a$/i.test(entry.name))) continue;
         await measure(path.join(local, entry.name), item, false);
       }
     } else if (!stat.isFile()) {

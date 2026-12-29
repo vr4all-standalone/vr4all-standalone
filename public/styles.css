@@ -176,6 +176,7 @@ body[data-detail-open="true"][data-detail-layout="focus"] .detail-art{height:220
 .card-art img:is([src="/art/repo-quest-vr.jpg"], [src="/art/peak-quest-vr.jpg"], [src="/art/lethal-company-vr.jpg"], [src="/art/swe1r-n64-vr.jpg"], [src="/art/vampire-survivors-vr.png"], [src="/art/midnight-club-3-remix-vr.jpg"]),
 .detail-art img:is([src="/art/repo-quest-vr.jpg"], [src="/art/peak-quest-vr.jpg"], [src="/art/lethal-company-vr.jpg"], [src="/art/swe1r-n64-vr.jpg"], [src="/art/vampire-survivors-vr.png"], [src="/art/midnight-club-3-remix-vr.jpg"]) { object-fit: contain; background: #0b1118; }
 .card-art img[src="/art/racerquest.png"], .detail-art img[src="/art/racerquest.png"] { object-fit: contain; background: #0b1625; }
+.card-art img[src="/art/l4d2-vr-standalone.png"], .detail-art img[src="/art/l4d2-vr-standalone.png"] { object-fit: contain; background: #0d0d0d; }
 .card-art img[src="/art/viisports-resort.jpg"], .detail-art img[src="/art/viisports-resort.jpg"] { object-fit: contain; background: #0b1625; }
 .inline-link + label.field-help:has(#buildToolsConsent) { display: block; margin-top: 12px; }
 .card-art img[src="/art/ua-reforged-vr.webp"], .detail-art img[src="/art/ua-reforged-vr.webp"] { object-fit: contain; background: #171714; }

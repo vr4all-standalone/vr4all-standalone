@@ -54,6 +54,8 @@ const { validateBSIGame, installBSIQuest } = require('./src/bsi-quest-runner');
 const { validateLibertyInput, installLibertyCity } = require('./src/liberty-city-runner');
 const { buildQuestGp } = require('./src/questgp-runner');
 const { installSplatQuest, validateSplatInput } = require('./src/splatquest-runner');
+const { installL4d2, validateL4d2Input } = require('./src/l4d2-runner');
+const { prepareMohaaConfig, installMohaaConfig } = require('./src/openmohaa-config');
 const { installMidnightClub, validateMidnightClubInput } = require('./src/midnight-club-runner');
 const { openAcTransfers, transferOpenAcData } = require('./src/open-ac-data');
 const { buildOpenAcApk } = require('./src/open-ac-build');
@@ -252,7 +254,7 @@ function createApp(options = {}) {
   function catalog() { return [...getCatalog(), ...(settings.customGames || [])]; }
   function gameById(id) { return catalog().find((game) => game.id === id); }
   function requireSupported(game) { const support = platformSupport(game, options.platform, { arch: options.arch, findWine: options.findWine }); if (!support.supported) throw new Error(support.reason); }
-  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
+  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'openmohaa-vr', 'l4d2-vr-standalone', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
   function saveSettings() {
     if (!settingsPath) return Promise.resolve();
     const contents = JSON.stringify(settings, null, 2);
@@ -368,6 +370,9 @@ function createApp(options = {}) {
     const stat = await fs.stat(local).catch(() => null);
     if (!stat) return false;
     if (game.id === 'mario64mr' && key === 'gamePackage') return Boolean(await marioInputValidator({ gamePackage: local, serial: 'saved' }).catch(() => null));
+    if (game.id === 'l4d2-vr-standalone' && key === 'gamePackage') {
+      return validateL4d2Input({ gamePackage: local, serial: 'saved' }).then(() => true, error => { if (explain) throw error; return false; });
+    }
     if (game.id === 'midnight-club-3-remix-vr' && key === 'gamePackage') {
       return validateMidnightClubInput({ gamePackage: local, serial: 'saved' }).then(() => true, error => {
         if (explain) throw error;
@@ -774,7 +779,9 @@ function createApp(options = {}) {
         if (installedPackageId !== packages[game.id]) throw new Error('Cannot verify the official Dead Space APK.');
         await checkDeadSpace(adb, input.serial, deadSpaceBundle, input.files?.game, game.data[0]);
       }
-      const planGame = ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac', 'dead-space-vr'].includes(game.id) ? { ...game, data: [] } : game;
+      const mohaaConfig = game.id === 'openmohaa-vr'
+        ? await prepareMohaaConfig({ apkPath, releases, tag: job.release?.tag, localConfig: input.apkMode === 'local' && input.files?.config, log }) : null;
+      const planGame = mohaaConfig ? { ...game, data: [game.data[0]] } : ['wipeout-vr', 'avp-vr', 'battlefront-1-2-vr', 'open-ac', 'dead-space-vr'].includes(game.id) ? { ...game, data: [] } : game;
       const originalEntries = input.directoryEntries?.game;
       const mafia = game.id === 'mafia-vr' && input.files?.game;
       if (mafia) {
@@ -872,6 +879,14 @@ function createApp(options = {}) {
         await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, item.destination, item.requiredEntries);
         log('Verified SSER.exe on the headset. The launcher checks the rest of the game files when you select the copied folder.');
       }
+      if (mohaaConfig) {
+        if (input.files?.game) {
+          const archives = originalEntries.filter(name => /\.pk3$/i.test(name));
+          await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, game.data[0].destination, archives);
+          log('Verified ' + archives.length + ' Allied Assault PK3 archives.');
+        }
+        await installMohaaConfig(adb, input.serial, mohaaConfig, log);
+      }
       if (zeroAdData) await transferZeroAdData(adb, input.serial, zeroAdData.path, log);
       if (quakeUnleashedData) await transferQuakeUnleashedData(adb, input.serial, quakeUnleashedData.path, log);
       if (game.id === 'wipeout-vr' && input.files?.gameData) {
@@ -949,6 +964,9 @@ function createApp(options = {}) {
         : game.id === 'liberty-city-vr'
         ? await libertyInstaller({ ...input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
           workspaceRoot: path.join(buildWorkRoot(), 'liberty-city-vr'), onLog: log, platform: options.platform || process.platform })
+        : game.id === 'l4d2-vr-standalone'
+        ? await installL4d2({ input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
+          workspaceRoot: buildWorkRoot(), onLog: log })
         : game.id === 'midnight-club-3-remix-vr'
         ? await installMidnightClub({ input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb, inspectApk,
           workspaceRoot: path.join(buildWorkRoot(), 'mc3'), onLog: log })
@@ -1815,6 +1833,8 @@ function createApp(options = {}) {
         if (game.personalBuild) throw new Error('Use Build and install on this game’s card.');
         if (game.communityDownload && input.apkMode === 'github' && input.acceptCommunityDownload !== true) throw new Error('Confirm the community APK on the game card before downloading.');
         const alien = game.id === 'alien-isolation-vr';
+        // Previous versions remembered a manual CFG. Never mix it with the selected GitHub release.
+        if (game.id === 'openmohaa-vr' && input.apkMode === 'github' && input.files) delete input.files.config;
         const interactive = input.apkMode === 'interactive' && (alien || game.creatorBuilder || game.id === 'lunacid-vr') && game.interactiveBuild;
         if (game.creatorBuilder && !interactive) throw new Error('Use Build and install on the ' + game.title + ' card.');
         if (alien && !interactive) throw new Error('Use the Alien: Isolation Steam setup on the game card.');
@@ -2172,9 +2192,9 @@ function createApp(options = {}) {
       if (url.pathname === '/api/personal-build' && req.method === 'POST') {
         const requestInput = await body(req);
         const game = gameById(requestInput.gameId);
-        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest', 'midnight-club-3-remix-vr'].includes(game.id)) throw new Error('Choose a supported personal build');
+        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest', 'midnight-club-3-remix-vr', 'l4d2-vr-standalone'].includes(game.id)) throw new Error('Choose a supported personal build');
         requireSupported(game);
-        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest', 'midnight-club-3-remix-vr'].includes(game.id);
+        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest', 'midnight-club-3-remix-vr', 'l4d2-vr-standalone'].includes(game.id);
         if (serialBuild && busyBuildGames.has(game.id)) return json(res, 409, { error: 'Game tool setup or build is already running' });
         const downloadLocation = buildToolGames.has(game.id) && (game.id === 'vice-city-vr' || buildToolsLocation(game.id))
           ? await validateBuildToolsLocation(buildToolsLocation(game.id)) : null;
@@ -2211,6 +2231,8 @@ function createApp(options = {}) {
           ? await validateAceInput(requestInput)
           : game.id === 'virtua-tennis-3-vr'
           ? await validateVirtuaTennisInput(requestInput)
+          : game.id === 'l4d2-vr-standalone'
+          ? await validateL4d2Input(requestInput)
           : game.id === 'midnight-club-3-remix-vr'
           ? await validateMidnightClubInput(requestInput)
           : game.id === 'splatquest'

@@ -68,6 +68,8 @@ function platformSupport(game, platform = process.platform, host = {}) {
   if (game.id === 'galaxy-diorama-mr') return { supported: true, experimental: true,
     note: 'Install Python 3.8 or newer and DolphinTool for disc images. This VR4ALL route still needs a headset test.' };
   if (game.id === 'questgp') return { supported: true, localApkOnly: platform !== 'win32' };
+  if (game.id === 'l4d2-vr-standalone' && (platform !== 'win32' || (host.arch || process.arch) !== 'x64')) return { supported: false,
+    reason: 'The Left 4 Dead 2 converter needs 64-bit Windows and the original Steam game folder.' };
   if (game.id === 'midnight-club-3-remix-vr' && platform !== 'win32') return { supported: false,
     reason: 'Midnight Club 3 Remix needs the creator’s 64-bit Windows build tools. Use VR4ALL on Windows with your original Xbox Remix ISO.' };
   if (game.id === 'splatquest' && platform !== 'win32') return { supported: false,

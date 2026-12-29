@@ -246,4 +246,5 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `gta4-quest` | GTA IV VR | Official VR Mods Hub archive, Xbox 360 USA ISO and Title Update 8 | Yes | Needs headset testing | Quest 3 and 3S. Based on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest |
 | `fighting-mania-vr` | Fighting Mania VR | Official APK and MAME files | Yes | Needs headset testing | One APK with optional Punch Mania 2 data. |
 | `midnight-club-3-remix-vr` | Midnight Club 3: DUB Edition Remix | Original Xbox Remix ISO | No | Windows only | HavelisCZ ships a 64-bit Windows compiler. |
+| `l4d2-vr-standalone` | Left 4 Dead 2 VR | Steam game folder | No | Windows only | Creator converter needs Windows x64. |
 | `viisports-resort` | Wii Sports Resort | PAL RZTP01 Rev 0 disc and Wii system fonts | No | Windows only | ViiSports Builder v0.1.0 builds and installs the standalone game on Windows. |

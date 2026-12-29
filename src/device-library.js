@@ -5,6 +5,7 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'l4d2-vr-standalone': 'com.l4d2vrport.left4dead2vr',
   'viisports-resort': 'org.viisports.quest',
   'midnight-club-3-remix-vr': 'com.mcder.HaveliSkywalker',
   'vampire-survivors-vr': 'com.poncle.vampiresurvivors',
@@ -283,6 +284,13 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'l4d2-vr-standalone') {
+      return require('./l4d2-runner').hasL4d2Data(adb, serial);
+    }
+    if (game.id === 'openmohaa-vr') {
+      const names = await list(game.data[0].destination);
+      return names.includes('autoexec.cfg') && names.some(name => /^pak0\.pk3$/i.test(name));
+    }
     if (game.id === 'viisports-resort') {
       // ViiSports Builder only renames DATA.new to DATA after it has transferred the disc.
       const root = '/sdcard/Android/data/org.viisports.quest/files/ViiSportsResort';

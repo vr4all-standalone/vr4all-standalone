@@ -31,6 +31,38 @@ async function settledJob(app, id, attempts = 40) {
   throw new Error('Job did not settle');
 }
 
+test('Allied Assault installs the matching config from the same release and leaves saves alone', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-allied-'));
+  const main = path.join(root, 'main');
+  await fs.mkdir(main);
+  const apk = path.join(root, 'openmohaa-vr-quest3-0.3.0.apk');
+  const cfg = path.join(root, 'autoexec.cfg');
+  const tag = 'vr-quest3-0.3.0';
+  const calls = [];
+  for (const f of [apk, cfg, path.join(main, 'pak0.pk3'), path.join(main, 'pak1.pk3'), path.join(main, 'autoexec.cfg'), path.join(main, 'save')]) await fs.writeFile(f, 'fixture');
+  const hash = require('node:crypto').createHash('sha256').update('fixture').digest('hex');
+  const app = createApp({ settingsPath: path.join(root, 'settings.json'),
+    adb: { listDevices: async () => [{serial: 'QB', state:'device'}], run:async args=>{
+      calls.push(args);
+      if (args.includes('stat')) return args.slice(6).map(()=>'7').join('\n');
+      if (args.at(-1).startsWith('if [ -f')) return 'missing';
+      if (args.includes('sha256sum')) return hash;
+      return args.includes('install') ? 'Success' : '';
+    }},
+    inspectApkPackage: async () => 'org.openmoh.openmohaa',
+    releases: { latest:async src => new RegExp(src.assetPattern).test('autoexec.cfg') ?
+      { tag, assetName:'autoexec.cfg', size:7, digest:'sha256:'+hash, downloadUrl:'https://github.com/bearstonem/openmohaa-vr/releases/download/'+tag+'/autoexec.cfg' }
+      : { tag, assetName:path.basename(apk) }, download:async()=>apk, downloadPackage:async()=>cfg } });
+  t.after(async()=>{app.server.close(); await fs.rm(root,{recursive:true,force:true});});
+  const res = await request(app, 'POST', '/api/install', { gameId:'openmohaa-vr', serial:'QB', apkMode:'github',
+    files:{game:main,config:path.join(root,'stale.cfg')} });
+  assert.equal(res.status,202,JSON.stringify(res.body));
+  const job = await settledJob(app, res.body.job.id, 200);
+  assert.equal(job.status,'success',JSON.stringify(job.log));
+  assert.deepEqual(calls.filter(c=>c.includes('push')).map(c=>c.at(-2)).sort(),[path.join(main,'pak0.pk3'),path.join(main,'pak1.pk3'),cfg].sort());
+  assert.ok(calls.some(c=>c.includes('mv') && c.at(-1).endsWith('/main/autoexec.cfg')));
+});
+
 test('MC3 routes the selected ISO through the Windows personal build queue and rejects a changed kit', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mc3-api-'));
   const gamePackage = path.join(root, 'Remix.iso');

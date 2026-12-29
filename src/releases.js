@@ -370,8 +370,11 @@ class GitHubReleases {
     if (websiteApk && !/^sha256:[a-f0-9]{64}$/i.test(release.digest || '')) throw new Error('Honeydew APK needs the creator SHA-256');
     const filename = path.basename(release.assetName || '');
     const verified7z = allowZip && /\.7z$/i.test(filename) && /^sha256:[a-f0-9]{64}$/i.test(release.digest || '');
-    if (!/^[A-Za-z0-9_.() -]+\.(?:apk|zip|exe|7z)$/i.test(filename)
-      || !/\.apk$/i.test(filename) && !(allowZip && /\.zip$/i.test(filename)) && !verified7z && !(allowExe && /\.exe$/i.test(filename))) throw new Error('Invalid release asset name');
+    const mohaaConfig = allowZip && release.assetName === 'autoexec.cfg'
+      && /^https:\/\/github\.com\/bearstonem\/openmohaa-vr\/releases\/download\/vr-quest3-[0-9.]+\/autoexec\.cfg$/.test(release.downloadUrl)
+      && /^sha256:[a-f0-9]{64}$/.test(release.digest || '');
+    if (!mohaaConfig && (!/^[A-Za-z0-9_.() -]+\.(?:apk|zip|exe|7z)$/i.test(filename)
+      || !/\.apk$/i.test(filename) && !(allowZip && /\.zip$/i.test(filename)) && !verified7z && !(allowExe && /\.exe$/i.test(filename)))) throw new Error('Invalid release asset name');
     const identity = crypto.createHash('sha256').update(release.downloadUrl).digest('hex').slice(0, 16);
     return path.join(this.cacheDir, `${identity}-${filename}`);
   }

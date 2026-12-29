@@ -14,6 +14,24 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'l4d2-vr-standalone', title: 'Left 4 Dead 2 VR', gameName: 'Left 4 Dead 2',
+    series: 'Charliebear31', category: 'PC', color: '#c9d677',
+    description: 'Play the Left 4 Dead 2 campaign on Quest with motion controls. Experimental standalone conversion of sd805’s L4D2VR. Steam matchmaking and voice chat are unavailable.',
+    projectUrl: 'https://github.com/Charliebear31/l4d2-vr-standalone',
+    source: { repo: 'Charliebear31/l4d2-vr-standalone', assetPattern: '^L4D2VR-Converter-0\\.1\\.zip$', releasePattern: ' v0\\.1$' },
+    releaseKind: 'installer',
+    personalBuild: {
+      inputStep: 'Add your Steam game folder', foldersOnly: true,
+      gameLabel: 'Left 4 Dead 2 (Steam for Windows)',
+      gameHint: 'Choose the original Steam folder containing left4dead2.exe, left4dead2, all three DLC folders and update. The converter verifies the game version before building.',
+      copyRequirement: 'Left 4 Dead 2 (Steam, Windows) full unmodified installation with left4dead2.exe',
+      processDescription: 'VR4ALL checks the official v0.1 converter and starts it for the selected Quest. Answer the tool download and Android license prompts in its window. Keep the build folder for retries, updates and your signing key.',
+    },
+    data: [],
+    guidance: 'Windows 10 or 11 (x64) required. Use a short PC build folder without spaces. Allow about 20 GB on the PC, 15 GB on the headset and two hours for the first build. Close the game first. The creator reports limited testing of this converter.',
+    afterInstall: 'Open Left 4 Dead 2 VR under Unknown Sources and allow file access if prompted. Keep the APK private.',
+  },
+  {
     id: 'viisports-resort', title: 'ViiSports Resort', gameName: 'Wii Sports Resort',
     series: 'meponderR', category: 'Wii', color: '#5cc4ea',
     description: 'Play Wii Sports Resort in first-person VR on a standalone Quest. This single-player beta was tested by the creator on Quest 3. Some sports have performance and comfort issues.',
@@ -567,6 +585,7 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'l4d2-vr-standalone': ['PC', 'Shooter'],
   'viisports-resort': ['Wii', 'Sports'],
   'midnight-club-3-remix-vr': ['Xbox', 'Racing'],
   'vampire-survivors-vr': ['Android', 'Shooter'],
