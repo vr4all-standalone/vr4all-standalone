@@ -953,6 +953,10 @@ test('creator build cards link directly to GitHub and expose the verified instal
   const allied = render('openmohaa-vr');
   assert.match(allied, /Allied Assault main folder/);
   assert.doesNotMatch(allied, /autoexec.cfg for a custom APK/);
+  const nms = render('nms-standalone-vr');
+  assert.match(nms, /nmsRuntimeButton.*nmsAccount.*nmsSteamId.*personalBuildButton/s);
+  assert.doesNotMatch(nms, /Guided setup|type="password"/);
+  assert.match(render('stunt-race-fx-vr'), /USA.*Rev 1/);
   const left = render('l4d2-vr-standalone');
   assert.match(left, /Steam.*left4dead2\.exe/i);
   assert.match(left, /id="personalBuildButton"/);
@@ -998,7 +1002,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 31), ['l4d2-vr-standalone', 'viisports-resort', 'midnight-club-3-remix-vr', 'vampire-survivors-vr', 'repo-quest-vr', 'peak-quest-vr', 'lethal-company-vr', 'swe1r-n64-vr', 'racerquest', 'gta4-quest', 'fighting-mania-vr', 'f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 34), ['nfs5-vr', 'nms-standalone-vr', 'stunt-race-fx-vr', 'l4d2-vr-standalone', 'viisports-resort', 'midnight-club-3-remix-vr', 'vampire-survivors-vr', 'repo-quest-vr', 'peak-quest-vr', 'lethal-company-vr', 'swe1r-n64-vr', 'racerquest', 'gta4-quest', 'fighting-mania-vr', 'f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

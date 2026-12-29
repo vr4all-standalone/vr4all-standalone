@@ -248,3 +248,6 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `midnight-club-3-remix-vr` | Midnight Club 3: DUB Edition Remix | Original Xbox Remix ISO | No | Windows only | HavelisCZ ships a 64-bit Windows compiler. |
 | `l4d2-vr-standalone` | Left 4 Dead 2 VR | Steam game folder | No | Windows only | Creator converter needs Windows x64. |
 | `viisports-resort` | Wii Sports Resort | PAL RZTP01 Rev 0 disc and Wii system fonts | No | Windows only | ViiSports Builder v0.1.0 builds and installs the standalone game on Windows. |
+| `stunt-race-fx-vr` | Stunt Race FX VR | itch.io APK and SNES ROM | Yes | Needs headset testing | USA Rev 1 dump. |
+| `nms-standalone-vr` | No Man's Sky VR | Windows game folder | Experimental | Needs headset testing | Python 3, Bash, Git, JDK, MinGW-w64 and WinlatorXR dawn-42. |
+| `nfs5-vr` | Need for Speed: Porsche Unleashed VR | PC game or disc image | Yes | Needs headset testing | Import ISO or BIN on first launch. |

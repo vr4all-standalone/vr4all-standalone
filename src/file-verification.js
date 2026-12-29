@@ -115,9 +115,11 @@ async function verifyGameFile(game, item, file) {
   }
   if (item.sha1) {
     if (!/^[a-f0-9]{40}$/i.test(item.sha1)) throw new Error('Invalid expected ROM SHA-1');
-    if (item.bytes && (await fs.stat(file)).size !== item.bytes) throw new Error(`${item.label} must be ${item.bytes} bytes`);
+    const size = (await fs.stat(file)).size;
+    const start = item.copierHeaderBytes && size === item.bytes + item.copierHeaderBytes ? item.copierHeaderBytes : 0;
+    if (item.bytes && size - start !== item.bytes) throw new Error(item.label + ' must be ' + item.bytes + ' bytes' + (item.copierHeaderBytes ? ' before adding the optional copier header' : ''));
     const hash = crypto.createHash('sha1');
-    for await (const chunk of require('node:fs').createReadStream(file)) hash.update(chunk);
+    for await (const chunk of require('node:fs').createReadStream(file, { start })) hash.update(chunk);
     if (hash.digest('hex') !== item.sha1.toLowerCase()) throw new Error(`${item.label} SHA-1 does not match the creator’s required ROM revision`);
     return { level: 'hash', message: `${item.label} SHA-1 matches the creator’s required ROM revision` };
   }
@@ -127,6 +129,15 @@ async function verifyGameFile(game, item, file) {
     const buffer = Buffer.alloc(['wii-compiled', 'umbrella-chronicles-vr'].includes(game.id) && extension === '.wbfs' ? 520 : item.romRequirement?.discSha1 ? 124 : 64);
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
     bytes = buffer.subarray(0, bytesRead);
+    if (game.id === 'nfs5-vr') {
+      const signature = Buffer.alloc(5);
+      for (const [sector, offset] of [[2048, 0], [2352, 16], [2352, 24]]) {
+        const read = await handle.read(signature, 0, 5, sector * 16 + offset + 1);
+        if (read.bytesRead === 5 && signature.toString('ascii') === 'CD001')
+          return { level: 'format', message: 'PC CD image format verified. The NFS5 launcher checks the game during import.' };
+      }
+      throw new Error('Choose a single-track Porsche Unleashed PC CD image (2048-byte ISO or 2352-byte BIN).');
+    }
     if (game.id === 'wakerquest' && (extension === '.ciso' || bytes.toString('ascii', 0, 4) === 'CISO')) {
       if (bytes.length < 9 || bytes.toString('ascii', 0, 4) !== 'CISO' || bytes.readUInt32LE(4) < 32 || bytes[8] !== 1) throw new Error('Invalid GameCube CISO disc header');
       const { bytesRead: discBytes } = await handle.read(buffer, 0, 32, 0x8000);

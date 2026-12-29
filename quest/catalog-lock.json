@@ -842,6 +842,15 @@
     "published": "2026-10-28T19:18:44Z",
     "tag": "v0.1.56"
   },
+  "nfs5-vr": {
+    "pkg": "io.github.nfs5vr",
+    "url": "https://github.com/zobnin/nfs5-vr/releases/download/v0.4.0/NFS5-VR-v0.4.0-arm64-v8a.apk",
+    "sha": "b50aa05babef0100018145c2060693fa15e090834536fe265b80faa3897027d2",
+    "bytes": 39716529,
+    "code": 974163,
+    "published": "2026-12-28T09:27:23Z",
+    "tag": "v0.4.0"
+  },
   "nfsu-vr": {
     "pkg": "org.nfsu1.quest",
     "url": "https://github.com/DR-89/nfsu-vr/releases/download/v0.6.0-preview.1/NFSU-VR-Quest3-v0.6.0-preview.1.apk",

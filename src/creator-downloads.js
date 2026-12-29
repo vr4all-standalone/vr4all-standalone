@@ -1,5 +1,13 @@
 const builds = new Map([
+  ['stunt-race-fx-vr', {
+    assetName: 'Stunt-Race-FX-VR-1.0.apk', title: 'Stunt Race FX VR', tag: '1.0', size: 16349079,
+    digest: 'sha256:fc063d88f17b9a1c2c3ef6c740d11d9c728decad639fc6991691b694bac2e38c',
+    url: 'https://pixelacos-vr.itch.io/stunt-race-fx-vr',
+    downloadUrl: 'https://pixelacos-vr.itch.io/stunt-race-fx-vr/file/22163500',
+    mirrorPath: '/upload2/game/5803329/22163500',
+  }],
   ['screamer2-vr', {
+    mirrorPath: '/upload2/game/5658897/21598399',
     assetName: 'Screamer2-VR-Pixelacos.apk', title: 'Screamer 2 VR Pixelacos', tag: '0.99-quest', size: 7272690,
     digest: 'sha256:09f8bbc9cd27f9b70744f76cf38aefc52888427ecdb86e0f764e7df421160d4f',
     url: 'https://pixelacos-vr.itch.io/screamer-2-vr',
@@ -73,7 +81,7 @@ async function mediaFireLink(page) {
 
 async function openCreatorAsset(release, request = fetch) {
   const build = validateCreatorRelease(release);
-  if (build.creatorKey === 'screamer2-vr') {
+  if (build.mirrorPath) {
     // itch.io issues a short-lived mirror link for this free upload. Do not cache it.
     const page = await request(build.downloadUrl, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
@@ -84,13 +92,13 @@ async function openCreatorAsset(release, request = fetch) {
     const link = typeof href === 'string' && URL.canParse(href) && new URL(href);
     if (!link || link.protocol !== 'https:' || link.username || link.password || link.port
       || !/^itchio-mirror\.[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/.test(link.hostname)
-      || link.pathname !== '/upload2/game/5658897/21598399') {
-      throw new Error('The verified Screamer 2 VR download is unavailable. Retry or select the Pixelacos APK with Local APK.');
+      || link.pathname !== build.mirrorPath) {
+      throw new Error('The verified ' + build.title + ' download is unavailable. Retry or select the Pixelacos APK with Local APK.');
     }
     const response = await request(link, { redirect: 'error', signal: AbortSignal.timeout(600000) });
     if (!response.ok || Number(response.headers.get('content-length')) !== build.size) {
       await response.body?.cancel();
-      throw new Error('Unexpected Screamer 2 VR download. Check for a VR4ALL update or choose Local APK.');
+      throw new Error('Unexpected ' + build.title + ' download. Check for a VR4ALL update or choose Local APK.');
     }
     return response;
   }

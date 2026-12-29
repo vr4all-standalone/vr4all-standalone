@@ -929,6 +929,8 @@ async function refreshDevices({ scanLibrary = true, checkReleases = true } = {})
 function updateInstallEnabled() {
   const button = $('#installButton');
   if (button) button.disabled = selectedGame()?.support?.supported === false || state.installSubmitting || !state.selectedSerial || (state.selectedId === 'halo-ce' && !state.deviceLibrary[state.selectedSerial]?.['halo-ce']?.dataReady && !hasRequiredLocalGameFiles(selectedGame())) || state.jobs.some((job) => job.serial === state.selectedSerial && job.gameId === state.selectedId && ['queued', 'running'].includes(job.status));
+  const runtimeButton = $('#nmsRuntimeButton');
+  if (runtimeButton) runtimeButton.disabled = state.installSubmitting || !state.selectedSerial || state.jobs.some(job => job.gameId === 'nms-standalone-vr' && ['queued', 'running'].includes(job.status));
   const buildButton = $('#personalBuildButton');
   if (buildButton) {
     const game = selectedGame();
@@ -1082,6 +1084,17 @@ function detailHtml(game) {
     const html = personalBuildHtml(game).replace('<input id="buildGamePath"', '<button type="button" class="copy-requirement" data-copy-build="gamePackage" title="Copy the original game file requirement">Copy requirement</button><input id="buildGamePath"');
     const gated = unsupported ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.reason)}</div><button type="button" id="personalBuildButton" disabled`)
       : game.support?.experimental ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.note)}</div><button type="button" id="personalBuildButton"`) : html;
+    if (game.id === 'nms-standalone-vr') {
+      const setup = '<div class="sdk-setup-card"><strong>Prepare WinlatorXR once</strong>'
+        + '<p class="field-help">Skip if dawn-42 is installed. VR4ALL will leave existing Winlator apps in place.</p>'
+        + '<button id="nmsRuntimeButton" type="button" class="small-button">Install WinlatorXR dawn-42 (971 MB)</button></div>';
+      const login = '<div class="sdk-setup-card"><strong>Steam copies only</strong>'
+        + '<p class="field-help">Leave blank for GOG. Your launcher uses these details locally. Enter your password only in Steam on the headset.</p>'
+        + '<label class="field-help">Steam login name<input type="text" id="nmsAccount" maxlength="64" autocomplete="off" spellcheck="false"></label>'
+        + '<label class="field-help">SteamID64<input type="text" id="nmsSteamId" inputmode="numeric" maxlength="17" placeholder="17 digits" autocomplete="off"></label></div>';
+      return gated.replace('<div class="guide-note">', setup + '<div class="guide-note">')
+        .replace('<button type="button" id="personalBuildButton"', login + '<button type="button" id="personalBuildButton"');
+    }
     if (!['vice-city-vr', 'rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'ace-combat-zero-vr'].includes(game.id)) return gated;
     const setup = `<div class="sdk-setup-card"><strong>Build tools</strong><p class="field-help">${game.id === 'ace-combat-zero-vr' ? 'VR4ALL prepares the creator’s setup in your selected PC build folder. If Android NDK r29 is missing, review Google’s license before the first build.' : 'Vice City, RDR and both San Andreas editions reuse tools from the same download folder. Setup checks what is already installed and downloads only missing versions.'}</p><button id="setupBuildToolsButton" type="button" class="small-button"${unsupported ? ' disabled' : ''}>Set up build tools</button></div>`;
     return gated.replace('<button type="button" id="personalBuildButton"', `${setup}<button type="button" id="personalBuildButton"`);
@@ -1321,6 +1334,7 @@ function bulkCandidate(match) {
   if (state.bulkMode === 'update' && versionStatus(game) !== 'status-update') return { game, reason: 'No confirmed APK update for this port' };
   if (state.bulkMode === 'new' && incompletePair(game, id => Boolean(match.files?.[id]))) return { game, reason: 'Add both Punch Mania 2 files or leave both empty' };
   if (game.personalBuild) {
+    if (game.id === 'nms-standalone-vr') return { game, reason: 'Open the game card to prepare WinlatorXR and confirm your store details' };
     const inputs = match.buildInputs || {};
     if (!inputs.gamePackage) return { game, reason: `Add ${game.personalBuild.gameLabel || 'the original game files'} on this game's card` };
     if (game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !inputs.audioSource) return { game, reason: `Add ${game.personalBuild.audioLabel} on this game's card` };
@@ -1914,14 +1928,15 @@ async function install() {
   finally { state.installSubmitting = false; updateInstallEnabled(); }
 }
 
-async function buildPersonalGame() {
+async function buildPersonalGame(nmsSetupOnly = false) {
   if (state.installSubmitting) return;
   const game = selectedGame();
   if (!game?.personalBuild) return;
   rememberInputs();
   const values = state.inputs[game.id] || {};
   if (!state.selectedSerial) return toast('Connect and select an authorized Quest first.', true);
-  if (!values.gamePackage) return toast(`Choose your ${game.personalBuild.gameLabel}.`, true);
+  if (nmsSetupOnly && game.id !== 'nms-standalone-vr') return;
+  if (!nmsSetupOnly && !values.gamePackage) return toast(`Choose your ${game.personalBuild.gameLabel}.`, true);
   if (game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !values.audioSource) return toast(`Choose ${game.personalBuild.audioLabel}.`, true);
   if (game.id === 'liberty-city-vr' && !$('#libertySdkConsent')?.checked) return toast('Accept the Android SDK licenses for the creator’s build tools before starting.', true);
   const targetSerial = state.selectedSerial;
@@ -1944,12 +1959,14 @@ async function buildPersonalGame() {
       if (!location.configured) { await startBuildTools(); return; }
     }
     if (targetSerial !== state.selectedSerial) throw new Error('The selected headset changed. Review the target and try again.');
-    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: targetSerial, quest2Confirmation, gamePackage: values.gamePackage, audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
+    const nms = game.id !== 'nms-standalone-vr' ? {} : nmsSetupOnly ? { nmsSetupOnly: true }
+      : { account: $('#nmsAccount')?.value, steamId: $('#nmsSteamId')?.value };
+    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: targetSerial, ...nms, quest2Confirmation, gamePackage: values.gamePackage, audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
     state.jobs.unshift(result.job);
     state.activeJobId = result.job.id;
     renderJob();
     pollJob(result.job.id);
-    toast(`${game.id === 'crazy-taxi-vr' || game.id === 'fzero-x-virtuavr' ? 'Preparing' : 'Building'} ${game.title} from your game files…`);
+    toast(nmsSetupOnly ? 'Preparing WinlatorXR dawn-42...' : `${game.id === 'crazy-taxi-vr' || game.id === 'fzero-x-virtuavr' ? 'Preparing' : 'Building'} ${game.title} from your game files…`);
   } catch (error) { setActivity('submit', `${game.title}: ${error.message}`, false, true); toast(error.message, true); }
   finally { state.installSubmitting = false; updateInstallEnabled(); }
 }
@@ -2389,6 +2406,7 @@ document.addEventListener('click', async (event) => {
   if (event.target.closest('#uninstallButton')) { openUninstallDialog(); return; }
   if (event.target.closest('#confirmUninstallButton')) { confirmUninstall(); return; }
   if (event.target.closest('#cancelUninstallButton') || event.target.closest('#cancelUninstallAction')) { $('#uninstallDialog').close(); state.uninstallTarget = null; return; }
+  if (event.target.closest('#nmsRuntimeButton')) { buildPersonalGame(true); return; }
   if (event.target.closest('#personalBuildButton')) { buildPersonalGame(); return; }
   if (event.target.closest('#setupBuildToolsButton')) { startBuildTools(); return; }
   if (event.target.closest('#exportPhoneButton')) { startPhoneExport(); return; }

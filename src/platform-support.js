@@ -68,6 +68,9 @@ function platformSupport(game, platform = process.platform, host = {}) {
   if (game.id === 'galaxy-diorama-mr') return { supported: true, experimental: true,
     note: 'Install Python 3.8 or newer and DolphinTool for disc images. This VR4ALL route still needs a headset test.' };
   if (game.id === 'questgp') return { supported: true, localApkOnly: platform !== 'win32' };
+  if (game.id === 'nms-standalone-vr') return { supported: true, experimental: true,
+    note: (platform === 'win32' ? 'Use WSL 2 with a Linux distribution. Install these tools inside WSL: ' : 'Required build tools: ')
+      + 'Python 3, Bash, Git, JDK and MinGW-w64 (64-bit, plus 32-bit for Steam).' };
   if (game.id === 'l4d2-vr-standalone' && (platform !== 'win32' || (host.arch || process.arch) !== 'x64')) return { supported: false,
     reason: 'The Left 4 Dead 2 converter needs 64-bit Windows and the original Steam game folder.' };
   if (game.id === 'midnight-club-3-remix-vr' && platform !== 'win32') return { supported: false,

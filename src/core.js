@@ -64,6 +64,7 @@ function safeDestination(destination) {
 
 function remoteFileName(game, item, source) {
   const original = path.win32.basename(source);
+  if (game.id === 'nfs5-vr') return 'PorscheUnleashed' + path.win32.extname(original).toLowerCase();
   if (game.id === 'swe1r-n64-vr') return 'Racer-USA' + path.win32.extname(original).toLowerCase();
   if (item.destination !== '/sdcard/Download/' || !item.renameOnHeadset && !/^(?:game|disc|rom|dump|image)(?:[ ._-]?\d+)?\.[^.]+$/i.test(original)) return original;
   if (!/^[a-z0-9-]+$/i.test(game.id || '') || !/^[a-z0-9-]+$/i.test(item.id || '')) throw new Error('Invalid game file name');

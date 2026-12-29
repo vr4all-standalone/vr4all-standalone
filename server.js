@@ -54,6 +54,8 @@ const { validateBSIGame, installBSIQuest } = require('./src/bsi-quest-runner');
 const { validateLibertyInput, installLibertyCity } = require('./src/liberty-city-runner');
 const { buildQuestGp } = require('./src/questgp-runner');
 const { installSplatQuest, validateSplatInput } = require('./src/splatquest-runner');
+const nfs5 = require('./src/nfs5-data');
+const { installNms, validateNmsInput } = require('./src/nms-runner');
 const { installL4d2, validateL4d2Input } = require('./src/l4d2-runner');
 const { prepareMohaaConfig, installMohaaConfig } = require('./src/openmohaa-config');
 const { installMidnightClub, validateMidnightClubInput } = require('./src/midnight-club-runner');
@@ -370,6 +372,9 @@ function createApp(options = {}) {
     const stat = await fs.stat(local).catch(() => null);
     if (!stat) return false;
     if (game.id === 'mario64mr' && key === 'gamePackage') return Boolean(await marioInputValidator({ gamePackage: local, serial: 'saved' }).catch(() => null));
+    if (game.id === 'nms-standalone-vr' && key === 'gamePackage') {
+      return validateNmsInput({ gamePackage: local, serial: 'saved' }, true).then(() => true, error => { if (explain) throw error; return false; });
+    }
     if (game.id === 'l4d2-vr-standalone' && key === 'gamePackage') {
       return validateL4d2Input({ gamePackage: local, serial: 'saved' }).then(() => true, error => { if (explain) throw error; return false; });
     }
@@ -430,6 +435,7 @@ function createApp(options = {}) {
     if (item.kind === 'directory') {
       if (stat.isFile() && ['.zip', '.7z', '.rar'].includes(path.extname(local).toLowerCase())) return Boolean(stat.size) && Boolean(await inspectDirectoryArchive(item, local, { maxEntries: item.maxArchiveEntries }).catch(() => null));
       if (!stat.isDirectory()) return false;
+      if (game.id === 'nfs5-vr') return nfs5.checkInstallation(local).then(() => true, () => false);
       const entries = await fs.readdir(local, { withFileTypes: true }).catch(() => []);
       const names = new Map(entries.map((entry) => [entry.name.toLowerCase(), entry]));
       return entries.length > 0 && (item.requiredEntries || []).every((name) => names.get(name.toLowerCase())?.isFile())
@@ -523,6 +529,10 @@ function createApp(options = {}) {
       if (data) local = path.join(local, data.name);
       const missing = await missingLocalRequiredPaths(local, item.requiredEntries);
       if (missing.length) throw new Error('Fallout 3 Data folder is missing or has empty files: ' + missing.join(', '));
+    }
+    if (game.id === 'nfs5-vr') {
+      await nfs5.checkInstallation(local);
+      return { verification: { level: 'title', message: 'Checked the 14 required Porsche Unleashed game files and their launcher signatures.' }, entries: ['GameData', 'FEData'], path: local };
     }
     if (game.id === 'slime-rancher-vr') local = await slimeRancherDataRoot(local);
     const entries = await fs.readdir(local, { withFileTypes: true });
@@ -674,8 +684,8 @@ function createApp(options = {}) {
         if (validated.directory) tempDirectories.push(validated.directory);
         if (validated.entries) directoryEntries[item.id] = validated.entries;
       }
-      if (item.lowercaseCopy) {
-        const staged = await stageLowercaseDirectory(files[item.id]);
+      if (item.lowercaseCopy || game.id === 'nfs5-vr' && item.id === 'game') {
+        const staged = await (item.lowercaseCopy ? stageLowercaseDirectory : nfs5.stageInstallation)(files[item.id]);
         tempDirectories.push(staged.directory);
         conversionDirectories.add(staged.directory);
         files[item.id] = staged.path;
@@ -807,6 +817,15 @@ function createApp(options = {}) {
           if (game.id === 'swe1r-n64-vr') await verifyRacerCartridge(adb, input.serial, step.args.at(-2), verified.remote);
           log(`Verified ${item?.label || item?.id || path.basename(step.args.at(-2))} on the headset (${verified.bytes} bytes).`);
         }
+      }
+      if (game.id === 'nfs5-vr' && input.files?.game) {
+        await verifyRequiredRemoteFiles(adb, input.serial, input.files.game, game.data[0].destination, nfs5.paths);
+        log('Verified the required Porsche Unleashed assets on the headset.');
+      }
+      if (game.id === 'nfs5-vr' && input.files?.disc) {
+        const images = await adb.run(['-s', input.serial, 'shell', 'ls', '-1', game.data[1].destination]);
+        if (images.split(/\r?\n/).filter(name => /\.(iso|bin)$/i.test(name)).length !== 1)
+          throw new Error('NFS5 needs exactly one ISO or BIN in ' + game.data[1].destination + '. Keep just the disc you want, then reopen NFS5 VR.');
       }
       if (racerBundle) await copyRacerBook(adb, input.serial, racerBundle, log);
       if (game.id === 'gta4-quest' && input.startGtaBoost === true) {
@@ -964,6 +983,8 @@ function createApp(options = {}) {
         : game.id === 'liberty-city-vr'
         ? await libertyInstaller({ ...input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
           workspaceRoot: path.join(buildWorkRoot(), 'liberty-city-vr'), onLog: log, platform: options.platform || process.platform })
+        : game.id === 'nms-standalone-vr'
+        ? await installNms({ input, releases, adb, inspectApk, platform: options.platform, workspaceRoot: buildWorkRoot(), onLog: log })
         : game.id === 'l4d2-vr-standalone'
         ? await installL4d2({ input, release: await releases.latest(sourceFor(game), { force: true }), releases, adb,
           workspaceRoot: buildWorkRoot(), onLog: log })
@@ -979,6 +1000,10 @@ function createApp(options = {}) {
         const installed = await adb.run(['-s', input.serial, 'shell', 'pm', 'path', packageId]).catch(() => '');
         if (!/^package:/m.test(installed)) throw new Error('The separate Diorama MR app was not found on the selected Quest after the build');
         log('Verified the separate Diorama MR package on the selected Quest.');
+      }
+      if (game.id === 'nms-standalone-vr' && kit.runtimeOnly) {
+        finalStatus = 'success';
+        return;
       }
       job.sourceCommit = kit.sha;
       log('Author build and Quest installation completed. Start the game on the headset to confirm it plays.');
@@ -2192,9 +2217,9 @@ function createApp(options = {}) {
       if (url.pathname === '/api/personal-build' && req.method === 'POST') {
         const requestInput = await body(req);
         const game = gameById(requestInput.gameId);
-        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest', 'midnight-club-3-remix-vr', 'l4d2-vr-standalone'].includes(game.id)) throw new Error('Choose a supported personal build');
+        if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest', 'midnight-club-3-remix-vr', 'nms-standalone-vr', 'l4d2-vr-standalone'].includes(game.id)) throw new Error('Choose a supported personal build');
         requireSupported(game);
-        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest', 'midnight-club-3-remix-vr', 'l4d2-vr-standalone'].includes(game.id);
+        const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest', 'midnight-club-3-remix-vr', 'nms-standalone-vr', 'l4d2-vr-standalone'].includes(game.id);
         if (serialBuild && busyBuildGames.has(game.id)) return json(res, 409, { error: 'Game tool setup or build is already running' });
         const downloadLocation = buildToolGames.has(game.id) && (game.id === 'vice-city-vr' || buildToolsLocation(game.id))
           ? await validateBuildToolsLocation(buildToolsLocation(game.id)) : null;
@@ -2231,6 +2256,8 @@ function createApp(options = {}) {
           ? await validateAceInput(requestInput)
           : game.id === 'virtua-tennis-3-vr'
           ? await validateVirtuaTennisInput(requestInput)
+          : game.id === 'nms-standalone-vr'
+          ? await validateNmsInput(requestInput)
           : game.id === 'l4d2-vr-standalone'
           ? await validateL4d2Input(requestInput)
           : game.id === 'midnight-club-3-remix-vr'
@@ -2250,9 +2277,9 @@ function createApp(options = {}) {
             const target = devices.find((device) => device.serial === input.serial && device.state === 'device');
             if (confirmRdrQuest2(target, requestInput.quest2Confirmation)) input.approvedQuest2 = true;
           }
-          input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
+          if (!input.nmsSetupOnly) input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
           if (input.audioSource) input.audioSource = await rememberInput(game, 'audioSource', input.audioSource);
-          const job = { id: crypto.randomUUID(), gameId: game.id, title: game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
+          const job = { id: crypto.randomUUID(), gameId: game.id, title: input.nmsSetupOnly ? 'WinlatorXR dawn-42' : game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
           jobs.set(job.id, job);
           queueInstall(job, () => game.id === 'crazy-taxi-vr' ? runCrazyTaxiJob(job, game, input)
             : game.id === 'fzero-x-virtuavr' ? runFzeroVirtuaJob(job, game, input)

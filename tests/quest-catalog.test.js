@@ -5,12 +5,19 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 227);
-  assert.equal(cards.filter(c => c.updates.length).length, 183);
+  assert.equal(cards.length, 230);
+  assert.equal(cards.filter(c => c.updates.length).length, 184);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 195);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 196);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
+  assert.equal(byId('nfs5-vr').updates[0].pkg, 'io.github.nfs5vr');
+  assert.equal(byId('nfs5-vr').install, undefined);
+  for (const [id, pkg] of [['stunt-race-fx-vr', 'io.github.sito.stuntracefxvr'], ['nms-standalone-vr', 'io.github.obeypalantir.nmsvr']]) {
+    assert.deepEqual(byId(id).pc, [pkg]);
+    assert.deepEqual(byId(id).updates, []);
+    assert.equal(byId(id).install, undefined);
+  }
   assert.deepEqual(byId('l4d2-vr-standalone').pc, ['com.l4d2vrport.left4dead2vr']);
   assert.deepEqual(byId('l4d2-vr-standalone').updates, []);
   assert.equal(byId('l4d2-vr-standalone').install, undefined);

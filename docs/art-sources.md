@@ -290,3 +290,7 @@ These images identify the ports and original games. Rights remain with their res
 - Star Wars Episode I: Racer (N64) uses the wide image from [Game Or Die’s Quest release](https://github.com/GameOrDie007/Star-Wars-Episode-I-Racer-N64/releases/tag/v1.0.4) and [NotAGameAddict’s related VR footage](https://www.youtube.com/watch?v=1v9ZTAi4UJY).
 - Midnight Club 3: DUB Edition Remix uses the thumbnail and related Quest footage from [NotAGameAddict’s gameplay video](https://www.youtube.com/watch?v=uvmA1ZRidxQ).
 - ViiSports Resort uses the thumbnail and [standalone Quest gameplay preview by NotAGameAddict](https://www.youtube.com/watch?v=eWbK3qAWtzA) of [meponderR’s port](https://github.com/meponderR/ViiSportsResort).
+
+- Stunt Race FX VR uses the [Pixelacos VR cover](https://pixelacos-vr.itch.io/stunt-race-fx-vr) and [the creator's Quest video](https://www.youtube.com/watch?v=wfhTeE9XPuU).
+- No Man's Sky uses the [Steam store header](https://store.steampowered.com/app/275850/) and [PlayStation VR reveal](https://www.youtube.com/watch?v=3RpKmuRX0CM) as related footage.
+- NFS5 VR uses [zobnin's launcher banner](https://github.com/zobnin/nfs5-vr/blob/v0.4.0/quest/res/drawable-nodpi/banner.webp) and [related PC footage](https://www.youtube.com/watch?v=8JQ8djD_I6s).

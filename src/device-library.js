@@ -5,6 +5,9 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  'stunt-race-fx-vr': 'io.github.sito.stuntracefxvr',
+  'nfs5-vr': 'io.github.nfs5vr',
+  'nms-standalone-vr': 'io.github.obeypalantir.nmsvr',
   'l4d2-vr-standalone': 'com.l4d2vrport.left4dead2vr',
   'viisports-resort': 'org.viisports.quest',
   'midnight-club-3-remix-vr': 'com.mcder.HaveliSkywalker',
@@ -284,6 +287,14 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game) {
+    if (game.id === 'stunt-race-fx-vr') return (await list(game.data[0].destination)).some(name => /\.(sfc|smc)$/i.test(name));
+    if (game.id === 'nfs5-vr') {
+      const [gameFolder, disc] = game.data;
+      const entries = await list(gameFolder.destination);
+      if (gameFolder.requiredDirectories.every(dir => entries.includes(dir))) return true;
+      return (await list(disc.destination)).filter(name => /\.(iso|bin)$/i.test(name)).length === 1;
+    }
+    if (game.id === 'nms-standalone-vr') return require('./nms-runner').hasNmsData(adb, serial);
     if (game.id === 'l4d2-vr-standalone') {
       return require('./l4d2-runner').hasL4d2Data(adb, serial);
     }
