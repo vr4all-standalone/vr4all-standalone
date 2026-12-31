@@ -1,4 +1,11 @@
 const builds = new Map([
+  ['virtua-racing-vr', {
+    assetName: 'virtuaracing-quest-standalone-1.0.apk', title: 'Virtua Racing Standalone VR', tag: '1.0', size: 27350006,
+    digest: 'sha256:9598d13e65a2e51b5c6b30f2389d0a02eec6a381d035b5aa35f545006e99e83f',
+    url: 'https://pixelacos-vr.itch.io/virtua-racing-quest-standalone',
+    downloadUrl: 'https://pixelacos-vr.itch.io/virtua-racing-quest-standalone/file/22308975',
+    mirrorPath: '/upload2/game/5850555/22308975',
+  }],
   ['stunt-race-fx-vr', {
     assetName: 'Stunt-Race-FX-VR-1.0.apk', title: 'Stunt Race FX VR', tag: '1.0', size: 16349079,
     digest: 'sha256:fc063d88f17b9a1c2c3ef6c740d11d9c728decad639fc6991691b694bac2e38c',

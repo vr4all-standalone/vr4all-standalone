@@ -14,6 +14,46 @@ const mafiaFiles = ['Game.exe', 'LS3DF.dll', 'IJoy.dll', 'rw_data.dll',
 
 const decemberPorts = [
   {
+    id: 'outlast-vr', title: 'Outlast VR', gameName: 'Outlast VR', series: 'AMP GameDev Italia', category: 'PC', color: '#82ab78',
+    description: 'Standalone Quest 3 horror port. The creator’s installer requires a Windows PC and your own Steam copy of Outlast.',
+    projectUrl: 'https://www.patreon.com/ampgamedev/posts/outlast-vr-quest-179676549',
+    purchaseRequired: true, data: [],
+  },
+  {
+    id: 'lmquest', title: "Luigi's Mansion VR (LMQuest)", gameName: "Luigi's Mansion", series: 'myaistuff86-source', category: 'GameCube', color: '#70c878',
+    description: 'Explore the mansion in first person or on a 3D screen on Quest 3 and 3S. Aim the flashlight and Poltergust with your hands.',
+    projectUrl: 'https://github.com/myaistuff86-source/LMQuest',
+    source: { repo: 'myaistuff86-source/LMQuest', assetPattern: '^LMQuest-release\\.apk$' },
+    data: [
+      { id: 'disc', label: "Luigi's Mansion (USA) GameCube disc", kind: 'file', extensions: ['.iso', '.gcm', '.rvz', '.ciso'],
+        gameCubeCode: 'GLME01', destination: '/sdcard/Android/data/com.luigiquest/files/',
+        copyRequirement: "Luigi's Mansion (USA) GameCube GLME01",
+        note: 'Your USA disc is required to play. VR4ALL checks the disc header and copies it into LMQuest.' },
+      { id: 'pal', label: 'European disc for Hidden Mansion extras', optional: true, kind: 'file', extensions: ['.iso', '.gcm', '.rvz', '.ciso'],
+        gameCubeCode: 'GLMP01', destination: '/sdcard/Android/data/com.luigiquest/files/',
+        copyRequirement: "Luigi's Mansion (Europe) GameCube GLMP01",
+        note: 'Only add this second disc if you want the European extras. The base game uses your USA disc.' },
+    ],
+    afterInstall: 'Open LMQuest and choose Make the game code here once. Keep the headset awake for about three minutes, then choose Play. Update in place to keep your disc and saves.',
+  },
+  {
+    id: 'virtua-racing-vr', title: 'Virtua Racing Standalone VR', gameName: 'Virtua Racing', series: 'Pixelacos VR', category: 'Sega 32X', color: '#e84128',
+    description: 'Race in VR on Quest 2 and 3 with Virtua Racing Deluxe for 32X. Add your own Switch data for the full collection.',
+    projectUrl: 'https://pixelacos-vr.itch.io/virtua-racing-quest-standalone',
+    source: { provider: 'pinned', key: 'virtua-racing-vr' }, verifyApkHash: true,
+    data: [
+      { id: 'rom', kind: 'file', label: 'Virtua Racing Deluxe (USA) 32X ROM', extensions: ['.32x'],
+        destination: '/sdcard/VirtuaRacingSwitch/VirtuaRacingDeluxe-USA.32x', bytes: 3145728,
+        sha1: '18dfdeb50780c2623e60a6587d7ed701a1cf81f1', copyRequirement: 'Virtua Racing Deluxe (USA).32x',
+        note: 'Required for both modes. VR4ALL checks the USA 32X cartridge checksum before installing.' },
+      { id: 'extras', kind: 'directory', label: 'Virtua Racing (Switch) v1.1.0 data', optional: true, destination: '/sdcard/VirtuaRacingSwitch/',
+        requiredDirectories: ['exefs', 'romfs'], copyEntries: ['exefs', 'romfs'], caseInsensitiveEntries: true,
+        copyRequirement: 'SEGA AGES Virtua Racing (Switch) v1.1.0 exefs and romfs',
+        note: 'Optional. Choose a folder or ZIP containing exefs and romfs from your own Switch v1.1.0 dump. The game imports them on first launch.' },
+    ],
+    afterInstall: 'Open Virtua Racing and allow storage access when prompted. The 32X version starts directly if you left out Switch data.',
+  },
+  {
     id: 'nfs5-vr', title: 'Need for Speed: Porsche Unleashed VR', gameName: 'Need for Speed: Porsche Unleashed',
     series: 'zobnin', category: 'PC', color: '#ffd064',
     description: 'Race from the cockpit with head tracking and Touch controls. Includes Quick Race, Evolution and Factory Driver. The creator targets Quest 3 and 3S, with Quest 2 untested.',
@@ -634,6 +674,9 @@ const decemberPorts = [
 ];
 
 const decemberPortFacets = {
+  'outlast-vr': ['PC', 'Horror'],
+  lmquest: ['GameCube', 'Adventure'],
+  'virtua-racing-vr': ['Sega 32X', 'Racing'],
   'nfs5-vr': ['PC', 'Racing'],
   'nms-standalone-vr': ['PC', 'Adventure'],
   'stunt-race-fx-vr': ['Super Nintendo', 'Racing'],

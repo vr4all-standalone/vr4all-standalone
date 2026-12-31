@@ -64,6 +64,7 @@ function safeDestination(destination) {
 
 function remoteFileName(game, item, source) {
   const original = path.win32.basename(source);
+  if (game.id === 'lmquest') return item.gameCubeCode + path.win32.extname(original).toLowerCase();
   if (game.id === 'nfs5-vr') return 'PorscheUnleashed' + path.win32.extname(original).toLowerCase();
   if (game.id === 'swe1r-n64-vr') return 'Racer-USA' + path.win32.extname(original).toLowerCase();
   if (item.destination !== '/sdcard/Download/' || !item.renameOnHeadset && !/^(?:game|disc|rom|dump|image)(?:[ ._-]?\d+)?\.[^.]+$/i.test(original)) return original;
@@ -81,6 +82,7 @@ function checkOptionalPair(game, files) {
 
 function buildInstallPlan(game, input) {
   if (!game || !Array.isArray(game.data)) throw new Error('Invalid game profile');
+  if (game.purchaseRequired) throw new Error('Purchase required. Visit the creator’s page.');
   checkOptionalPair(game, input?.files);
   if (!/^[A-Za-z0-9._:-]+$/.test(input?.serial || '')) throw new Error('Invalid headset serial');
   if (!input?.apkPath || path.win32.extname(input.apkPath).toLowerCase() !== '.apk') throw new Error('Select an APK file');
@@ -132,7 +134,7 @@ function buildInstallPlan(game, input) {
       for (const entry of copiedEntries) {
         if (!entry || entry === '.' || entry === '..' || /[\\/]/.test(entry)) throw new Error(`Invalid file in ${item.label || item.id}`);
         // The Quest port looks up DATA, GFX, ANIMS and music with specific casing.
-        const canonical = game.id === 'screamer2-vr' && item.copyEntries.find(name => name.toLowerCase() === entry.toLowerCase());
+        const canonical = (game.id === 'screamer2-vr' || game.id === 'virtua-racing-vr') && item.copyEntries.find(name => name.toLowerCase() === entry.toLowerCase());
         if (canonical && canonical !== entry) {
           const folder = destination + canonical;
           steps.push({ label: 'Create ' + folder, args: [...prefix, 'shell', 'mkdir', '-p', folder] });

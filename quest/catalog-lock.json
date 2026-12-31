@@ -1,4 +1,13 @@
 {
+  "lmquest": {
+    "pkg": "com.luigiquest",
+    "url": "https://github.com/myaistuff86-source/LMQuest/releases/download/v0.83/LMQuest-release.apk",
+    "sha": "0fc4f619d579c7b697d99005ace4b43709a6102f5248e3f80f7e377de2ee33b1",
+    "bytes": 69282154,
+    "code": 83,
+    "published": "2026-12-31T20:12:07Z",
+    "tag": "v0.83"
+  },
   "midnight-club-3-remix-vr": {
     "pkg": "com.mcder.HaveliSkywalker",
     "url": "https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.2.6/MC3-Quest.apk",

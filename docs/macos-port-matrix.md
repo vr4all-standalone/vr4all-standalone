@@ -251,3 +251,6 @@ The Mac gate initially blocked 25 routes. Seven now have experimental in-app Mac
 | `stunt-race-fx-vr` | Stunt Race FX VR | itch.io APK and SNES ROM | Yes | Needs headset testing | USA Rev 1 dump. |
 | `nms-standalone-vr` | No Man's Sky VR | Windows game folder | Experimental | Needs headset testing | Python 3, Bash, Git, JDK, MinGW-w64 and WinlatorXR dawn-42. |
 | `nfs5-vr` | Need for Speed: Porsche Unleashed VR | PC game or disc image | Yes | Needs headset testing | Import ISO or BIN on first launch. |
+| `virtua-racing-vr` | Virtua Racing Standalone VR | 32X USA ROM and optional Switch data | Yes | Needs headset testing | Pixelacos APK and data transfer. |
+| `lmquest` | Luigi's Mansion VR | USA GameCube image and optional European disc | Yes | Needs headset testing | LMQuest generates game code on first launch. |
+| `outlast-vr` | Outlast VR | Patreon purchase link | No | Link only | Creator installer requires Windows and Steam. |

@@ -97,6 +97,52 @@ for (const platform of ['linux', 'darwin']) test('MC3 permits only a verified la
   assert.equal(job.afterInstall, undefined);
 });
 
+test('LMQuest initializes its storage once and verifies the USA disc on the selected headset', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-lmquest-'));
+  const apk = path.join(root,'LMQuest-release.apk');
+  const disc = path.join(root,'game.iso');
+  const header = Buffer.alloc(128);
+  header.write('GLME01');
+  header.writeUInt32BE(0xc2339f3d,28);
+  await fs.writeFile(disc,header);
+  await fs.writeFile(apk,'fixture');
+  const calls=[];
+  let ready=false;
+  const app=createApp({settingsPath:path.join(root,'settings.json'),inspectApkPackage:async ()=>'com.luigiquest',
+    releases:{latest:async src=>{
+      assert.equal(src.repo,'myaistuff86-source/LMQuest');
+      return {tag:'v0.83',assetName:'LMQuest-release.apk'};
+    },download:async()=>apk},
+    adb:{listDevices:async()=>[{serial:'Q3S',state:'device'}],run:async args=>{
+      calls.push(args);
+      if(args[2]==='install')return 'Success';
+      if(args.at(-1).startsWith('test -d '))return ready?'ready':'waiting';
+      if(args.includes('start'))ready=true;
+      return args.includes('stat')?'128':'';
+    }}});
+  t.after(async()=>{app.server.close();await fs.rm(root,{recursive:true,force:true});});
+  const res=await request(app,'POST','/api/install',{gameId:'lmquest',serial:'Q3S',apkMode:'github',files:{disc}});
+  assert.equal(res.status,202,JSON.stringify(res.body));
+  const job=await settledJob(app,res.body.job.id,200);
+  assert.equal(job.status,'success',JSON.stringify(job.log));
+  assert.match(job.afterInstall,/Make the game code here/);
+  assert.ok(calls.every(args=>args[0]==='-s' && args[1]==='Q3S'));
+  const launch=calls.findIndex(args=>args.includes('com.luigiquest/com.luigiquest.LuigiActivity'));
+  const closed=calls.findIndex(args=>args.includes('force-stop'));
+  const transfer=calls.findIndex(args=>args[2]==='push' && args.at(-1)==='/sdcard/Android/data/com.luigiquest/files/GLME01.iso');
+  assert.ok(launch>0 && launch<closed && closed<transfer && calls.slice(transfer).some(args=>args.includes('stat')));
+});
+
+test('Outlast prevents local and remote installation attempts on the server', async t => {
+  const app = createApp({adb:{run:()=>assert.fail('No device action for purchase links')}});
+  t.after(()=>app.server.close());
+  for(const apkMode of ['local','github']){
+    const result=await request(app,'POST','/api/install',{gameId:'outlast-vr',serial:'Q3',apkMode,files:{}});
+    assert.equal(result.status,400);
+    assert.match(result.body.error,/Purchase required/);
+  }
+});
+
 test('MC3 routes the selected ISO through the Windows personal build queue and rejects a changed kit', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mc3-api-'));
   const gamePackage = path.join(root, 'Remix.iso');

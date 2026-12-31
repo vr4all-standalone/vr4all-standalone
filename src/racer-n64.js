@@ -4,21 +4,10 @@ const { createHash, randomUUID } = require('node:crypto');
 
 const root = '/sdcard/Android/data/net.gameordie.swe1rn64/files';
 
-// Android sometimes defers creating an app's storage until its first launch.
-async function ensureRacerFolder(adb, serial, log) {
-  const shell = (...args) => adb.run(['-s', serial, 'shell', ...args]);
-  const ready = async () => (await shell('test -d ' + root + ' && echo ready || echo waiting')).trim() === 'ready';
-  if (await ready()) return;
-  log('Starting SWE1R N64 to initialize storage. Keep the Quest awake.');
-  await shell('am', 'start', '-W', '-n', 'net.gameordie.swe1rn64/android.app.NativeActivity');
-  for (let i = 0; i < 30; ++i) {
-    if (await ready()) {
-      await shell('am', 'force-stop', 'net.gameordie.swe1rn64');
-      return;
-    }
-    await new Promise(resolve => setTimeout(resolve, 1000));
-  }
-  throw new Error('Open SWE1R N64 on the Quest once, then retry the cartridge transfer.');
+const { ensureQuestAppFolder } = require('./quest-app-folder');
+
+function ensureRacerFolder(adb, serial, log) {
+  return ensureQuestAppFolder(adb, serial, log, 'SWE1R N64', 'net.gameordie.swe1rn64', 'android.app.NativeActivity');
 }
 
 async function verifyRacerCartridge(adb, serial, file, remote) {

@@ -5,10 +5,10 @@ const { buildCatalog } = require('../quest/catalog');
 
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
-  assert.equal(cards.length, 230);
-  assert.equal(cards.filter(c => c.updates.length).length, 185);
+  assert.equal(cards.length, 233);
+  assert.equal(cards.filter(c => c.updates.length).length, 186);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 197);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 198);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
   assert.equal(byId('nfs5-vr').updates[0].pkg, 'io.github.nfs5vr');

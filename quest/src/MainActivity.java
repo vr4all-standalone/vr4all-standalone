@@ -194,12 +194,21 @@ public final class MainActivity extends Activity {
             tabReady.setTextColor(pc||phoneTab?MUTED:LILAC);tabPc.setTextColor(pc?LILAC:MUTED);
             tabPhone.setTextColor(phoneTab?GOLD:TEXT);
             if(phoneTab){phones.draw();return;}
-            section(pc?"NEEDS PC   /   SET UP WITH VR4ALL DESKTOP":"READY TO INSTALL   /   NO EXTRA FILES");
+            section(pc?"NEEDS PC   /   DESKTOP INSTALLS AND CREATOR LINKS":"READY TO INSTALL   /   NO EXTRA FILES");
             int count=0;boolean tools=false;
             for(JSONObject c:cards) {
                 if(pc==c.has("install") || !c.optString("name").toLowerCase(Locale.ROOT).contains(filter))continue;
                 if(!tools && c.optBoolean("tool")){section("EMULATORS & TOOLS");tools=true;}
                 count++;
+                if(c.has("purchaseUrl")){
+                    LinearLayout row=item(c.optString("name"),"Purchase required",GOLD);
+                    Button link=button("Open on Patreon",LILAC,v->{
+                        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(c.optString("purchaseUrl")))); }
+                        catch(ActivityNotFoundException e){ Toast.makeText(this,"Open Patreon in your browser.",Toast.LENGTH_LONG).show(); }
+                    });
+                    add(row,link,-2,49,0,8);
+                    continue;
+                }
                 boolean present=has(c);
                 String detail=pc?(c.optJSONArray("updates").length()==0 ? "Needs PC for installs and updates" :
                     "Set up on PC first · Quest updates supported"):c.optString("note");

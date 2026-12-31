@@ -64,7 +64,7 @@ if (window.vr4allDesktop?.onAppUpdateProgress) {
 }
 
 function sourceFor(game) {
-  if (game.support?.localApkOnly) return null;
+  if (game.purchaseRequired || game.support?.localApkOnly) return null;
   if (game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id)) return game.source;
   return state.sources[game.id] || game.source;
 }
@@ -337,7 +337,7 @@ function hasPendingGameFiles(game) {
   return hasRequiredLocalGameFiles(game) && game.data.some((item) => stagedGameFileReady(game, item));
 }
 function hasLocalInstallFile(game) {
-  if (game.communityDownload || isPreviewOnly(game)) return false;
+  if (game.purchaseRequired || game.communityDownload || isPreviewOnly(game)) return false;
   if (game.personalBuild) return false;
   const localApk = state.bulkApks[game.id] || (state.pathAvailability[game.id]?.apkPath ? state.savedPaths[game.id]?.apkPath : '');
   const onHeadset = state.deviceLibrary[state.selectedSerial]?.[game.id];
@@ -482,6 +482,7 @@ function githubDownloads(game) {
 }
 function isPreviewOnly(game) { return game.developmentPreview && !game.buildFromSource; }
 function installType(game) {
+  if (game.purchaseRequired) return 'purchase';
   if (isPreviewOnly(game)) return 'development';
   if (game.buildFromSource || game.interactiveBuild) return 'build';
   if (game.personalBuild) return game.personalBuild.specialInstaller ? 'special' : 'build';
@@ -493,7 +494,7 @@ function isAvailableForInstall(game) {
   if (state.deviceLibrary[state.selectedSerial]?.[game.id]) return false;
   if (game.support?.supported === false) return false;
   if (game.personalBuild) return hasBuildInputs(game);
-  if (game.communityDownload || isPreviewOnly(game)) return false;
+  if (game.purchaseRequired || game.communityDownload || isPreviewOnly(game)) return false;
   return canPrepareWithoutLocalFiles(game) || (installType(game) === 'apk-included' || game.headsetDownload) && !game.manualRelease || hasLocalInstallFile(game);
 }
 function matchesScope(game) {
@@ -519,6 +520,7 @@ function renderLibraryScopeOptions() {
   select.value = state.libraryScope;
 }
 function releaseLabel(game, status = cardStatus(game)) {
+  if (game.purchaseRequired) return '<span class="status-pill update">Purchase required</span>';
   const source = sourceFor(game);
   const onHeadset = Boolean(state.deviceLibrary[state.selectedSerial]?.[game.id]);
   if (status === 'status-staged') return '<span class="status-pill staged">INSTALL AVAILABLE</span>';
@@ -556,7 +558,7 @@ function releaseLabel(game, status = cardStatus(game)) {
 function renderCategories() {
   const facet = state.browseMode;
   const scoped = libraryGames().filter(matchesScope);
-  const order = facet === 'console' ? ['Arcade', 'Game Boy', 'Game Boy Advance', 'Super Nintendo', 'Nintendo 64', 'Nintendo 3DS', 'GameCube', 'Wii', 'Dreamcast', 'Xbox', 'PlayStation', 'PlayStation Portable', 'PC', 'Android', 'Other'] : ['Rail shooter', 'Racing', 'Rhythm', 'Adventure', 'Shooter', 'Space combat', 'Strategy', 'Platformer', 'Fighting', 'Sports', 'Stealth', 'Arcade', 'Emulator', 'Arcade gallery', 'Compatibility runtime', 'Sandbox', 'Other'];
+  const order = facet === 'console' ? ['Arcade', 'Game Boy', 'Game Boy Advance', 'Super Nintendo', 'Nintendo 64', 'Nintendo 3DS', 'GameCube', 'Wii', 'Sega 32X', 'Dreamcast', 'Xbox', 'PlayStation', 'PlayStation Portable', 'PC', 'Android', 'Other'] : ['Rail shooter', 'Racing', 'Rhythm', 'Adventure', 'Shooter', 'Space combat', 'Strategy', 'Platformer', 'Fighting', 'Sports', 'Stealth', 'Arcade', 'Emulator', 'Arcade gallery', 'Compatibility runtime', 'Sandbox', 'Other'];
   const values = [...new Set(libraryGames().map((game) => game[facet] || 'Other'))];
   const categories = ['All games', ...values.sort((a, b) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b)) || a.localeCompare(b))];
   const icons = { 'All games': '▦', Arcade: '◎', 'Game Boy': '◈', 'Game Boy Advance': '◈', 'Nintendo 64': '✦', GameCube: '◇', Wii: '◌', Dreamcast: '✳', Xbox: '⬢', PlayStation: '◈', PC: '▤', Android: '◈', 'Rail shooter': '⊕', Racing: '↗', Rhythm: '♫', Adventure: '◆', Shooter: '◎', 'Space combat': '✦', Strategy: '◆', Platformer: '★', Fighting: '✦', Sports: '⬡', Stealth: '◢', Other: '◌' };
@@ -613,7 +615,7 @@ function renderGrid() {
     const profile = cardProfile(game);
     const presentation = cardPresentation(game);
     const requiredFiles = profile.data.filter((item) => !item.optional).length + (profile.requireOneOf?.length ? 1 : 0);
-    const contents = profile.id === 'midnight-club-3-remix-vr' ? 'Xbox Remix ISO' : profile.manualBuild ? 'Build or patch required' : isPreviewOnly(profile) ? 'In development' : profile.interactiveBuild && profile.support?.localApkOnly ? 'Personal build' : profile.interactiveBuild ? 'Build and install' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
+    const contents = profile.purchaseRequired ? 'Patreon' : profile.id === 'midnight-club-3-remix-vr' ? 'Xbox Remix ISO' : profile.manualBuild ? 'Build or patch required' : isPreviewOnly(profile) ? 'In development' : profile.interactiveBuild && profile.support?.localApkOnly ? 'Personal build' : profile.interactiveBuild ? 'Build and install' : requiredFiles ? `${requiredFiles} game file${requiredFiles === 1 ? '' : 's'}` : 'APK install';
     const variants = portFamily(game).length > 1 ? ` · ${portFamily(game).length} ports` : '';
     const count = state.sortMode === 'downloads' ? githubDownloads(game) : null;
     const downloads = count === null ? '' : `<div class="card-downloads">${count.toLocaleString()} GitHub downloads</div>`;
@@ -993,7 +995,7 @@ function needsRdrConfirmation(game) {
 function renderReadinessNote() {
   const game = selectedGame();
   const detail = $('#detailBody');
-  if (!game || !detail) return;
+  if (!game || !detail || game.purchaseRequired) return;
   detail.querySelector('.readiness-note')?.remove();
   const description = detail.querySelector('.detail-description');
   if (!description) return;
@@ -1081,6 +1083,14 @@ function buildRequirementCopyText(game) {
 }
 
 function detailHtml(game) {
+  if (game.purchaseRequired) {
+    return `${detailArtHtml(game)}
+      <div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div>
+      <h2 class="detail-title">${escapeHtml(game.title)}</h2>
+      <p class="detail-description">${escapeHtml(game.description)}</p>
+      <div class="guide-note"><strong>Purchase required</strong></div>
+      <a class="primary-button install-button" href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">Open on Patreon ↗</a>`;
+  }
   const source = sourceFor(game);
   const values = state.inputs[game.id] || {};
   if (game.id === 'alien-isolation-vr' || game.creatorBuilder) {
@@ -1353,6 +1363,7 @@ function bulkMatchFor(game) {
 function bulkCandidate(match) {
   const game = state.games.find((entry) => entry.id === match.gameId);
   if (!game) return { game: null, reason: 'Unknown game' };
+  if (game.purchaseRequired) return { game, hidden: true, reason: 'Purchase required' };
   const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
   const missing = (game.data || []).filter((item) => !item.optional && !match.files?.[item.id]);
   if (!state.selectedSerial) return { game, reason: 'Connect and scan a Quest first' };

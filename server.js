@@ -11,6 +11,7 @@ const { platformSupport } = require('./src/platform-support');
 const { runLunacid } = require('./src/lunacid-runner');
 const { runAlienIsolation } = require('./src/alien-isolation-runner');
 const { runCreatorBuilder } = require('./src/creator-builder');
+const { ensureQuestAppFolder } = require('./src/quest-app-folder');
 const { ensureRacerFolder, verifyRacerCartridge, copyRacerBook } = require('./src/racer-n64');
 const { installSimpsonsEffects } = require('./src/simpsons-mr');
 const { migrateStandaloneSettings } = require('./src/standalone-settings-migration');
@@ -256,7 +257,7 @@ function createApp(options = {}) {
   function catalog() { return [...getCatalog(), ...(settings.customGames || [])]; }
   function gameById(id) { return catalog().find((game) => game.id === id); }
   function requireSupported(game) { const support = platformSupport(game, options.platform, { arch: options.arch, findWine: options.findWine }); if (!support.supported) throw new Error(support.reason); }
-  function sourceFor(game) { return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'openmohaa-vr', 'l4d2-vr-standalone', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
+  function sourceFor(game) { if (game.purchaseRequired) return null; return game.source?.provider === 'pinned' || ['victory-heat-rally-vr', 'questgp', 'openmohaa-vr', 'l4d2-vr-standalone', 'splatquest', 'midnight-club-3-remix-vr', 'dead-space-vr', 'gta4-quest'].includes(game.id) ? game.source : settings.sources?.[game.id] || game.source; }
   function saveSettings() {
     if (!settingsPath) return Promise.resolve();
     const contents = JSON.stringify(settings, null, 2);
@@ -806,6 +807,9 @@ function createApp(options = {}) {
         log(`${step.label}...`);
         const result = await adb.run(step.args, (line) => { const trimmed = line.trim(); if (trimmed && !trimmed.includes('%')) log(trimmed.slice(0, 350)); });
         if (result && !job.log.at(-1)?.includes(result.slice(0, 40))) log(result.slice(0, 350));
+        if (game.id === 'lmquest' && step.args[2] === 'install' && (input.files.disc || input.files.pal)) {
+          await ensureQuestAppFolder(adb, input.serial, log, 'LMQuest', packages.lmquest, 'com.luigiquest.LuigiActivity');
+        }
         if (gtaInstall && step.args[2] === 'install') await gta4.prepareImport(adb, input.serial);
         if (game.id === 'swe1r-n64-vr' && step.args[2] === 'install' && (racerBundle || input.files?.rom)) {
           await ensureRacerFolder(adb, input.serial, log);
@@ -1858,6 +1862,7 @@ function createApp(options = {}) {
         const game = gameById(input.gameId);
         if (!game) throw new Error('Unknown game');
         requireSupported(game);
+        if (game.purchaseRequired) throw new Error('Purchase required. Open the creator’s Patreon page.');
         if (game.developmentPreview && !game.buildFromSource) throw new Error('This port is still in development.');
         if (game.personalBuild) throw new Error('Use Build and install on this game’s card.');
         if (game.communityDownload && input.apkMode === 'github' && input.acceptCommunityDownload !== true) throw new Error('Confirm the community APK on the game card before downloading.');

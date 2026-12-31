@@ -258,6 +258,21 @@ for (const id of ['forsaken-gameordie', 'unreal-gold-gameordie', 'ut99-gameordie
   });
 }
 
+test('Outlast displays a Patreon purchase link without a setup, APK, install or update action', () => {
+  const { context } = appHarness();
+  context.port = getCatalog().find(g => g.id === 'outlast-vr');
+  const check = code => vm.runInContext(code,context);
+  check("state.games = [port]; state.selectedSerial = 'Q3'; state.deviceLibrary.Q3 = {}; state.bulkApks[port.id] = 'other.apk'");
+  assert.match(check('releaseLabel(port)'),/Purchase required/);
+  const panel=check('detailHtml(port)');
+  assert.match(panel,/Purchase required/);
+  assert.ok(panel.includes('href="https://www.patreon.com/ampgamedev/posts/outlast-vr-quest-179676549"'));
+  assert.doesNotMatch(panel,/installButton|personalBuildButton|apkPath|releaseCard|Download &amp; install|Open official setup/);
+  assert.equal(check('isAvailableForInstall(port)'),false);
+  assert.equal(check('bulkCandidate({gameId:port.id,files:{}}).hidden'),true);
+  assert.equal(check('confirmedBulkUpdates().length'),0);
+});
+
 test('MC3 uses headset version after external updates and requires a disc only on legacy builds', () => {
   const { context } = appHarness();
   context.port = getCatalog().find(g => g.id === 'midnight-club-3-remix-vr');
@@ -600,6 +615,11 @@ test('every installed catalog port with detected data has a ready label when its
   for (const game of games) {
     context.checkedGame = game;
     const label = vm.runInContext('releaseLabel(checkedGame)', context);
+    if (game.purchaseRequired) {
+      assert.match(label, /Purchase required/);
+      assert.doesNotMatch(label, /READY/);
+      continue;
+    }
     assert.match(label, /READY/, game.id);
     assert.doesNotMatch(label, /<span class="status-pill installed">VERSION UNVERIFIED<\/span>/, game.id);
   }
@@ -745,7 +765,7 @@ test('library views keep popularity in Sort and add headset choices only while c
   assert.equal(vm.runInContext('state.libraryScope', context), 'all');
 });
 
-test('all released catalog choices have in-app install controls, including the former guide cards', () => {
+test('every port has in-app controls except the explicit Outlast purchase link', () => {
   const { context } = appHarness();
   context.ports = getCatalog();
   vm.runInContext('state.games = ports', context);
@@ -753,7 +773,10 @@ test('all released catalog choices have in-app install controls, including the f
     context.port = game;
     const html = vm.runInContext('detailHtml(port)', context);
     assert.doesNotMatch(html, /Open official setup|setup guide|build \/ patch guide|guided setup/i, game.id);
-    assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
+    if (game.id === 'outlast-vr') {
+      assert.match(html, /Purchase required/);
+      assert.doesNotMatch(html, /id="(?:personalBuildButton|installButton)"/);
+    } else assert.match(html, /id="(?:personalBuildButton|installButton)"/, game.id);
   }
   context.port = context.ports.find((port) => port.id === 'cod4-vrports');
   assert.match(vm.runInContext('detailHtml(port)', context), /Verified VRPorts build/);
@@ -1024,7 +1047,7 @@ test('Newest sorts the full catalog by recorded addition date while Most downloa
   context.catalogGames = games;
   vm.runInContext("state.games = catalogGames; state.libraryScope = 'all'; state.sortMode = 'newest'; renderGrid()", context);
   const ids = () => [...elements.get('#gameGrid').innerHTML.matchAll(/data-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(ids().slice(0, 34), ['nfs5-vr', 'nms-standalone-vr', 'stunt-race-fx-vr', 'l4d2-vr-standalone', 'viisports-resort', 'midnight-club-3-remix-vr', 'vampire-survivors-vr', 'repo-quest-vr', 'peak-quest-vr', 'lethal-company-vr', 'swe1r-n64-vr', 'racerquest', 'gta4-quest', 'fighting-mania-vr', 'f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
+  assert.deepEqual(ids().slice(0, 37), ['outlast-vr', 'lmquest', 'virtua-racing-vr', 'nfs5-vr', 'nms-standalone-vr', 'stunt-race-fx-vr', 'l4d2-vr-standalone', 'viisports-resort', 'midnight-club-3-remix-vr', 'vampire-survivors-vr', 'repo-quest-vr', 'peak-quest-vr', 'lethal-company-vr', 'swe1r-n64-vr', 'racerquest', 'gta4-quest', 'fighting-mania-vr', 'f3quest', 'dead-space-vr', 'slime-rancher-vr', 'tasm2-quest-vr', 'screamer2-vr', 'alien-isolation-vr', 'mafia-vr', 'stalker-cop-vr', 'ua-reforged-vr', 'mitaxr', 'flatout-2-vr', 'paper-mario-online-vr', 'cod4-vrports', 'galaxy-diorama-mr', 'sm64-diorama-mr', 'simpsons-hit-run-diorama-mr', 'timesplitters-future-perfect-vr', 'm64plus-quest', 'questgp', 'splatquest']);
   assert.equal(ids().length, rootGames.length);
   assert.ok(ids().indexOf('bugdom2-vr') > ids().indexOf('vib-ribbon-vr'));
   assert.match(elements.get('#libraryScopeNote').textContent, /Recently added to VR4ALL/);

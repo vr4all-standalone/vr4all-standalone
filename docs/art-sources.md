@@ -294,3 +294,6 @@ These images identify the ports and original games. Rights remain with their res
 - Stunt Race FX VR uses the [Pixelacos VR cover](https://pixelacos-vr.itch.io/stunt-race-fx-vr) and [the creator's Quest video](https://www.youtube.com/watch?v=wfhTeE9XPuU).
 - No Man's Sky uses the [Steam store header](https://store.steampowered.com/app/275850/) and [PlayStation VR reveal](https://www.youtube.com/watch?v=3RpKmuRX0CM) as related footage.
 - NFS5 VR uses [zobnin's launcher banner](https://github.com/zobnin/nfs5-vr/blob/v0.4.0/quest/res/drawable-nodpi/banner.webp) and [related PC footage](https://www.youtube.com/watch?v=8JQ8djD_I6s).
+- Virtua Racing uses the [Pixelacos VR cover](https://pixelacos-vr.itch.io/virtua-racing-quest-standalone) and [the creator’s Quest preview](https://www.youtube.com/watch?v=yklIqxS8Hh0).
+- Luigi's Mansion uses the thumbnail and related game footage from [Nintendo's GameCube trailer](https://www.youtube.com/watch?v=GvN4hHpfVqQ).
+- Outlast VR uses the [Steam header](https://store.steampowered.com/app/238320/Outlast/) and [Red Barrels' original teaser](https://www.youtube.com/watch?v=UUTON8f-YKg) as related footage.

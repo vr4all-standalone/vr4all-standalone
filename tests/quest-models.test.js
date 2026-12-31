@@ -9,7 +9,7 @@ const { getCatalog } = require('../src/catalog');
 const { requireSinglePlayerQuest, recipes } = require('../src/official-player-runner');
 
 test('each standard APK update plan stays on the selected Quest 2, 3 or 3S', () => {
-  const profiles = getCatalog().filter(game => !(game.playerInstall || game.personalBuild ||
+  const profiles = getCatalog().filter(game => !(game.purchaseRequired || game.playerInstall || game.personalBuild ||
     game.localPlayerInstall || game.interactiveBuild || game.buildApkOnWindows || game.buildFromSource));
   assert.ok(profiles.some(game => game.id === 'mitaxr'));
   const devices = parseDevices('List of devices attached\nQ2 device model:Quest_2\nQ3 device model:Quest_3\nQ3S device model:Quest_3S\n');

@@ -138,7 +138,12 @@ async function verifyGameFile(game, item, file) {
       }
       throw new Error('Choose a single-track Porsche Unleashed PC CD image (2048-byte ISO or 2352-byte BIN).');
     }
-    if (game.id === 'wakerquest' && (extension === '.ciso' || bytes.toString('ascii', 0, 4) === 'CISO')) {
+    if (game.id === 'lmquest' && extension === '.rvz') {
+      if (bytes.toString('latin1', 0, 4) !== 'RVZ\x01') throw new Error('Invalid RVZ disc image.');
+      // RVZ places the uncompressed disc header 16 bytes into the second header.
+      const { bytesRead: discBytes } = await handle.read(buffer, 0, 32, 0x48 + 0x10);
+      bytes = buffer.subarray(0, discBytes);
+    } else if (['wakerquest', 'lmquest'].includes(game.id) && (extension === '.ciso' || bytes.toString('ascii', 0, 4) === 'CISO')) {
       if (bytes.length < 9 || bytes.toString('ascii', 0, 4) !== 'CISO' || bytes.readUInt32LE(4) < 32 || bytes[8] !== 1) throw new Error('Invalid GameCube CISO disc header');
       const { bytesRead: discBytes } = await handle.read(buffer, 0, 32, 0x8000);
       if (discBytes !== 32 || buffer.readUInt32BE(0x1c) !== 0xc2339f3d) throw new Error('Invalid GameCube header in CISO disc');

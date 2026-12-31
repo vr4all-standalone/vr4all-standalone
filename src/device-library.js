@@ -5,6 +5,8 @@ const { isStalkerVoice } = require('./required-paths');
 const { shellQuote } = require('./transfer-verification');
 
 const packages = {
+  lmquest: 'com.luigiquest',
+  'virtua-racing-vr': 'es.pixelacos.virtuaracingquest',
   'stunt-race-fx-vr': 'io.github.sito.stuntracefxvr',
   'nfs5-vr': 'io.github.nfs5vr',
   'nms-standalone-vr': 'io.github.obeypalantir.nmsvr',
@@ -287,6 +289,8 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     return listCache.get(directory);
   }
   async function hasData(game, versionName) {
+    if (game.id === 'lmquest') return (await list(game.data[0].destination)).some(name => /^GLME01\.(?:iso|gcm|ciso|rvz)$/i.test(name));
+    if (game.id === 'virtua-racing-vr') return (await list(path.dirname(game.data[0].destination))).some(name => /\.32x$/i.test(name));
     if (game.id === 'stunt-race-fx-vr') return (await list(game.data[0].destination)).some(name => /\.(sfc|smc)$/i.test(name));
     if (game.id === 'nfs5-vr') {
       const [gameFolder, disc] = game.data;

@@ -59,6 +59,10 @@ function buildCatalog(games) {
   }
   for (const g of games) {
     const c = cards.get(g.variantOf || g.id);
+    if (g.purchaseRequired) {
+      c.purchaseUrl = g.projectUrl;
+      continue;
+    }
     const update = route(g);
     if (!update) {
       if (packages[g.id]) c.pc.push(packages[g.id]);
