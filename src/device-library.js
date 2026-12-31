@@ -271,7 +271,7 @@ const downloadPatterns = {
 
 // Some upstream release tags use unrelated build numbering. Leave these neutral
 // until the project exposes a reliable installed-to-release version mapping.
-const incomparableVersions = new Set(['midnight-club-3-remix-vr', 'cod4-vrports', 'paper-mario-online-vr', 'unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
+const incomparableVersions = new Set(['cod4-vrports', 'paper-mario-online-vr', 'unreal-gold-gameordie', 'ut99-gameordie', 'wii-compiled', 'nfsu2-vr', 'revolt-vr', 'mgs-vr', 'sourcevr', 'hotd2-dreamcast-vr', 'mok-upstream-vr', 'twilight-vr', 'gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'crazy-taxi-vr', 'bioshock-vr']);
 
 async function inspectDevice(adb, serial, games, knownPackages = {}) {
   const result = {};
@@ -286,7 +286,7 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     }
     return listCache.get(directory);
   }
-  async function hasData(game) {
+  async function hasData(game, versionName) {
     if (game.id === 'stunt-race-fx-vr') return (await list(game.data[0].destination)).some(name => /\.(sfc|smc)$/i.test(name));
     if (game.id === 'nfs5-vr') {
       const [gameFolder, disc] = game.data;
@@ -313,7 +313,8 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     if (game.id === 'midnight-club-3-remix-vr') {
       const { filesDir, hasImportedDisc, discPath } = require('./midnight-club-runner');
       const files = await list(filesDir);
-      return files.includes('libmain.so') && files.includes('libmain.txt')
+      const library = /^1\.(?:0\.\d+|1\.0)$/.test(versionName) ? 'libmain' : 'libgame';
+      return files.includes(library + '.so') && files.includes(library + '.txt')
         && (await hasImportedDisc(adb, serial) || (await list('/sdcard/Download')).includes(path.basename(discPath)));
     }
     if (game.id === 'swe1r-n64-vr') {
@@ -802,7 +803,7 @@ async function inspectDevice(adb, serial, games, knownPackages = {}) {
     if (!packageId) continue;
     const dump = await adb.run(['-s', serial, 'shell', 'dumpsys', 'package', packageId]).catch(() => '');
     const versionName = dump.match(/\bversionName=([^\s]+)/)?.[1] || null;
-    result[game.id] = { packageId, versionName, dataReady: await hasData(game), versionComparable: !incomparableVersions.has(game.id) };
+    result[game.id] = { packageId, versionName, dataReady: await hasData(game, versionName), versionComparable: !incomparableVersions.has(game.id) };
   }
   return result;
 }

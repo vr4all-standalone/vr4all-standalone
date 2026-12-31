@@ -26,6 +26,13 @@ final class Installer {
         }
         return !release.apkSha.equals(hash);
     }
+    static void checkLibrary(JSONObject rule,PackageInfo app,Releases.Asset release) throws IOException {
+        if(!rule.has("gameLibrary"))return;
+        if(app==null || !Policy.matchesGameLibrary(new File(app.applicationInfo.sourceDir),rule.optString("gameLibrary")))
+            throw new IOException("Rebuild once on Windows with your Xbox Remix ISO. Keep the app installed to preserve saves.");
+        if(!release.sha.equals(rule.optString("sha")) || release.code!=rule.optLong("code"))
+            throw new IOException("Unverified launcher. Check for VR4ALL updates.");
+    }
     static void submit(MainActivity ctx, JSONObject rule, Releases.Asset release, boolean update) throws Exception {
         String pkg=rule.getString("pkg");
         File source=File.createTempFile("download-",rule.has("zip")?".zip":".apk",ctx.getCacheDir());
@@ -53,6 +60,13 @@ final class Installer {
             if(Thread.currentThread().isInterrupted() || ctx.isFinishing() || ctx.isDestroyed())throw new InterruptedIOException();
             if(update && current==null)throw new IOException("App no longer installed");
             if(!update && current!=null)throw new IOException("Already installed. Scan for updates.");
+            if(rule.has("gameLibrary")){
+                if(!update || current==null)throw new IOException("First install requires a Windows build.");
+                checkLibrary(rule,current,release);
+                if(candidate.getLongVersionCode()!=release.code || current.getLongVersionCode()>=release.code
+                    || !Policy.matchesGameLibrary(apk,rule.optString("gameLibrary")))
+                    throw new IOException("Launcher no longer matches. Rescan the headset.");
+            }
             if(current!=null){
                 if(pkg.equals(ctx.getPackageName()) && !Policy.validSelfInstall(current.versionName,current.getLongVersionCode(),
                         release.tag,candidate.versionName,candidate.getLongVersionCode()))

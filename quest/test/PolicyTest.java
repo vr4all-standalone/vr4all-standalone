@@ -38,6 +38,14 @@ public final class PolicyTest {
         File a = File.createTempFile("quest", ".apk");
         try {
             zip(z, "PC/setup.exe","files\\DescentVR.apk");
+            check(!Policy.matchesGameLibrary(z,"110c8bc5b2f577b1"));
+            try(ZipOutputStream out=new ZipOutputStream(new FileOutputStream(a))){
+                out.putNextEntry(new ZipEntry("assets/gamelib.txt"));
+                out.write("110c8bc5b2f577b1\n".getBytes("US-ASCII"));
+                out.closeEntry();
+            }
+            check(Policy.matchesGameLibrary(a,"110c8bc5b2f577b1"));
+            check(!Policy.matchesGameLibrary(a,"3bf7479ccea8b9bb"));
             Policy.extract(z,a,"files/DescentVR\\.apk");
             check(a.length()==1 && Policy.sha(a).equals("684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1"));
             for (String[] invalid : new String[][]{{"../a.apk"},{"one.apk","two.apk"},{"readme.txt"}}) {

@@ -29,7 +29,10 @@ const notes = {
 function route(g, companion = false) {
   const id = g.id + (companion ? '.companion' : '');
   const asset = lock[id];
-  if (!asset || g.personalBuild || g.interactiveBuild || g.buildFromSource || g.buildApkOnWindows) return;
+  // MC3 builds its initial native library on Windows. Matching launchers can
+  // then update in place. Never offer the launcher by itself as a new game.
+  const launcherOnly = g.id === 'midnight-club-3-remix-vr' && asset?.gameLibrary;
+  if (!asset || (g.personalBuild && !launcherOnly) || g.interactiveBuild || g.buildFromSource || g.buildApkOnWindows) return;
   const src = companion ? (g.companionSource || (g.id === 'jkxr' &&
     {repo:g.source.repo, assetPattern:'^jkxrcompanion_[a-z0-9.]+meta\\.apk$'})) : g.source;
   if (!src || src.provider === 'pinned') return;
@@ -66,7 +69,7 @@ function buildCatalog(games) {
     if (other) c.updates.push(other);
     // Optional fields can represent required alternatives (disc OR folder).
     // Permit only explicit demos, headset downloads, or single self-contained APKs.
-    if (!c.install && !other && !update.zip && g.id !== '0ad-vr' &&
+    if (!c.install && !g.personalBuild && !other && !update.zip && g.id !== '0ad-vr' &&
         (g.data.length === 0 || (notes[g.id] && g.data.every(d => d.optional)))) {
       c.install = g.id;
       c.note = c.tool ? 'Tool only. Supply your own games.' : notes[g.id] || 'No game files needed.';

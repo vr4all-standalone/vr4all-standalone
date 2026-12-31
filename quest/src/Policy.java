@@ -26,6 +26,20 @@ final class Policy {
         if (identical || (code > 0 && installedCode > code)) return false;
         return code > installedCode || published > installed;
     }
+    // MC3's builder marks the interface between the launcher and personal disc data.
+    static boolean matchesGameLibrary(File apk,String expected) throws IOException {
+        if(!expected.matches("[a-f0-9]{16}"))return false;
+        try(ZipFile zip=new ZipFile(apk)){
+            ZipEntry entry=zip.getEntry("assets/gamelib.txt");
+            if(entry==null || entry.getSize()<16 || entry.getSize()>18)return false;
+            try(DataInputStream in=new DataInputStream(zip.getInputStream(entry))){
+                byte[] bytes=new byte[(int)entry.getSize()];
+                in.readFully(bytes);
+                String value=new String(bytes,java.nio.charset.StandardCharsets.US_ASCII);
+                return in.read()==-1 && (value.equals(expected) || value.equals(expected+"\n") || value.equals(expected+"\r\n"));
+            }
+        }
+    }
     static String sha(File f) throws IOException {
         MessageDigest md;
         try { md = MessageDigest.getInstance("SHA-256"); }

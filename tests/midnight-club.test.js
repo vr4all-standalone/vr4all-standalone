@@ -15,14 +15,14 @@ const runFile = require('node:util').promisify(require('node:child_process').exe
 const game = getCatalog().find(item => item.id === 'midnight-club-3-remix-vr');
 const pkg = packages[game.id];
 const payload = {
-  name: 'MC3-Remix-VR.zip',
-  browser_download_url: 'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.1.0/MC3-Remix-VR.zip',
-  digest: 'sha256:ebf50bcf2f0c355c4bccef53d8ddbbd0d743aadebcfc5afb183c894e0acd49fd',
+  name: 'MC3-Quest.apk', size: 270352092,
+  browser_download_url: 'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.2.6/MC3-Quest.apk',
+  digest: 'sha256:09a6a3689626cadcef41174f7735ee6f4df27af2dc8bbbf876b583aa1887c0fb',
 };
-const release = selectRelease(['v2.0.0', 'v1.1.0'].map(tag_name => ({ tag_name, assets: [payload] })), game.source);
+const release = selectRelease(['v2.0.0', 'v1.2.6'].map(tag_name => ({ tag_name, assets: [payload] })), game.source);
 
-test('MC3 selects the inspected kit, describes the disc and only offers a Windows build', () => {
-  assert.equal(release.tag, 'v1.1.0');
+test('MC3 selects the verified launcher, describes the disc and only offers a Windows build', () => {
+  assert.equal(release.tag, 'v1.2.6');
   assert.equal(game.console, 'Xbox');
   assert.equal(game.genre, 'Racing');
   assert.match(game.personalBuild.copyRequirement, /Remix .*Xbox.*Europe.*ISO/);
@@ -55,6 +55,11 @@ async function setup(t, flags = {}) {
       return '';
     }
     assert.equal(action, 'shell');
+    if (cmd === 'dumpsys') return 'versionName=' + (flags.version || '1.2.2');
+    if (cmd === 'cat' && rest[0] === filesDir + '/libgame.txt' && files.has(rest[0])) {
+      return (flags.mark || '110c8bc5b2f577b1') + ' ' + createHash('sha256').update('lib').digest('hex') + ' 3';
+    }
+    if (cmd === 'sha256sum') return createHash('sha256').update(flags.corrupt ? 'wrong' : 'lib').digest('hex');
     if (cmd === 'getprop') return 'Quest 3';
     if (cmd === 'pm') return rest[0] === 'path' ? 'package:/base.apk' : 'package:' + pkg;
     if (cmd === 'run-as') return flags.imported ? 'game-abc' : 'game-import-incomplete';
@@ -81,7 +86,14 @@ async function setup(t, flags = {}) {
   } };
   const options = {
     input: { serial: 'selected', gamePackage }, adb, release, workspaceRoot: path.join(dir, 'stage'), onLog() {},
-    releases: { downloadPackage: async r => { assert.equal(r.digest, payload.digest); return 'kit.zip'; } },
+    releases: {
+      download: async r => { assert.equal(r.digest, payload.digest); return 'MC3-Quest.apk'; },
+      downloadPackage: async r => {
+        assert.equal(r.digest, 'sha256:1008e9eeab7bf3dea0f7cd06fcf359a74a94c3c728f7f9cda59d05fbdd27c075');
+        assert.equal(r.downloadUrl, 'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.2.2/MC3-Remix-VR.zip');
+        return 'kit.zip';
+      },
+    },
     extract: async (archive, dest) => {
       assert.equal(archive, 'kit.zip');
       await fs.mkdir(path.join(dest, 'MC3-Remix-VR', 'quest-out'), { recursive: true });
@@ -94,8 +106,8 @@ async function setup(t, flags = {}) {
       assert.equal(path.basename(iso), path.basename(gamePackage));
       assert.deepEqual(await fs.readFile(iso), content);
       const hash = createHash('sha256').update('lib').digest('hex');
-      await fs.writeFile(path.join(cwd, 'quest-out', 'libmain.so'), 'lib');
-      await fs.writeFile(path.join(cwd, 'quest-out', 'libmain.txt'), '3bf7479ccea8b9bb ' + hash + ' 3\n');
+      await fs.writeFile(path.join(cwd, 'quest-out', 'libgame.so'), 'lib');
+      await fs.writeFile(path.join(cwd, 'quest-out', 'libgame.txt'), '110c8bc5b2f577b1 ' + hash + ' 3\n');
       return { code: 0 };
     },
   };
@@ -106,14 +118,47 @@ for (const imported of [false, true]) test('MC3 installs in place, checks transf
   const { options, files, calls } = await setup(t, { imported });
   const ready = async () => (await inspectDevice(options.adb, 'selected', [game]))[game.id].dataReady;
   assert.equal(await ready(), false);
-  assert.deepEqual(await installMidnightClub(options), { packageId: pkg, tag: 'v1.1.0' });
+  assert.deepEqual(await installMidnightClub(options), { packageId: pkg, tag: 'v1.2.6' });
   assert.ok(calls.some(([cmd]) => cmd === 'install'));
-  assert.deepEqual([...files.keys()], [...(imported ? [] : [discPath]), filesDir + '/libmain.so', filesDir + '/libmain.txt']);
+  assert.deepEqual([...files.keys()], [...(imported ? [] : [discPath]), filesDir + '/libgame.so', filesDir + '/libgame.txt']);
   assert.equal(await ready(), true);
-  files.delete(filesDir + '/libmain.so');
+  files.delete(filesDir + '/libgame.so');
   assert.equal(await ready(), false);
   assert.deepEqual(await fs.readdir(options.workspaceRoot), []);
   assert.ok((await fs.stat(options.input.gamePackage)).size);
+});
+
+test('MC3 updates an existing compatible launcher without an ISO, build, transfer or uninstall', async t => {
+  const { options, files, calls } = await setup(t, { imported: true });
+  files.set(filesDir + '/libgame.so', 3);
+  files.set(filesDir + '/libgame.txt', 85);
+  options.input = { serial: 'selected', mc3Update: true };
+  options.releases.downloadPackage = () => assert.fail('must not download the build kit');
+  assert.equal((await installMidnightClub(options)).tag, 'v1.2.6');
+  assert.deepEqual(calls.filter(([cmd]) => cmd !== 'shell'), [['install', '-r', 'MC3-Quest.apk']]);
+});
+
+test('MC3 blocks APK-only installs without compatible data, for old builds, or when already current or newer', async t => {
+  for (const flags of [{ imported: false }, { mark: '3bf7479ccea8b9bb' }, { corrupt: true },
+    { version: '1.1.0' }, { version: '1.2.6' }, { version: '1.3.0' }]) {
+    const { options, files, calls } = await setup(t, { imported: true, ...flags });
+    files.set(filesDir + '/libgame.so', 3);
+    files.set(filesDir + '/libgame.txt', 85);
+    await assert.rejects(installMidnightClub({ ...options, input: { serial: 'selected', mc3Update: true } }), /rebuild|current|newer/i);
+    assert.ok(!calls.some(([cmd]) => cmd === 'install'));
+  }
+});
+
+test('MC3 recognizes both library files on a legacy installation, and requires the new pair after migration', async t => {
+  const flags = { imported: true, version: '1.1.0' };
+  const { options, files } = await setup(t, flags);
+  files.set(filesDir + '/libmain.so', 3);
+  files.set(filesDir + '/libmain.txt', 85);
+  const scan = async () => (await inspectDevice(options.adb, 'selected', [game]))[game.id];
+  assert.equal((await scan()).dataReady, true);
+  assert.equal((await scan()).versionComparable, true);
+  flags.version = '1.2.6';
+  assert.equal((await scan()).dataReady, false);
 });
 
 test('MC3 rejects unexpected downloads, a wrong launcher, a failed build and non-Xbox input before install', async t => {

@@ -6,9 +6,9 @@ const { buildCatalog } = require('../quest/catalog');
 test('headset keeps initial install and update eligibility separate, including alternate ports', () => {
   const cards = buildCatalog(getCatalog());
   assert.equal(cards.length, 230);
-  assert.equal(cards.filter(c => c.updates.length).length, 184);
+  assert.equal(cards.filter(c => c.updates.length).length, 185);
   assert.equal(cards.filter(c => c.tool && c.updates.length).length, 7);
-  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 196);
+  assert.equal(cards.flatMap(c => c.updates).filter(u => !u.companion).length, 197);
   assert.equal(cards.flatMap(c => c.updates).filter(u => u.companion).length, 3);
   const byId = id => cards.find(c => c.id === id);
   assert.equal(byId('nfs5-vr').updates[0].pkg, 'io.github.nfs5vr');
@@ -22,7 +22,13 @@ test('headset keeps initial install and update eligibility separate, including a
   assert.deepEqual(byId('l4d2-vr-standalone').updates, []);
   assert.equal(byId('l4d2-vr-standalone').install, undefined);
   assert.equal(byId('midnight-club-3-remix-vr').install, undefined);
-  assert.deepEqual(byId('midnight-club-3-remix-vr').updates, []);
+  const mc3 = byId('midnight-club-3-remix-vr').updates[0];
+  assert.equal(mc3.pkg, 'com.mcder.HaveliSkywalker');
+  assert.equal(mc3.gameLibrary, '110c8bc5b2f577b1');
+  assert.equal(mc3.code, 10206999);
+  assert.match(mc3.url, /v1\.2\.6\/MC3-Quest\.apk$/);
+  assert.match(' v1.2.6', new RegExp(mc3.release));
+  assert.doesNotMatch(' updates-1.2.6', new RegExp(mc3.release));
   assert.equal(byId('fighting-mania-vr').install, undefined);
   assert.equal(byId('fighting-mania-vr').updates[0].pkg, 'com.corriedivitt.fightingmaniavr');
   assert.equal(byId('fighting-mania-vr').updates[0].code, 40);

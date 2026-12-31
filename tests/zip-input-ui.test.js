@@ -258,6 +258,24 @@ for (const id of ['forsaken-gameordie', 'unreal-gold-gameordie', 'ut99-gameordie
   });
 }
 
+test('MC3 uses headset version after external updates and requires a disc only on legacy builds', () => {
+  const { context } = appHarness();
+  context.port = getCatalog().find(g => g.id === 'midnight-club-3-remix-vr');
+  const check = code => vm.runInContext(code, context);
+  check("state.selectedSerial = 'QUEST'; state.games = [port]; state.bulkMode = 'update'; state.deviceLibrary.QUEST = { [port.id]: { versionName: '1.1.0', dataReady: true } }; state.releases[port.id] = { tag: 'v1.2.6' }");
+  assert.equal(check('versionStatus(port)'), 'status-update');
+  assert.equal(check('confirmedBulkUpdates().length'), 0);
+  assert.match(check('personalBuildHtml(port)'), /Xbox.*ISO/s);
+  check("state.deviceLibrary.QUEST[port.id].versionName = '1.2.2'");
+  assert.equal(check('confirmedBulkUpdates().length'), 1);
+  assert.equal(check('bulkCandidate({gameId:port.id,files:{}}).reason'), '');
+  assert.match(check('personalBuildHtml(port)'), /Update Quest launcher/);
+  assert.doesNotMatch(check('personalBuildHtml(port)'), /buildGamePath/);
+  check("state.deviceLibrary.QUEST[port.id].versionName = '1.2.7'");
+  assert.equal(check('versionStatus(port)'), 'status-current');
+  assert.equal(check('confirmedBulkUpdates().length'), 0);
+});
+
 test('Spider-Man launcher updates match the corresponding full release version even when APK bytes differ', () => {
   const { context } = appHarness();
   context.port = getCatalog().find(g => g.id === 'tasm2-quest-vr');

@@ -2277,7 +2277,7 @@ function createApp(options = {}) {
             const target = devices.find((device) => device.serial === input.serial && device.state === 'device');
             if (confirmRdrQuest2(target, requestInput.quest2Confirmation)) input.approvedQuest2 = true;
           }
-          if (!input.nmsSetupOnly) input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
+          if (!input.nmsSetupOnly && !input.mc3Update) input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
           if (input.audioSource) input.audioSource = await rememberInput(game, 'audioSource', input.audioSource);
           const job = { id: crypto.randomUUID(), gameId: game.id, title: input.nmsSetupOnly ? 'WinlatorXR dawn-42' : game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
           jobs.set(job.id, job);

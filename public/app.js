@@ -362,6 +362,12 @@ function compareVersionParts(left, right) {
   }
   return 0;
 }
+function mc3LauncherUpdate(game) {
+  if (game?.id !== 'midnight-club-3-remix-vr' || versionStatus(game) !== 'status-update') return false;
+  const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
+  const installed = parsedVersion(device?.versionName);
+  return Boolean(installed && compareVersionParts(installed, parsedVersion('1.1.1')) >= 0);
+}
 function versionStatus(game) {
   const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
   const release = state.releases[game.id];
@@ -376,7 +382,14 @@ function versionStatus(game) {
   if (game.localPlayerInstall === 'sclerosis') return 'status-current';
   if (game.id === 'fzero-x-virtuavr' && device.packageId === 'dev.gdiffuser.quest') return 'status-current';
   const completed = state.installed?.[state.selectedSerial]?.[game.id];
-  if (['ace-combat-zero-vr', 'dead-space-vr', 'midnight-club-3-remix-vr'].includes(game.id)) {
+  if (game.id === 'midnight-club-3-remix-vr') {
+    // The creator's in-headset updater can advance past our saved build receipt.
+    const installed = parsedVersion(device.versionName);
+    const latest = parsedVersion(release?.tag);
+    if (!installed || !latest || release.stale) return 'status-installed';
+    return compareVersionParts(installed, latest) < 0 ? 'status-update' : 'status-current';
+  }
+  if (['ace-combat-zero-vr', 'dead-space-vr'].includes(game.id)) {
     if (!release || release.stale || completed?.packageId !== device.packageId || !completed.tag) return 'status-installed';
     return completed.tag === release.tag ? 'status-current' : 'status-update';
   }
@@ -429,6 +442,9 @@ function statusExplanation(game) {
   if (game.id === 'fzero-x-virtuavr' && status === 'status-current') return 'Quest APK and all three prepared F-Zero files found. Ready to play; creator releases are downloaded manually.';
   if (game.id === 'ace-combat-zero-vr' && status === 'status-current') return 'Personal Ace Combat Zero APK, US disc and generated memory image are on this Quest. The build matches the latest checked creator setup.';
   if (status === 'status-current') return game.id === 'bioshock-vr' ? 'BioShock APK and game files found; VR4ALL installed the latest checked creator build.' : game.id === 'bioshock-infinite-vr' ? 'BioShock Infinite APK and Steam game files found; VR4ALL installed the latest checked stable creator build.' : game.id === 'victory-heat-rally-vr' ? 'Your personal Victory Heat Rally build is installed and matches the latest checked creator builder release.' : `Port APK and game files found; the installed build matches the latest checked ${releaseProviderName(sourceFor(game))} release.`;
+  if (status === 'status-update' && game.id === 'midnight-club-3-remix-vr') {
+    return mc3LauncherUpdate(game) ? 'Update the Quest app without rebuilding or transferring your disc.' : 'This older launcher needs a one-time rebuild from your Xbox Remix ISO. Keep the app installed to preserve saves.';
+  }
   if (status === 'status-update') return game.id === 'bioshock-vr' ? 'BioShock is installed; a newer creator installer is available.' : game.id === 'bioshock-infinite-vr' ? 'BioShock Infinite is installed; a newer stable creator installer is available. VR4ALL can run it with your saved Steam folder.' : game.id === 'victory-heat-rally-vr' ? 'A newer Victory Heat Rally builder is available. VR4ALL can rebuild your personal APK from the saved game folder.' : game.id === 'mario64mr' ? 'A newer Mario 64 MR release needs the Quest APK and your ROM-built game data updated together. VR4ALL can rebuild both from your saved ROM.' : 'Port APK and game files found; a newer checked Quest APK is available.';
   if (game.personalBuild) return 'Quest package found and required data checks passed. Ready to play; VR4ALL cannot confirm this build against the author’s latest source.';
   const release = state.releases[game.id];
@@ -631,7 +647,7 @@ function playCardVideo(art, game) {
 function confirmedBulkUpdates() {
   if (!state.selectedSerial || !(state.selectedSerial in state.deviceLibrary)) return [];
   return state.games.filter((game) => state.deviceLibrary[state.selectedSerial]?.[game.id]
-    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr') && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !isPreviewOnly(game) && game.support?.supported !== false
+    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr' || mc3LauncherUpdate(game)) && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !isPreviewOnly(game) && game.support?.supported !== false
     && versionStatus(game) === 'status-update');
 }
 function updateBulkUpdateButton() {
@@ -730,6 +746,7 @@ function renderInstallSpace() {
   const storage = storageSerial === state.selectedSerial && selectedStorage;
   const parts = [];
   if (game.id === 'gta4-quest' && !installed?.dataReady) parts.push('17 GB free needed for setup · about 9 GB installed');
+  else if (mc3LauncherUpdate(game)) parts.push('270 MB launcher download');
   else if (game.id === 'midnight-club-3-remix-vr') parts.push('About 11 GB free needed for setup');
   else if (build) parts.push('Size depends on the build');
   else if (needed && !measured) parts.push('Calculating size…');
@@ -935,7 +952,7 @@ function updateInstallEnabled() {
   if (buildButton) {
     const game = selectedGame();
     const values = state.inputs[game?.id] || {};
-    buildButton.disabled = game?.support?.supported === false || state.installSubmitting || !state.selectedSerial || !localPathAvailable(game, 'gamePackage') || game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !localPathAvailable(game, 'audioSource') || state.jobs.some((job) => ['queued', 'running'].includes(job.status) && (job.serial === state.selectedSerial && job.gameId === game.id || job.kind === 'build-tools' && job.gameId === game.id));
+    buildButton.disabled = game?.support?.supported === false || state.installSubmitting || !state.selectedSerial || (!mc3LauncherUpdate(game) && !localPathAvailable(game, 'gamePackage')) || game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !localPathAvailable(game, 'audioSource') || state.jobs.some((job) => ['queued', 'running'].includes(job.status) && (job.serial === state.selectedSerial && job.gameId === game.id || job.kind === 'build-tools' && job.gameId === game.id));
   }
 }
 
@@ -1015,6 +1032,13 @@ function rememberInputs() {
 function personalBuildHtml(game) {
   const values = state.inputs[game.id] || {};
   const build = game.personalBuild;
+  if (mc3LauncherUpdate(game)) {
+    return `${detailArtHtml(game)}<h2 class="detail-title">${escapeHtml(game.title)}</h2>
+      <p class="detail-description">Close MC3 Remix VR before updating. VR4ALL checks your existing game library and updates only the Quest launcher. Your disc and saves stay in place.</p>
+      <div id="releaseCard" class="release-card"></div>
+      <button type="button" id="personalBuildButton" class="primary-button install-button">Update Quest launcher</button>
+      <p id="installSpace" class="install-space" role="status"></p><div id="jobContainer"></div>`;
+  }
   const phoneExportCard = ['rdr1-vr', 'gta-sa-vr', 'gta-sa-diorama-mr'].includes(game.id) ? `<div class="sdk-setup-card"><strong>Game installed on your Android phone?</strong><p class="field-help">${game.id === 'rdr1-vr' ? 'Check your Google Play or Netflix installation over USB before copying. Complete phone APKs need no extra source. If world, cutscene or audio packs are private, you need matching Additional RDR game data or existing root access. VR4ALL does not supply a data download, and another edition is not guaranteed to fix missing files.' : 'Export the complete Google Play game over USB, then VR4ALL selects the saved folder for you.'}</p><button id="exportPhoneButton" type="button" class="small-button">Export game from phone</button></div>` : '';
   const inputBlock = (target, label, hint, value) => `<div class="requirement build-requirement"><div class="requirement-top"><span class="requirement-name">${escapeHtml(label)}</span><span class="format-chip">${build.foldersOnly ? 'FOLDER' : build.fileOnly && target === 'gamePackage' ? 'FILE' : 'FILE OR FOLDER'}</span></div><p class="field-help">${escapeHtml(hint)}</p>${target === 'audioSource' && build.audioDownloadUrl ? `<div class="build-pickers"><a class="small-button" href="${escapeHtml(build.audioDownloadUrl)}" target="_blank" rel="noopener noreferrer">Download required audio pack ↗</a></div><p class="field-help">Expected file: <code>${escapeHtml(build.audioFileName)}</code></p>` : ''}<input id="${target === 'gamePackage' ? 'buildGamePath' : 'buildAudioPath'}" class="text-input build-path-input" value="${escapeHtml(value || '')}" placeholder="Choose or drop your own ${escapeHtml(label.toLowerCase())}"><div class="build-pickers">${build.foldersOnly ? '' : `<button type="button" class="small-button build-browse-btn" data-build-kind="file" data-build-target="${target}">Choose file</button>`}${build.fileOnly && target === 'gamePackage' ? '' : `<button type="button" class="small-button build-browse-btn" data-build-kind="directory" data-build-target="${target}">Choose folder</button>`}</div><div class="drop-zone build-drop-zone" data-build-target="${target}">Drop ${escapeHtml(label.toLowerCase())} here</div>${state.savedPaths[game.id]?.[target] && state.pathAvailability[game.id]?.[target] === false ? '<p class="file-check error">Saved path is missing or has the wrong format. Reconnect its drive or choose it again.</p>' : ''}</div>`;
   return `${detailArtHtml(game)}<div class="detail-series">${escapeHtml(game.console)} · ${escapeHtml(game.genre)} · ${escapeHtml(game.series)}</div><h2 class="detail-title">${escapeHtml(game.title)}</h2><p class="detail-description">${escapeHtml(game.description)}</p>${portChoiceHtml(game)}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">1</span> ${escapeHtml(build.inputStep || 'Drop your original game export')}</div>${phoneExportCard}${inputBlock('gamePackage', build.gameLabel, build.gameHint, values.gamePackage)}${build.audioLabel ? `<div class="detail-step build-second-step"><span class="step-number">2</span> ${escapeHtml(build.audioStep || (game.id === 'fzero-x-virtuavr' ? 'Add the creator’s installer package' : 'Add the required audio pack'))}</div>${inputBlock('audioSource', build.audioLabel, build.audioHint, values.audioSource)}` : ''}<div class="guide-note">${escapeHtml(game.guidance)}</div><p class="field-help"><a href="${escapeHtml(game.projectUrl)}" target="_blank" rel="noopener noreferrer">${game.id === 'fzero-x-virtuavr' ? 'Download official Quest R10 package' : game.id === 'splatquest' ? 'SplatQuest Builder releases on GitHub' : "Read the author's requirements"} ↗</a>${build.toolUrl ? ` · <a href="${escapeHtml(build.toolUrl)}" target="_blank" rel="noopener noreferrer">Official DeltaPatcher on GitHub ↗</a>` : ''}${build.decoderUrl ? ` · <a href="${escapeHtml(build.decoderUrl)}" target="_blank" rel="noopener noreferrer">xdelta3 decoder source ↗</a>` : ''}. ${escapeHtml(build.processDescription || 'VR4ALL downloads the author’s current source, validates your files through the official builder, and installs only to the selected Quest. First builds can download several GB of tools.')}</p>${game.releaseKind === 'patch' || game.releaseKind === 'installer' ? '<div id="releaseCard" class="release-card"></div>' : ''}<div class="detail-divider"></div><div class="detail-step"><span class="step-number">${build.audioLabel ? '3' : '2'}</span> ${escapeHtml(build.actionLabel || 'Build and install')} to your Quest</div>${game.id === 'liberty-city-vr' ? '<label class="field-help"><input id="libertySdkConsent" type="checkbox"> I accept the Android SDK licenses if the creator’s manager needs to download build tools.</label>' : ''}<button type="button" id="personalBuildButton" class="primary-button install-button">${escapeHtml(build.actionLabel || 'Build and install')} <span>→</span></button><p id="installSpace" class="install-space" role="status" title="Estimated from the APK and selected files. Android may need extra space to install or unpack the game."></p>${game.afterInstall ? `<p class="after-note">${escapeHtml(game.afterInstall)}</p>` : ''}<div id="jobContainer"></div>`;
@@ -1334,6 +1358,7 @@ function bulkCandidate(match) {
   if (state.bulkMode === 'update' && versionStatus(game) !== 'status-update') return { game, reason: 'No confirmed APK update for this port' };
   if (state.bulkMode === 'new' && incompletePair(game, id => Boolean(match.files?.[id]))) return { game, reason: 'Add both Punch Mania 2 files or leave both empty' };
   if (game.personalBuild) {
+    if (mc3LauncherUpdate(game)) return { game, reason: '' };
     if (game.id === 'nms-standalone-vr') return { game, reason: 'Open the game card to prepare WinlatorXR and confirm your store details' };
     const inputs = match.buildInputs || {};
     if (!inputs.gamePackage) return { game, reason: `Add ${game.personalBuild.gameLabel || 'the original game files'} on this game's card` };
@@ -1381,7 +1406,7 @@ function renderBulkMatches() {
     if (!game || hidden) return '';
     visible++;
     const files = Object.keys(match.files || {}).length + Object.keys(match.buildInputs || {}).length;
-  const details = `${game.personalBuild || game.buildFromSource && !bulkUseLocalApk(game, match) ? 'Build from your saved game files' : bulkUseLocalApk(game, match) ? 'Local APK' : sourceFor(game) && (!game.manualRelease || game.playerInstall) ? `Official ${releaseProviderName(sourceFor(game))} release` : 'APK needed'}${installType(game) === 'apk-included' ? ' · Game files included' : ''}${files ? ` · ${files} saved game file${files > 1 ? 's' : ''}` : ''}${bulkUseLocalApk(game, match) && match.checks?.apk ? ` · ${match.checks.apk}` : ''}`;
+  const details = `${mc3LauncherUpdate(game) ? 'Update Quest launcher only' : game.personalBuild || game.buildFromSource && !bulkUseLocalApk(game, match) ? 'Build from your saved game files' : bulkUseLocalApk(game, match) ? 'Local APK' : sourceFor(game) && (!game.manualRelease || game.playerInstall) ? `Official ${releaseProviderName(sourceFor(game))} release` : 'APK needed'}${installType(game) === 'apk-included' ? ' · Game files included' : ''}${files ? ` · ${files} saved game file${files > 1 ? 's' : ''}` : ''}${bulkUseLocalApk(game, match) && match.checks?.apk ? ` · ${match.checks.apk}` : ''}`;
     const placements = (game.data || []).filter((item) => match.files?.[item.id]).map((item) => `${item.label}: ${match.files[item.id].split(/[\\/]/).at(-1)} → ${item.destination}`).join(' · ');
     return `<label class="bulk-match ${reason ? 'unavailable' : ''}"><input type="checkbox" class="bulk-select" value="${escapeHtml(game.id)}" ${reason || state.bulkRunning ? 'disabled' : ''}><span><strong>${escapeHtml(game.title)}</strong><small>${escapeHtml(details)}${reason ? ` · ${escapeHtml(reason)}` : ''}</small>${placements ? `<small>${escapeHtml(placements)}</small>` : ''}</span></label>`;
   }).join('');
@@ -1495,7 +1520,7 @@ async function runBulkInstall(idsOverride = null) {
       const device = state.deviceLibrary[targetSerial]?.[gameId];
       const files = device?.dataReady || game.reuseInstalledData && device ? {} : match.files;
       const result = game.personalBuild
-        ? await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId, serial: targetSerial, gamePackage: match.buildInputs.gamePackage, audioSource: match.buildInputs.audioSource }) })
+        ? await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId, serial: targetSerial, ...(mc3LauncherUpdate(game) ? { mc3Update: true } : { gamePackage: match.buildInputs.gamePackage, audioSource: match.buildInputs.audioSource }) }) })
         : game.localPlayerInstall === 'sclerosis'
         ? await api('/api/sclerosis-install', { method: 'POST', body: JSON.stringify({ gameId, serial: targetSerial, apkPath: match.apkPath, gamePath: files.gamePath }) })
         : game.playerInstall
@@ -1936,7 +1961,8 @@ async function buildPersonalGame(nmsSetupOnly = false) {
   const values = state.inputs[game.id] || {};
   if (!state.selectedSerial) return toast('Connect and select an authorized Quest first.', true);
   if (nmsSetupOnly && game.id !== 'nms-standalone-vr') return;
-  if (!nmsSetupOnly && !values.gamePackage) return toast(`Choose your ${game.personalBuild.gameLabel}.`, true);
+  const mc3Update = mc3LauncherUpdate(game);
+  if (!mc3Update && !nmsSetupOnly && !values.gamePackage) return toast(`Choose your ${game.personalBuild.gameLabel}.`, true);
   if (game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !values.audioSource) return toast(`Choose ${game.personalBuild.audioLabel}.`, true);
   if (game.id === 'liberty-city-vr' && !$('#libertySdkConsent')?.checked) return toast('Accept the Android SDK licenses for the creator’s build tools before starting.', true);
   const targetSerial = state.selectedSerial;
@@ -1961,7 +1987,7 @@ async function buildPersonalGame(nmsSetupOnly = false) {
     if (targetSerial !== state.selectedSerial) throw new Error('The selected headset changed. Review the target and try again.');
     const nms = game.id !== 'nms-standalone-vr' ? {} : nmsSetupOnly ? { nmsSetupOnly: true }
       : { account: $('#nmsAccount')?.value, steamId: $('#nmsSteamId')?.value };
-    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: targetSerial, ...nms, quest2Confirmation, gamePackage: values.gamePackage, audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
+    const result = await api('/api/personal-build', { method: 'POST', body: JSON.stringify({ gameId: game.id, serial: targetSerial, ...nms, quest2Confirmation, ...(mc3Update ? { mc3Update } : { gamePackage: values.gamePackage }), audioSource: values.audioSource, acceptSdkLicenses: game.id === 'liberty-city-vr' && $('#libertySdkConsent')?.checked === true }) });
     state.jobs.unshift(result.job);
     state.activeJobId = result.job.id;
     renderJob();

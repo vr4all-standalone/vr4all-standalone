@@ -203,6 +203,8 @@ public final class MainActivity extends Activity {
                 boolean present=has(c);
                 String detail=pc?(c.optJSONArray("updates").length()==0 ? "Needs PC for installs and updates" :
                     "Set up on PC first · Quest updates supported"):c.optString("note");
+                if(c.optString("id").equals("midnight-club-3-remix-vr"))
+                    detail="Build on Windows with an Xbox Remix ISO first. Rebuild v1.1.0 or earlier once before Quest updates.";
                 if(c.optString("id").equals("gta4-quest"))
                     detail+="\nBased on GTA IV VR for Quest by Yevhen Dubrovskyi - https://github.com/dubrovskiy-yevhen-stakelogic/gta4-quest";
                 if(pc&&(c.optString("id").equals("max-payne-nightmare-vr")||c.optString("id").equals("crazy-taxi-vr")))
@@ -360,7 +362,10 @@ public final class MainActivity extends Activity {
             try {
                 task.asset=Releases.latest(task.rule);
                 PackageInfo app=Installer.installed(this,task.rule.optString("pkg"));
-                if(app!=null)newer=Installer.needsUpdate(this,app,task.asset);
+                if(app!=null && Installer.needsUpdate(this,app,task.asset)){
+                    Installer.checkLibrary(task.rule,app,task.asset);
+                    newer=true;
+                }
             } catch(Exception e) { problem=error(e); }
             final String issue=problem; final boolean show=newer;
             runOnUiThread(()->{

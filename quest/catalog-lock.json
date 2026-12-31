@@ -1,4 +1,14 @@
 {
+  "midnight-club-3-remix-vr": {
+    "pkg": "com.mcder.HaveliSkywalker",
+    "url": "https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.2.6/MC3-Quest.apk",
+    "sha": "09a6a3689626cadcef41174f7735ee6f4df27af2dc8bbbf876b583aa1887c0fb",
+    "bytes": 270352092,
+    "code": 10206999,
+    "published": "2026-12-30T19:03:50Z",
+    "tag": "v1.2.6",
+    "gameLibrary": "110c8bc5b2f577b1"
+  },
   "0ad-vr": {
     "pkg": "com.bilko.zeroadvr",
     "url": "https://github.com/SgtBilko76/0AD-VR/releases/download/v0.1.0-beta/0AD-VR-Quest-v0.1.0-beta.apk",

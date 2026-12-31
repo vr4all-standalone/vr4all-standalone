@@ -10,16 +10,25 @@ const { readDeviceStorage } = require('./device-storage');
 const { verifyPushedFile } = require('./transfer-verification');
 const { runLogged } = require('./run-logged');
 
-// HavelisCZ v1.1.0 pairs the launcher's assets/gamelib.txt with a per-disc native library.
-const digest = 'sha256:ebf50bcf2f0c355c4bccef53d8ddbbd0d743aadebcfc5afb183c894e0acd49fd';
+// The creator publishes the compiler and launcher separately. Both must agree
+// on assets/gamelib.txt (build.py quest_mark) before using a disc-built library.
+const libraryMark = '110c8bc5b2f577b1';
+const downloadBase = 'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/';
+const buildKit = Object.freeze({
+  tag: 'v1.2.2', assetName: 'MC3-Remix-VR.zip', size: 1244672310,
+  downloadUrl: downloadBase + 'v1.2.2/MC3-Remix-VR.zip',
+  digest: 'sha256:1008e9eeab7bf3dea0f7cd06fcf359a74a94c3c728f7f9cda59d05fbdd27c075',
+});
+const digest = 'sha256:09a6a3689626cadcef41174f7735ee6f4df27af2dc8bbbf876b583aa1887c0fb';
 const packageId = 'com.mcder.HaveliSkywalker';
 const filesDir = '/sdcard/Android/data/' + packageId + '/files';
 const discPath = '/sdcard/Download/MC3-Remix.iso';
 const disc = { label: 'Xbox Remix ISO', extensions: ['.iso'], destination: '/sdcard/Download/' };
 const GiB = 1024 ** 3;
 
-async function validateMidnightClubInput({ gamePackage, serial }) {
+async function validateMidnightClubInput({ gamePackage, serial, mc3Update }) {
   if (typeof serial !== 'string' || !/^[A-Za-z0-9._:-]+$/.test(serial)) throw new Error('Choose a connected Quest.');
+  if (mc3Update === true) return { serial, mc3Update: true };
   if (typeof gamePackage !== 'string' || !path.isAbsolute(gamePackage) || !/\.(iso|zip|7z|rar)$/i.test(gamePackage)
       || !(await fs.lstat(gamePackage).catch(() => null))?.isFile()) {
     throw new Error('Choose your original Xbox Midnight Club 3: DUB Edition Remix ISO or an archive containing it.');
@@ -53,6 +62,22 @@ async function hasImportedDisc(adb, serial) {
   return /^game-(?!import)\S+/m.test(files);
 }
 
+async function verifyExistingGame(shell, adb, serial) {
+  const dump = await shell('dumpsys', 'package', packageId);
+  const version = dump.match(/\bversionName=(\d+)\.(\d+)\.(\d+)(?=\s|$)/)?.slice(1).map(Number);
+  const rebuild = 'Close MC3 Remix VR and rebuild with your Xbox Remix ISO on Windows. The installed game data could not be verified for an APK-only update.';
+  if (!version || version[0] < 1 || (version[0] === 1 && (version[1] < 1 || (version[1] === 1 && version[2] < 1)))) throw new Error(rebuild);
+  if (version[0] > 1 || version[1] > 2 || (version[1] === 2 && version[2] >= 6)) throw new Error('MC3 Remix VR is current or newer. Rescan the headset.');
+  const info = (await shell('cat', filesDir + '/libgame.txt').catch(() => '')).trim();
+  const [mark, hash, size] = info.split(' ');
+  if (mark !== libraryMark || !/^[a-f0-9]{64}$/.test(hash) || !/^[1-9]\d*$/.test(size)
+      || (await shell('stat', '-c', '%s', filesDir + '/libgame.so').catch(() => '')).trim() !== size
+      || (await shell('sha256sum', filesDir + '/libgame.so').catch(() => '')).split(/\s/)[0] !== hash
+      || (!await hasImportedDisc(adb, serial) && !(Number(await shell('stat', '-c', '%s', discPath).catch(() => '')) > 0))) {
+    throw new Error(rebuild);
+  }
+}
+
 async function sendFile(adb, serial, source, target) {
   const part = target + '.' + randomUUID() + '.part';
   const prefix = ['-s', serial];
@@ -68,11 +93,11 @@ async function sendFile(adb, serial, source, target) {
 
 async function installMidnightClub({ input, release, releases, adb, inspectApk, workspaceRoot, onLog,
   run = runLogged, extract = extractZipSafely }) {
-  if (release?.tag !== 'v1.1.0' || release.stale || release.assetName !== 'MC3-Remix-VR.zip' || release.digest !== digest
-      || release.downloadUrl !== 'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.1.0/MC3-Remix-VR.zip') {
-    throw new Error('Could not verify HavelisCZ’s official Midnight Club 3 Remix v1.1.0 kit. Check for VR4ALL updates and retry.');
+  if (release?.tag !== 'v1.2.6' || release.stale || release.assetName !== 'MC3-Quest.apk' || release.digest !== digest
+      || release.downloadUrl !== downloadBase + 'v1.2.6/MC3-Quest.apk') {
+    throw new Error('Could not verify HavelisCZ’s official Midnight Club 3 Remix v1.2.6 launcher. Check for VR4ALL updates and retry.');
   }
-  const { gamePackage, serial } = await validateMidnightClubInput(input);
+  const { gamePackage, serial, mc3Update } = await validateMidnightClubInput(input);
   const shell = (...args) => adb.run(['-s', serial, 'shell', ...args], undefined, { timeoutMs: 15000 });
   const checkHeadset = async () => {
     const model = questModel(await shell('getprop', 'ro.product.model'));
@@ -81,6 +106,24 @@ async function installMidnightClub({ input, release, releases, adb, inspectApk, 
     return model;
   };
   if (await checkHeadset() !== 'Quest 3') onLog('The creator targets Quest 3. Other headset models are untested.');
+  const downloadLauncher = async () => {
+    onLog('Downloading and verifying the MC3 Remix VR v1.2.6 Quest launcher…');
+    const apk = await releases.download(release);
+    if (await inspectApk(apk, adb.getPath?.()) !== packageId) throw new Error('The MC3 Remix VR launcher package could not be verified.');
+    return apk;
+  };
+  const installLauncher = async apk => {
+    await checkHeadset();
+    onLog('Installing MC3 Remix VR on the selected Quest and keeping existing saves…');
+    const installed = await adb.run(['-s', serial, 'install', '-r', apk], undefined, { timeoutMs: 600000 });
+    if (!/\bSuccess\b/.test(installed) || !/^package:/m.test(await shell('pm', 'path', packageId))) throw new Error('Could not confirm MC3 Remix VR installation. ' + installed);
+  };
+  if (mc3Update) {
+    const apk = await downloadLauncher();
+    await verifyExistingGame(shell, adb, serial);
+    await installLauncher(apk);
+    return { tag: release.tag, packageId };
+  }
   await fs.mkdir(workspaceRoot, { recursive: true });
   const stage = await fs.mkdtemp(path.join(workspaceRoot, 'mc-'));
   try {
@@ -101,29 +144,25 @@ async function installMidnightClub({ input, release, releases, adb, inspectApk, 
     const storage = await readDeviceStorage(adb, serial);
     const required = (sendDisc ? bytes : 0) + (imported ? 1 : 6) * GiB;
     if (storage && storage.freeBytes < required) throw new Error('Free at least ' + Math.ceil(required / GiB) + ' GB on the selected Quest before building.');
-    onLog('Downloading and verifying HavelisCZ’s Windows kit (about 1 GB)…');
-    const archive = await releases.downloadPackage(release);
+    onLog('Downloading and verifying HavelisCZ’s v1.2.2 Windows kit (about 1.25 GB)…');
+    const archive = await releases.downloadPackage(buildKit);
     const dir = path.join(stage, 'kit');
     onLog('Extracting the verified compiler and Quest launcher…');
     await extract(archive, dir, { maxBytes: 6 * GiB });
     const root = path.join(dir, 'MC3-Remix-VR');
-    const apk = path.join(root, 'quest', 'MC3-Quest.apk');
-    if (await inspectApk(apk, adb.getPath?.()) !== packageId) throw new Error('The MC3 Remix VR launcher package could not be verified.');
+    const apk = await downloadLauncher();
     onLog('Building the Quest library from your Xbox disc. This may take several minutes…');
     const result = await run(path.join(root, 'tools', 'python', 'python.exe'), ['-E', '-s', '-B', '-X', 'utf8', 'build.py', iso, '--quest'],
       { cwd: root, onLine: onLog, timeoutMs: 6 * 3600000 });
     if (result.code !== 0) throw new Error('MC3 Remix build failed. Check the Xbox Remix edition. ' + result.tail.slice(-6).join(' | '));
-    const library = path.join(root, 'quest-out', 'libmain.so');
-    const manifest = path.join(root, 'quest-out', 'libmain.txt');
+    const library = path.join(root, 'quest-out', 'libgame.so');
+    const manifest = path.join(root, 'quest-out', 'libgame.txt');
     const info = (await fs.readFile(manifest, 'utf8')).trim();
     const size = (await fs.stat(library)).size;
-    if (!size || info !== '3bf7479ccea8b9bb ' + await sha256(library) + ' ' + size) {
+    if (!size || info !== libraryMark + ' ' + await sha256(library) + ' ' + size) {
       throw new Error('The generated game library does not match the launcher or its build manifest. Rebuild from the original Xbox Remix ISO.');
     }
-    await checkHeadset();
-    onLog('Installing MC3 Remix VR on the selected Quest and keeping existing saves…');
-    const installed = await adb.run(['-s', serial, 'install', '-r', apk], undefined, { timeoutMs: 600000 });
-    if (!/\bSuccess\b/.test(installed) || !/^package:/m.test(await shell('pm', 'path', packageId))) throw new Error('Could not confirm MC3 Remix VR installation. ' + installed);
+    await installLauncher(apk);
     // Android must let the app create its own external files directory.
     const launch = () => shell('am', 'start', '-n', packageId + '/io.github.laureladastra.mcdub3.QuestLauncher');
     const ready = () => shell('ls', '-d', filesDir).then(value => value.trim() === filesDir).catch(() => false);
@@ -138,8 +177,8 @@ async function installMidnightClub({ input, release, releases, adb, inspectApk, 
       await sendFile(adb, serial, iso, discPath);
     } else onLog('Your game is already on the headset. Skipping the disc transfer.');
     onLog('Transferring the verified Quest library and manifest…');
-    await sendFile(adb, serial, library, filesDir + '/libmain.so');
-    await sendFile(adb, serial, manifest, filesDir + '/libmain.txt');
+    await sendFile(adb, serial, library, filesDir + '/libgame.so');
+    await sendFile(adb, serial, manifest, filesDir + '/libgame.txt');
     await launch();
     return { tag: release.tag, packageId };
   } finally { await fs.rm(stage, { recursive: true, force: true, maxRetries: 3 }); }
