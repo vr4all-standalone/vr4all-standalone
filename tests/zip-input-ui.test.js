@@ -270,6 +270,10 @@ test('MC3 uses headset version after external updates and requires a disc only o
   assert.equal(check('confirmedBulkUpdates().length'), 1);
   assert.equal(check('bulkCandidate({gameId:port.id,files:{}}).reason'), '');
   assert.match(check('personalBuildHtml(port)'), /Update Quest launcher/);
+  check("port.support = {supported: false, reason: 'Windows build required'}");
+  assert.equal(check('confirmedBulkUpdates().length'), 1);
+  assert.equal(check('bulkCandidate({gameId:port.id,files:{}}).reason'), '');
+  assert.doesNotMatch(check('detailHtml(port)'), /Windows build required|personalBuildButton" disabled/);
   assert.doesNotMatch(check('personalBuildHtml(port)'), /buildGamePath/);
   check("state.deviceLibrary.QUEST[port.id].versionName = '1.2.7'");
   assert.equal(check('versionStatus(port)'), 'status-current');

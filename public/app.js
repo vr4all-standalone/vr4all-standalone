@@ -368,6 +368,9 @@ function mc3LauncherUpdate(game) {
   const installed = parsedVersion(device?.versionName);
   return Boolean(installed && compareVersionParts(installed, parsedVersion('1.1.1')) >= 0);
 }
+function canRunInstall(game) {
+  return game?.support?.supported !== false || mc3LauncherUpdate(game);
+}
 function versionStatus(game) {
   const device = state.deviceLibrary[state.selectedSerial]?.[game.id];
   const release = state.releases[game.id];
@@ -647,7 +650,7 @@ function playCardVideo(art, game) {
 function confirmedBulkUpdates() {
   if (!state.selectedSerial || !(state.selectedSerial in state.deviceLibrary)) return [];
   return state.games.filter((game) => state.deviceLibrary[state.selectedSerial]?.[game.id]
-    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr' || mc3LauncherUpdate(game)) && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !isPreviewOnly(game) && game.support?.supported !== false
+    && sourceFor(game) && !state.releaseErrors[game.id] && (!game.personalBuild || game.id === 'victory-heat-rally-vr' || mc3LauncherUpdate(game)) && !game.buildApkOnWindows && !game.manualRelease && !game.playerInstall && !isPreviewOnly(game) && canRunInstall(game)
     && versionStatus(game) === 'status-update');
 }
 function updateBulkUpdateButton() {
@@ -952,7 +955,7 @@ function updateInstallEnabled() {
   if (buildButton) {
     const game = selectedGame();
     const values = state.inputs[game?.id] || {};
-    buildButton.disabled = game?.support?.supported === false || state.installSubmitting || !state.selectedSerial || (!mc3LauncherUpdate(game) && !localPathAvailable(game, 'gamePackage')) || game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !localPathAvailable(game, 'audioSource') || state.jobs.some((job) => ['queued', 'running'].includes(job.status) && (job.serial === state.selectedSerial && job.gameId === game.id || job.kind === 'build-tools' && job.gameId === game.id));
+    buildButton.disabled = !canRunInstall(game) || state.installSubmitting || !state.selectedSerial || (!mc3LauncherUpdate(game) && !localPathAvailable(game, 'gamePackage')) || game.personalBuild.audioLabel && !game.personalBuild.audioOptional && !localPathAvailable(game, 'audioSource') || state.jobs.some((job) => ['queued', 'running'].includes(job.status) && (job.serial === state.selectedSerial && job.gameId === game.id || job.kind === 'build-tools' && job.gameId === game.id));
   }
 }
 
@@ -1104,7 +1107,7 @@ function detailHtml(game) {
   const mode = interactive ? state.mode[game.id] || 'interactive' : game.buildFromSource ? state.mode[game.id] || 'source' : !source ? 'local' : state.mode[game.id] || (!game.manualRelease || game.playerInstall ? 'github' : 'local');
   state.mode[game.id] = mode;
   if (game.personalBuild) {
-    const unsupported = game.support?.supported === false;
+    const unsupported = !canRunInstall(game);
     const html = personalBuildHtml(game).replace('<input id="buildGamePath"', '<button type="button" class="copy-requirement" data-copy-build="gamePackage" title="Copy the original game file requirement">Copy requirement</button><input id="buildGamePath"');
     const gated = unsupported ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.reason)}</div><button type="button" id="personalBuildButton" disabled`)
       : game.support?.experimental ? html.replace('<button type="button" id="personalBuildButton"', `<div class="guide-note">${escapeHtml(game.support.note)}</div><button type="button" id="personalBuildButton"`) : html;
@@ -1354,7 +1357,7 @@ function bulkCandidate(match) {
   const missing = (game.data || []).filter((item) => !item.optional && !match.files?.[item.id]);
   if (!state.selectedSerial) return { game, reason: 'Connect and scan a Quest first' };
   if (state.bulkMode === 'new' && device || state.bulkMode === 'update' && !device) return { game, hidden: true, reason: '' };
-  if (game.support?.supported === false) return { game, reason: game.support.reason };
+  if (!canRunInstall(game)) return { game, reason: game.support.reason };
   if (state.bulkMode === 'update' && versionStatus(game) !== 'status-update') return { game, reason: 'No confirmed APK update for this port' };
   if (state.bulkMode === 'new' && incompletePair(game, id => Boolean(match.files?.[id]))) return { game, reason: 'Add both Punch Mania 2 files or leave both empty' };
   if (game.personalBuild) {

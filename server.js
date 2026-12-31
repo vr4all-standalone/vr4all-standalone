@@ -1006,8 +1006,12 @@ function createApp(options = {}) {
         return;
       }
       job.sourceCommit = kit.sha;
-      log('Author build and Quest installation completed. Start the game on the headset to confirm it plays.');
-      if (game.afterInstall) { job.afterInstall = game.afterInstall; log(game.afterInstall); }
+      if (game.id === 'midnight-club-3-remix-vr' && input.mc3Update) {
+        log('Updated the MC3 Remix VR launcher. Your existing game files are still in place.');
+      } else {
+        log('Author build and Quest installation completed. Start the game on the headset to confirm it plays.');
+        if (game.afterInstall) { job.afterInstall = game.afterInstall; log(game.afterInstall); }
+      }
       settings.installed[input.serial] ||= {};
       settings.installed[input.serial][game.id] = { at: new Date().toISOString(), sourceCommit: kit.sha, ...(kit.packageId ? { packageId: kit.packageId } : {}), ...(kit.tag ? { tag: kit.tag } : {}) };
       await saveSettings();
@@ -2218,7 +2222,10 @@ function createApp(options = {}) {
         const requestInput = await body(req);
         const game = gameById(requestInput.gameId);
         if (!game || !['gta-sa-vr', 'gta-sa-diorama-mr', 'rdr1-vr', 'vice-city-vr', 'crazy-taxi-vr', 'fzero-x-virtuavr', 'bioshock-vr', 'bioshock-infinite-vr', 'liberty-city-vr', 'victory-heat-rally-vr', 'jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'ace-combat-zero-vr', 'virtua-tennis-3-vr', 'splatquest', 'midnight-club-3-remix-vr', 'nms-standalone-vr', 'l4d2-vr-standalone'].includes(game.id)) throw new Error('Choose a supported personal build');
-        requireSupported(game);
+        // Only the disc compiler requires Windows. The launcher-only path verifies
+        // the installed version and game data again on the selected headset.
+        const launcherUpdate = game.id === 'midnight-club-3-remix-vr' && requestInput.mc3Update === true;
+        if (!launcherUpdate) requireSupported(game);
         const serialBuild = buildToolGames.has(game.id) || ['jurassic-park-arcade-vr', 'balatro-vr', 'mario64mr', 'virtua-tennis-3-vr', 'liberty-city-vr', 'splatquest', 'midnight-club-3-remix-vr', 'nms-standalone-vr', 'l4d2-vr-standalone'].includes(game.id);
         if (serialBuild && busyBuildGames.has(game.id)) return json(res, 409, { error: 'Game tool setup or build is already running' });
         const downloadLocation = buildToolGames.has(game.id) && (game.id === 'vice-city-vr' || buildToolsLocation(game.id))
@@ -2277,7 +2284,7 @@ function createApp(options = {}) {
             const target = devices.find((device) => device.serial === input.serial && device.state === 'device');
             if (confirmRdrQuest2(target, requestInput.quest2Confirmation)) input.approvedQuest2 = true;
           }
-          if (!input.nmsSetupOnly && !input.mc3Update) input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
+          if (!input.nmsSetupOnly && !launcherUpdate) input.gamePackage = await rememberInput(game, 'gamePackage', input.gamePackage);
           if (input.audioSource) input.audioSource = await rememberInput(game, 'audioSource', input.audioSource);
           const job = { id: crypto.randomUUID(), gameId: game.id, title: input.nmsSetupOnly ? 'WinlatorXR dawn-42' : game.title, serial: input.serial, status: 'queued', log: [], createdAt: new Date().toISOString() };
           jobs.set(job.id, job);

@@ -63,6 +63,40 @@ test('Allied Assault installs the matching config from the same release and leav
   assert.ok(calls.some(c=>c.includes('mv') && c.at(-1).endsWith('/main/autoexec.cfg')));
 });
 
+for (const platform of ['linux', 'darwin']) test('MC3 permits only a verified launcher update without Windows on ' + platform, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-launcher-'));
+  const hash = 'a'.repeat(64);
+  const pkg = 'com.mcder.HaveliSkywalker';
+  const actions = [];
+  const app = createApp({
+    platform, settingsPath: path.join(root, 'settings.json'), builderRoots: { workRoot: root, cacheRoot: root },
+    inspectApkPackage: async () => pkg,
+    adb: { listDevices: async () => [{ serial: 'Q3', state: 'device' }], run: async args => {
+      assert.deepEqual(args.slice(0, 2), ['-s', 'Q3']);
+      if (args[2] === 'install') { actions.push(args.slice(2)); return 'Success'; }
+      const replies = { getprop: 'Quest 3', pidof: '', dumpsys: 'versionName=1.2.2', cat: '110c8bc5b2f577b1 ' + hash + ' 123',
+        stat: '123', sha256sum: hash, 'run-as': 'game-local', pm: 'package:/base.apk' };
+      assert.equal(args[2], 'shell');
+      assert.ok(Object.hasOwn(replies, args[3]));
+      return replies[args[3]];
+    } },
+    releases: { latest: async () => ({tag:'v1.2.6', assetName:'MC3-Quest.apk', digest:'sha256:09a6a3689626cadcef41174f7735ee6f4df27af2dc8bbbf876b583aa1887c0fb',
+      downloadUrl:'https://github.com/HavelisCZ/midnight-club-3-remix-vr/releases/download/v1.2.6/MC3-Quest.apk'}),
+      download: async () => 'MC3-Quest.apk' },
+  });
+  t.after(async () => { app.server.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const payload = { serial: 'Q3', gameId: 'midnight-club-3-remix-vr' };
+  const build = await request(app, 'POST', '/api/personal-build', payload);
+  assert.equal(build.status, 400);
+  assert.match(build.body.error, /Windows/);
+  const update = await request(app, 'POST', '/api/personal-build', { ...payload, mc3Update: true });
+  assert.equal(update.status, 202, JSON.stringify(update.body));
+  const job = await settledJob(app, update.body.job.id);
+  assert.equal(job.status, 'success', job.error);
+  assert.deepEqual(actions, [['install', '-r', 'MC3-Quest.apk']]);
+  assert.equal(job.afterInstall, undefined);
+});
+
 test('MC3 routes the selected ISO through the Windows personal build queue and rejects a changed kit', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vr4all-mc3-api-'));
   const gamePackage = path.join(root, 'Remix.iso');
